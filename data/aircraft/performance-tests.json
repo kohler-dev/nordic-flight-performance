@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "AFM example points for software validation and manual chart-reading practice. These are not a complete performance model.",
+  "purpose": "AFM-derived performance tables, digitised chart data and regression/reference vectors used by the aircraft-specific performance implementations. Scope and limitations are documented per aircraft; the file is not a complete aircraft performance model.",
   "aircraft": [
     {
       "id": "dv20-katana-100",
