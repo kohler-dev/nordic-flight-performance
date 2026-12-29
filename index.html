@@ -8,7 +8,7 @@
 <main>
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
-<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="dv20-katana-100">DV20 Katana 100 · AFM Rev 1</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
+<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="da40-ng-r4">DA40 NG · AFM Rev 4</option><option value="dv20-katana-100">DV20 Katana 100 · AFM Rev 1</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
 <section class="card"><h2>Runway & performance conditions</h2>
 <div class="warn">Aircraft-specific source limitations and calculation methods are shown with each result. Verify all performance values against the applicable approved aircraft manual; this calculator is an assessment aid, not an approved operational performance source.</div>
 <div class="runway-workspace">
@@ -30,6 +30,13 @@
     <label>Headwind (+) / tailwind (−) component (kt)<input id="headwind" type="number" step="1" min="-10" placeholder="e.g. 8 or -5"></label>
     <label>Runway surface / condition<select id="surface"><option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option></select></label>
     <label>Known slope case<select id="slope"><option value="none">Level / no correction</option><option value="up2">2% uphill (take-off only)</option><option value="down2">2% downhill (landing only)</option></select></label>
+    <label id="ngTakeoffMassLimitWrap" hidden>DA40 NG maximum take-off mass<select id="ngTakeoffMassLimit"><option value="1280">Standard limit · 1,280 kg</option><option value="1310">MÄM 40-662 · 1,310 kg</option></select></label>
+    <label id="ngLandingMassLimitWrap" hidden>DA40 NG maximum landing mass<select id="ngLandingMassLimit"><option value="1216">Standard limit · 1,216 kg</option><option value="1280">MÄM 40-574 · 1,280 kg</option></select></label>
+    <label id="ngLandingFlapsWrap" hidden>DA40 NG landing flap position<select id="ngLandingFlaps"><option value="ldg">LDG flaps · normal landing</option><option value="to">T/O flaps · abnormal position</option><option value="up">UP flaps · abnormal position</option></select></label>
+    <label id="ngWheelFairingsWrap" hidden>DA40 NG wheel fairings<select id="ngWheelFairings"><option value="yes">Installed</option><option value="no">Not installed</option></select></label>
+    <label id="ngWetGrassWrap" hidden>DA40 NG wet grass<select id="ngWetGrass"><option value="no">No · dry grass</option><option value="yes">Yes · add AFM wet-grass factor</option></select></label>
+    <label id="ngSoftGroundWrap" hidden>DA40 NG soft ground<select id="ngSoftGround"><option value="no">No</option><option value="yes">Yes · add AFM soft-ground factor</option></select></label>
+    <label id="ngSlopePctWrap" hidden>DA40 NG uphill (T/O) / downhill (landing) slope (%)<input id="ngSlopePct" type="number" step="0.1" min="0" value="0"></label>
    </div>
   </div>
  </div>
@@ -114,7 +121,7 @@ async function loadPerformance(){
  }catch(e){$('manualSources').textContent='AFM test data unavailable: '+e.message;}
 }
 function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
-function setOperation(op){$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();updateRunwayVisualizationFromSelection();}
+function setOperation(op){$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();updateRunwayVisualizationFromSelection();}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';}
 function da40ChartResult(op,pa,oat,mass,wind,flaps){
@@ -360,23 +367,38 @@ function calculate(){
   renderRunwayVisualization(adjRoll,adjObs,asda,$('runwayPicker').value);
  } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
-function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';updateRunwayVisualizationFromSelection();}
+function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';$('ngTakeoffMassLimit').value='1280';$('ngLandingMassLimit').value='1216';$('ngLandingFlaps').value='ldg';$('ngWheelFairings').value='yes';$('ngWetGrass').value='no';$('ngSoftGround').value='no';$('ngSlopePct').value='0';syncSurfaceControls();lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';updateRunwayVisualizationFromSelection();}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 
 
 function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value!=='da40-d-r8';}
 function syncSurfaceControls(){
- const select=$('surface'),aircraft=$('aircraft').value,current=select.value;
- if(aircraft==='dv20-katana-100'){
-  if($('operation').value==='landing'){
-   select.innerHTML='<option value="paved">Paved / dry (DV20 landing reference)</option>';
+ const select=$('surface'),aircraft=$('aircraft').value,current=select.value,landing=$('operation').value==='landing';
+ const ng=aircraft==='da40-ng-r4';
+ ['ngTakeoffMassLimitWrap','ngLandingMassLimitWrap','ngLandingFlapsWrap','ngWheelFairingsWrap','ngWetGrassWrap','ngSoftGroundWrap','ngSlopePctWrap'].forEach(id=>$(id).hidden=true);
+ $('slope').parentElement.hidden=ng;
+ if(ng){
+  if(landing){
+   select.innerHTML='<option value="paved">Paved / dry</option><option value="pavedWet">Paved / wet (+15% landing distance)</option><option value="grass5">Dry grass 5 cm (+30% ground roll)</option><option value="grassLong">Dry grass longer than 5 cm (at least +45% ground roll)</option><option value="wetGrass">Wet grass (+15% ground roll)</option><option value="soft">Soft runway (+15% ground roll)</option>';
+   $('ngLandingMassLimitWrap').hidden=false;
+   $('ngLandingFlapsWrap').hidden=false;
+   $('ngSlopePctWrap').hidden=false;
   }else{
-   select.innerHTML='<option value="paved">Paved / dry</option><option value="dv20grass25">Dry short-cut grass (+25% take-off roll)</option><option value="dv20grass40">Soft/deep grass over 10 cm (up to +40% take-off roll)</option>';
+   select.innerHTML='<option value="paved">Paved / dry</option><option value="grass5">Dry grass 5 cm (+10% ground roll)</option><option value="grass10">Dry grass 5–10 cm (+30% ground roll)</option><option value="grass25">Dry grass 25 cm (+45% ground roll)</option><option value="grassOther">Dry grass 10–25 cm (no AFM correction)</option><option value="grassLong">Grass longer than 25 cm (take-off prohibited)</option>';
+   $('ngTakeoffMassLimitWrap').hidden=false;
+   $('ngWheelFairingsWrap').hidden=false;
+   $('ngWetGrassWrap').hidden=false;
+   $('ngSoftGroundWrap').hidden=false;
+   $('ngSlopePctWrap').hidden=false;
   }
   if(!Array.from(select.options).some(option=>option.value===current))select.value='paved';
+ }else if(aircraft==='dv20-katana-100'){
+  if(landing)select.innerHTML='<option value="paved">Paved / dry (DV20 landing reference)</option>';
+  else select.innerHTML='<option value="paved">Paved / dry</option><option value="dv20grass25">Dry short-cut grass (+25% take-off roll)</option><option value="dv20grass40">Soft/deep grass over 10 cm (up to +40% take-off roll)</option>';
+  if(!Array.from(select.options).some(option=>option.value===current))select.value='paved';
  }else if(aircraft==='cessna-150h-1968'){
-  const grassLabel=$('operation').value==='takeoff'?'Dry grass (+7% of total 50 ft distance)':'Dry grass (+20% of total 50 ft distance)';
+  const grassLabel=landing?'Dry grass (+20% of total 50 ft distance)':'Dry grass (+7% of total 50 ft distance)';
   select.innerHTML='<option value="paved">Hard surface / dry</option><option value="c150grass">'+grassLabel+'</option>';
   if(!['paved','c150grass'].includes(current))select.value='paved';
  }else{
@@ -384,7 +406,8 @@ function syncSurfaceControls(){
   if(!['paved','grass5','grass10','grassLong','soft'].includes(current))select.value='paved';
  }
 }
-$('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':'1150';lastResult=null;$('calcResult').innerHTML='';});
+
+$('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':id==='da40-ng-r4'?'1280':'1150';lastResult=null;$('calcResult').innerHTML='';});
 $('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();});
 syncFlapControls();syncSurfaceControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
