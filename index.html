@@ -269,6 +269,8 @@ function da40NgResult(op,pa,oat,mass,wind,surface,options={}){
  if(!Number.isFinite(oat)||oat>50)throw new Error('DA40 NG OAT must be 50°C or lower. The AFM directs using the 0°C column for lower temperatures; diagonal/blank high-temperature areas are not supported.');
  if(!Number.isFinite(mass)||mass<d.limits.minimumFlightMassKg)throw new Error('DA40 NG mass must be at least the AFM minimum flight mass of 940 kg.');
  const maxMass=isTakeoff?Number(options.maxTakeoffKg||d.limits.takeoffStandardKg):Number(options.maxLandingKg||d.limits.landingStandardKg);
+ const allowedMassLimits=isTakeoff?[d.limits.takeoffStandardKg,d.limits.takeoffMam40662Kg]:[d.limits.landingStandardKg,d.limits.landingMam40574Kg];
+ if(!allowedMassLimits.includes(maxMass))throw new Error('Unsupported DA40 NG mass-limit selection. Only the AFM standard limit or the applicable published MÄM limit may be selected.');
  if(mass>maxMass)throw new Error('DA40 NG '+(isTakeoff?'maximum take-off':'maximum landing')+' mass for the selected AFM configuration is '+maxMass+' kg. Select the applicable installed modification only if it is fitted to this aircraft.');
  const axis=d.axes.outsideAirTemperatureC,usedOat=Math.max(0,oat);
  const tableSet=isTakeoff?d.takeoff.tables:(options.flaps==='ldg'?d.landing.ldgTables:d.landing.abnormalFlapTables);
