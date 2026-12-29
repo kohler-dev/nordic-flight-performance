@@ -1,8 +1,8 @@
-# Deployment
+# SEP Performance Calculator — deployment
 
 ## Static performance-test build (no live weather required)
 
-The current `index.html` uses relative data paths and can run as a static site. To publish it with GitHub Pages:
+The calculator (`index.html`) and its companion [References & sources page](references.html) use relative paths and can run as a static site. To publish it with GitHub Pages:
 
 1. Open the repository: https://github.com/kohler-dev/nordic-flight-performance
 2. Go to **Settings → Pages**.
