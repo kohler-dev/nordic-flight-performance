@@ -762,6 +762,2711 @@
         ],
         "source": "1968 Cessna Model 150 Owner's Manual, Figure 5-3, page 5-3 (PDF page 41)."
       }
+    },
+    {
+      "id": "da40-ng-r4",
+      "name": "Diamond DA40 NG",
+      "manual": "Diamond DA40 NG Airplane Flight Manual, Doc. 6.01.15-E, Revision 4, current issue 31-Dec-2024",
+      "tests": [],
+      "performanceModel": {
+        "source": "DA40 NG AFM Doc. 6.01.15-E, Revision 4, Chapter 5, §§5.3.7, 5.3.12 and 5.3.13, pages 5-11 through 5-37.",
+        "axes": {
+          "pressureAltitudeFt": [
+            0,
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000,
+            7000,
+            8000,
+            9000,
+            10000
+          ],
+          "outsideAirTemperatureC": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        },
+        "limits": {
+          "minimumFlightMassKg": 940,
+          "takeoffStandardKg": 1280,
+          "takeoffMam40662Kg": 1310,
+          "landingStandardKg": 1216,
+          "landingMam40574Kg": 1280,
+          "takeoffMassModification": "MÄM 40-662",
+          "landingMassModification": "MÄM 40-574",
+          "note": "Landing tables include a 1310 kg performance column, but the normal AFM maximum landing mass remains 1216 kg, or 1280 kg if MÄM 40-574 is installed."
+        },
+        "takeoff": {
+          "condition": "MAX power, flaps T/O, dry paved level runway, rotate at vR, initial climb at v50.",
+          "tables": [
+            {
+              "massKg": 1100,
+              "vRKias": 61,
+              "v50Kias": 67,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    280,
+                    295,
+                    310,
+                    330,
+                    355,
+                    380
+                  ],
+                  "distance50ftM": [
+                    430,
+                    450,
+                    470,
+                    490,
+                    530,
+                    560
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    295,
+                    315,
+                    335,
+                    355,
+                    385,
+                    410
+                  ],
+                  "distance50ftM": [
+                    450,
+                    470,
+                    500,
+                    530,
+                    570,
+                    600
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    315,
+                    335,
+                    355,
+                    385,
+                    415,
+                    445
+                  ],
+                  "distance50ftM": [
+                    480,
+                    500,
+                    530,
+                    570,
+                    600,
+                    650
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    340,
+                    360,
+                    385,
+                    415,
+                    450,
+                    480
+                  ],
+                  "distance50ftM": [
+                    500,
+                    530,
+                    560,
+                    610,
+                    650,
+                    690
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    360,
+                    385,
+                    415,
+                    455,
+                    490,
+                    525
+                  ],
+                  "distance50ftM": [
+                    530,
+                    560,
+                    600,
+                    650,
+                    700,
+                    750
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    385,
+                    415,
+                    455,
+                    495,
+                    530,
+                    null
+                  ],
+                  "distance50ftM": [
+                    560,
+                    600,
+                    650,
+                    710,
+                    750,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    415,
+                    455,
+                    495,
+                    545,
+                    580,
+                    null
+                  ],
+                  "distance50ftM": [
+                    600,
+                    650,
+                    700,
+                    770,
+                    820,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    450,
+                    495,
+                    545,
+                    600,
+                    640,
+                    null
+                  ],
+                  "distance50ftM": [
+                    640,
+                    700,
+                    770,
+                    830,
+                    890,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    490,
+                    545,
+                    605,
+                    660,
+                    705,
+                    null
+                  ],
+                  "distance50ftM": [
+                    690,
+                    760,
+                    840,
+                    910,
+                    970,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    540,
+                    600,
+                    665,
+                    725,
+                    780,
+                    null
+                  ],
+                  "distance50ftM": [
+                    760,
+                    830,
+                    910,
+                    980,
+                    1050,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    600,
+                    665,
+                    715,
+                    785,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    830,
+                    910,
+                    970,
+                    1060,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1200,
+              "vRKias": 65,
+              "v50Kias": 70,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    325,
+                    345,
+                    365,
+                    385,
+                    410,
+                    440
+                  ],
+                  "distance50ftM": [
+                    490,
+                    520,
+                    540,
+                    570,
+                    610,
+                    640
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    345,
+                    365,
+                    390,
+                    415,
+                    445,
+                    475
+                  ],
+                  "distance50ftM": [
+                    520,
+                    550,
+                    570,
+                    610,
+                    650,
+                    690
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    365,
+                    390,
+                    415,
+                    445,
+                    480,
+                    515
+                  ],
+                  "distance50ftM": [
+                    550,
+                    580,
+                    610,
+                    650,
+                    700,
+                    740
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    390,
+                    415,
+                    445,
+                    485,
+                    520,
+                    560
+                  ],
+                  "distance50ftM": [
+                    580,
+                    610,
+                    650,
+                    700,
+                    750,
+                    800
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    420,
+                    445,
+                    480,
+                    525,
+                    565,
+                    610
+                  ],
+                  "distance50ftM": [
+                    610,
+                    640,
+                    700,
+                    750,
+                    800,
+                    860
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    450,
+                    480,
+                    525,
+                    575,
+                    615,
+                    null
+                  ],
+                  "distance50ftM": [
+                    650,
+                    690,
+                    750,
+                    810,
+                    870,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    480,
+                    525,
+                    575,
+                    630,
+                    670,
+                    null
+                  ],
+                  "distance50ftM": [
+                    690,
+                    740,
+                    810,
+                    880,
+                    940,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    520,
+                    570,
+                    630,
+                    690,
+                    735,
+                    null
+                  ],
+                  "distance50ftM": [
+                    740,
+                    800,
+                    880,
+                    960,
+                    1010,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    570,
+                    630,
+                    695,
+                    760,
+                    810,
+                    null
+                  ],
+                  "distance50ftM": [
+                    800,
+                    870,
+                    960,
+                    1040,
+                    1110,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    625,
+                    695,
+                    765,
+                    830,
+                    895,
+                    null
+                  ],
+                  "distance50ftM": [
+                    870,
+                    950,
+                    1050,
+                    1120,
+                    1200,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    690,
+                    765,
+                    825,
+                    900,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    950,
+                    1040,
+                    1110,
+                    1210,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1280,
+              "vRKias": 67,
+              "v50Kias": 72,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    365,
+                    385,
+                    405,
+                    425,
+                    460,
+                    490
+                  ],
+                  "distance50ftM": [
+                    540,
+                    570,
+                    600,
+                    630,
+                    670,
+                    710
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    385,
+                    410,
+                    430,
+                    460,
+                    495,
+                    530
+                  ],
+                  "distance50ftM": [
+                    580,
+                    600,
+                    630,
+                    670,
+                    720,
+                    760
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    410,
+                    435,
+                    460,
+                    495,
+                    535,
+                    570
+                  ],
+                  "distance50ftM": [
+                    610,
+                    640,
+                    670,
+                    720,
+                    770,
+                    820
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    435,
+                    465,
+                    495,
+                    535,
+                    580,
+                    620
+                  ],
+                  "distance50ftM": [
+                    640,
+                    670,
+                    710,
+                    770,
+                    820,
+                    880
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    470,
+                    495,
+                    535,
+                    585,
+                    625,
+                    675
+                  ],
+                  "distance50ftM": [
+                    680,
+                    720,
+                    770,
+                    830,
+                    890,
+                    950
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    500,
+                    535,
+                    580,
+                    635,
+                    680,
+                    null
+                  ],
+                  "distance50ftM": [
+                    720,
+                    760,
+                    830,
+                    890,
+                    950,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    535,
+                    580,
+                    635,
+                    695,
+                    740,
+                    null
+                  ],
+                  "distance50ftM": [
+                    760,
+                    820,
+                    890,
+                    970,
+                    1030,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    575,
+                    635,
+                    695,
+                    760,
+                    810,
+                    null
+                  ],
+                  "distance50ftM": [
+                    810,
+                    890,
+                    970,
+                    1050,
+                    1120,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    630,
+                    695,
+                    765,
+                    840,
+                    895,
+                    null
+                  ],
+                  "distance50ftM": [
+                    880,
+                    960,
+                    1050,
+                    1150,
+                    1220,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    690,
+                    765,
+                    845,
+                    910,
+                    980,
+                    null
+                  ],
+                  "distance50ftM": [
+                    960,
+                    1050,
+                    1150,
+                    1230,
+                    1320,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    765,
+                    845,
+                    905,
+                    985,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1040,
+                    1140,
+                    1230,
+                    1330,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1310,
+              "vRKias": 67,
+              "v50Kias": 72,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    365,
+                    385,
+                    410,
+                    430,
+                    460,
+                    495
+                  ],
+                  "distance50ftM": [
+                    550,
+                    580,
+                    610,
+                    640,
+                    680,
+                    720
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    390,
+                    410,
+                    435,
+                    465,
+                    500,
+                    535
+                  ],
+                  "distance50ftM": [
+                    580,
+                    610,
+                    640,
+                    680,
+                    730,
+                    770
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    415,
+                    440,
+                    465,
+                    500,
+                    540,
+                    575
+                  ],
+                  "distance50ftM": [
+                    610,
+                    640,
+                    680,
+                    730,
+                    780,
+                    830
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    440,
+                    470,
+                    500,
+                    540,
+                    580,
+                    625
+                  ],
+                  "distance50ftM": [
+                    650,
+                    680,
+                    720,
+                    780,
+                    840,
+                    890
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    470,
+                    500,
+                    540,
+                    590,
+                    630,
+                    680
+                  ],
+                  "distance50ftM": [
+                    690,
+                    720,
+                    780,
+                    840,
+                    900,
+                    960
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    505,
+                    535,
+                    585,
+                    640,
+                    685,
+                    null
+                  ],
+                  "distance50ftM": [
+                    730,
+                    770,
+                    840,
+                    910,
+                    970,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    540,
+                    585,
+                    640,
+                    700,
+                    750,
+                    null
+                  ],
+                  "distance50ftM": [
+                    770,
+                    830,
+                    900,
+                    980,
+                    1040,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    580,
+                    640,
+                    700,
+                    765,
+                    820,
+                    null
+                  ],
+                  "distance50ftM": [
+                    820,
+                    900,
+                    980,
+                    1060,
+                    1130,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    635,
+                    700,
+                    770,
+                    845,
+                    900,
+                    null
+                  ],
+                  "distance50ftM": [
+                    890,
+                    970,
+                    1060,
+                    1160,
+                    1230,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    695,
+                    770,
+                    850,
+                    915,
+                    990,
+                    null
+                  ],
+                  "distance50ftM": [
+                    970,
+                    1060,
+                    1160,
+                    1250,
+                    1330,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    765,
+                    850,
+                    910,
+                    995,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1050,
+                    1160,
+                    1240,
+                    1340,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            }
+          ],
+          "corrections": {
+            "headwind": {
+              "effectiveComponentFactor": 0.5,
+              "decreasePercentPer12Kt": 10
+            },
+            "tailwind": {
+              "effectiveComponentFactor": 1.5,
+              "increasePercentPer2Kt": 10
+            },
+            "dryGrassRollIncreasePercent": {
+              "grass5cm": 10,
+              "grass5to10cm": 30,
+              "grass25cm": 45
+            },
+            "grassLongerThan25cm": "Take-off should not be attempted.",
+            "wetGrassIncreasePercent": 20,
+            "softGroundRollIncreasePercent": 50,
+            "uphillGroundRollIncreasePercentPer1PercentSlope": 15,
+            "withoutWheelFairings": {
+              "groundRollAddM": 20,
+              "distance50ftAddM": 30
+            }
+          },
+          "interpretationNotes": [
+            "Linear interpolation between neighbouring pressure-altitude, temperature and mass values.",
+            "For mass below 1100 kg use the 1100 kg table; for OAT below 0°C use the 0°C column.",
+            "Do not extrapolate into diagonal/blank high-temperature areas.",
+            "Wind corrections use 50% of headwind component and 150% of tailwind component.",
+            "Grass and slope adjustments increase ground roll; the corresponding roll increment is carried into the 50 ft total. Wet grass multiplies the dry-grass runway distance calculation by 1.20. Soft ground increases ground roll by 50%, additionally to grass correction if applicable.",
+            "Without wheel fairings add 20 m to ground roll and 30 m to total distance over 50 ft."
+          ]
+        },
+        "landing": {
+          "condition": "Power IDLE, paved/dry/level reference, vREF appropriate to flap position.",
+          "ldgTables": [
+            {
+              "massKg": 1100,
+              "vRefKias": 72,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    255,
+                    265,
+                    275,
+                    285,
+                    300,
+                    320
+                  ],
+                  "distance50ftM": [
+                    590,
+                    610,
+                    630,
+                    640,
+                    680,
+                    720
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    265,
+                    275,
+                    285,
+                    295,
+                    315,
+                    335
+                  ],
+                  "distance50ftM": [
+                    590,
+                    610,
+                    630,
+                    660,
+                    690,
+                    730
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    275,
+                    285,
+                    295,
+                    310,
+                    330,
+                    350
+                  ],
+                  "distance50ftM": [
+                    600,
+                    620,
+                    640,
+                    670,
+                    710,
+                    750
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    285,
+                    295,
+                    310,
+                    330,
+                    345,
+                    370
+                  ],
+                  "distance50ftM": [
+                    610,
+                    630,
+                    650,
+                    690,
+                    730,
+                    770
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    295,
+                    305,
+                    325,
+                    345,
+                    365,
+                    385
+                  ],
+                  "distance50ftM": [
+                    620,
+                    640,
+                    670,
+                    710,
+                    750,
+                    800
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    305,
+                    320,
+                    340,
+                    360,
+                    385,
+                    null
+                  ],
+                  "distance50ftM": [
+                    630,
+                    650,
+                    690,
+                    730,
+                    780,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    320,
+                    335,
+                    355,
+                    380,
+                    405,
+                    null
+                  ],
+                  "distance50ftM": [
+                    640,
+                    680,
+                    720,
+                    760,
+                    800,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    345,
+                    365,
+                    390,
+                    415,
+                    440,
+                    null
+                  ],
+                  "distance50ftM": [
+                    670,
+                    710,
+                    750,
+                    800,
+                    840,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    400,
+                    425,
+                    450,
+                    480,
+                    510,
+                    null
+                  ],
+                  "distance50ftM": [
+                    740,
+                    790,
+                    840,
+                    880,
+                    930,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    465,
+                    495,
+                    525,
+                    560,
+                    590,
+                    null
+                  ],
+                  "distance50ftM": [
+                    830,
+                    880,
+                    930,
+                    980,
+                    1030,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    535,
+                    565,
+                    600,
+                    635,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    910,
+                    960,
+                    1010,
+                    1070,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1200,
+              "vRefKias": 76,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    280,
+                    290,
+                    300,
+                    310,
+                    325,
+                    345
+                  ],
+                  "distance50ftM": [
+                    600,
+                    620,
+                    640,
+                    660,
+                    690,
+                    730
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    290,
+                    300,
+                    310,
+                    320,
+                    340,
+                    360
+                  ],
+                  "distance50ftM": [
+                    610,
+                    630,
+                    650,
+                    680,
+                    720,
+                    760
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    300,
+                    310,
+                    320,
+                    340,
+                    360,
+                    380
+                  ],
+                  "distance50ftM": [
+                    620,
+                    640,
+                    660,
+                    700,
+                    740,
+                    780
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    310,
+                    320,
+                    335,
+                    355,
+                    375,
+                    400
+                  ],
+                  "distance50ftM": [
+                    630,
+                    650,
+                    680,
+                    720,
+                    760,
+                    800
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    320,
+                    335,
+                    350,
+                    375,
+                    395,
+                    420
+                  ],
+                  "distance50ftM": [
+                    650,
+                    670,
+                    700,
+                    740,
+                    790,
+                    830
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    335,
+                    345,
+                    370,
+                    395,
+                    415,
+                    null
+                  ],
+                  "distance50ftM": [
+                    660,
+                    690,
+                    730,
+                    770,
+                    810,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    345,
+                    365,
+                    390,
+                    415,
+                    435,
+                    null
+                  ],
+                  "distance50ftM": [
+                    680,
+                    710,
+                    750,
+                    800,
+                    840,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    370,
+                    400,
+                    425,
+                    450,
+                    475,
+                    null
+                  ],
+                  "distance50ftM": [
+                    710,
+                    750,
+                    790,
+                    840,
+                    890,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    425,
+                    455,
+                    485,
+                    515,
+                    545,
+                    null
+                  ],
+                  "distance50ftM": [
+                    780,
+                    820,
+                    870,
+                    920,
+                    980,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    490,
+                    525,
+                    555,
+                    590,
+                    620,
+                    null
+                  ],
+                  "distance50ftM": [
+                    860,
+                    910,
+                    960,
+                    1020,
+                    1070,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    560,
+                    590,
+                    630,
+                    665,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    930,
+                    990,
+                    1050,
+                    1100,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1280,
+              "vRefKias": 77,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    295,
+                    305,
+                    320,
+                    330,
+                    345,
+                    365
+                  ],
+                  "distance50ftM": [
+                    610,
+                    630,
+                    650,
+                    670,
+                    710,
+                    750
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    305,
+                    320,
+                    330,
+                    340,
+                    365,
+                    385
+                  ],
+                  "distance50ftM": [
+                    630,
+                    650,
+                    670,
+                    690,
+                    730,
+                    770
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    320,
+                    330,
+                    340,
+                    360,
+                    380,
+                    405
+                  ],
+                  "distance50ftM": [
+                    640,
+                    660,
+                    680,
+                    720,
+                    750,
+                    800
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    330,
+                    340,
+                    355,
+                    375,
+                    400,
+                    425
+                  ],
+                  "distance50ftM": [
+                    650,
+                    670,
+                    700,
+                    740,
+                    780,
+                    830
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    340,
+                    355,
+                    375,
+                    395,
+                    420,
+                    445
+                  ],
+                  "distance50ftM": [
+                    670,
+                    690,
+                    720,
+                    770,
+                    810,
+                    860
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    355,
+                    370,
+                    390,
+                    415,
+                    440,
+                    null
+                  ],
+                  "distance50ftM": [
+                    680,
+                    710,
+                    750,
+                    800,
+                    840,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    365,
+                    385,
+                    415,
+                    440,
+                    465,
+                    null
+                  ],
+                  "distance50ftM": [
+                    700,
+                    740,
+                    780,
+                    830,
+                    870,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    395,
+                    420,
+                    450,
+                    475,
+                    505,
+                    null
+                  ],
+                  "distance50ftM": [
+                    730,
+                    780,
+                    820,
+                    870,
+                    920,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    450,
+                    480,
+                    510,
+                    540,
+                    570,
+                    null
+                  ],
+                  "distance50ftM": [
+                    800,
+                    850,
+                    900,
+                    950,
+                    1010,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    510,
+                    545,
+                    580,
+                    615,
+                    650,
+                    null
+                  ],
+                  "distance50ftM": [
+                    880,
+                    930,
+                    990,
+                    1040,
+                    1100,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    575,
+                    610,
+                    650,
+                    685,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    960,
+                    1010,
+                    1070,
+                    1130,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1310,
+              "vRefKias": 77,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    305,
+                    315,
+                    325,
+                    335,
+                    355,
+                    375
+                  ],
+                  "distance50ftM": [
+                    620,
+                    650,
+                    670,
+                    680,
+                    720,
+                    760
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    315,
+                    325,
+                    335,
+                    350,
+                    370,
+                    395
+                  ],
+                  "distance50ftM": [
+                    640,
+                    660,
+                    680,
+                    700,
+                    740,
+                    790
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    325,
+                    335,
+                    350,
+                    370,
+                    390,
+                    415
+                  ],
+                  "distance50ftM": [
+                    650,
+                    670,
+                    690,
+                    730,
+                    770,
+                    810
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    335,
+                    350,
+                    365,
+                    385,
+                    410,
+                    438
+                  ],
+                  "distance50ftM": [
+                    670,
+                    690,
+                    710,
+                    750,
+                    800,
+                    840
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    350,
+                    360,
+                    380,
+                    405,
+                    430,
+                    455
+                  ],
+                  "distance50ftM": [
+                    680,
+                    700,
+                    740,
+                    780,
+                    830,
+                    870
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    360,
+                    375,
+                    400,
+                    425,
+                    450,
+                    null
+                  ],
+                  "distance50ftM": [
+                    700,
+                    720,
+                    770,
+                    810,
+                    860,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    375,
+                    395,
+                    420,
+                    445,
+                    475,
+                    null
+                  ],
+                  "distance50ftM": [
+                    710,
+                    750,
+                    790,
+                    840,
+                    890,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    400,
+                    430,
+                    460,
+                    485,
+                    515,
+                    null
+                  ],
+                  "distance50ftM": [
+                    750,
+                    790,
+                    840,
+                    890,
+                    940,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    455,
+                    485,
+                    520,
+                    550,
+                    585,
+                    null
+                  ],
+                  "distance50ftM": [
+                    810,
+                    870,
+                    920,
+                    970,
+                    1020,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    520,
+                    555,
+                    585,
+                    625,
+                    660,
+                    null
+                  ],
+                  "distance50ftM": [
+                    890,
+                    950,
+                    1000,
+                    1060,
+                    1120,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    580,
+                    620,
+                    655,
+                    695,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    970,
+                    1030,
+                    1090,
+                    1140,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            }
+          ],
+          "abnormalFlapTables": [
+            {
+              "massKg": 1100,
+              "vRefTakeoffKias": 74,
+              "vRefUpKias": 78,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    305,
+                    315,
+                    325,
+                    335,
+                    355,
+                    380
+                  ],
+                  "distance50ftM": [
+                    750,
+                    770,
+                    790,
+                    820,
+                    870,
+                    920
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    315,
+                    325,
+                    340,
+                    360,
+                    385,
+                    405
+                  ],
+                  "distance50ftM": [
+                    750,
+                    770,
+                    800,
+                    850,
+                    900,
+                    950
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    325,
+                    345,
+                    365,
+                    390,
+                    410,
+                    435
+                  ],
+                  "distance50ftM": [
+                    760,
+                    780,
+                    830,
+                    880,
+                    930,
+                    980
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    345,
+                    370,
+                    390,
+                    415,
+                    440,
+                    465
+                  ],
+                  "distance50ftM": [
+                    760,
+                    810,
+                    860,
+                    920,
+                    970,
+                    1020
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    370,
+                    395,
+                    420,
+                    445,
+                    470,
+                    500
+                  ],
+                  "distance50ftM": [
+                    800,
+                    850,
+                    900,
+                    950,
+                    1010,
+                    1060
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    395,
+                    420,
+                    450,
+                    475,
+                    505,
+                    null
+                  ],
+                  "distance50ftM": [
+                    840,
+                    890,
+                    940,
+                    1000,
+                    1050,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    425,
+                    450,
+                    480,
+                    510,
+                    540,
+                    null
+                  ],
+                  "distance50ftM": [
+                    870,
+                    930,
+                    990,
+                    1040,
+                    1100,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    470,
+                    500,
+                    535,
+                    565,
+                    600,
+                    null
+                  ],
+                  "distance50ftM": [
+                    930,
+                    990,
+                    1050,
+                    1110,
+                    1170,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    545,
+                    580,
+                    620,
+                    655,
+                    695,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1040,
+                    1100,
+                    1170,
+                    1240,
+                    1300,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    640,
+                    680,
+                    720,
+                    765,
+                    805,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1170,
+                    1230,
+                    1310,
+                    1380,
+                    1450,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    735,
+                    780,
+                    825,
+                    870,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1280,
+                    1360,
+                    1430,
+                    1510,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1200,
+              "vRefTakeoffKias": 78,
+              "vRefUpKias": 82,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    330,
+                    340,
+                    350,
+                    365,
+                    385,
+                    410
+                  ],
+                  "distance50ftM": [
+                    760,
+                    780,
+                    810,
+                    840,
+                    880,
+                    930
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    340,
+                    350,
+                    370,
+                    390,
+                    415,
+                    440
+                  ],
+                  "distance50ftM": [
+                    760,
+                    790,
+                    820,
+                    870,
+                    920,
+                    970
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    350,
+                    370,
+                    395,
+                    420,
+                    445,
+                    470
+                  ],
+                  "distance50ftM": [
+                    770,
+                    810,
+                    860,
+                    910,
+                    960,
+                    1020
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    375,
+                    400,
+                    420,
+                    450,
+                    475,
+                    505
+                  ],
+                  "distance50ftM": [
+                    800,
+                    850,
+                    900,
+                    950,
+                    1010,
+                    1060
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    400,
+                    425,
+                    455,
+                    480,
+                    510,
+                    540
+                  ],
+                  "distance50ftM": [
+                    840,
+                    890,
+                    940,
+                    1000,
+                    1060,
+                    1110
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    425,
+                    455,
+                    485,
+                    515,
+                    545,
+                    null
+                  ],
+                  "distance50ftM": [
+                    880,
+                    930,
+                    990,
+                    1050,
+                    1110,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    460,
+                    490,
+                    520,
+                    550,
+                    585,
+                    null
+                  ],
+                  "distance50ftM": [
+                    920,
+                    980,
+                    1040,
+                    1100,
+                    1170,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    505,
+                    540,
+                    575,
+                    610,
+                    645,
+                    null
+                  ],
+                  "distance50ftM": [
+                    980,
+                    1040,
+                    1110,
+                    1170,
+                    1240,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    580,
+                    620,
+                    660,
+                    700,
+                    740,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1090,
+                    1160,
+                    1230,
+                    1300,
+                    1370,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    670,
+                    715,
+                    760,
+                    805,
+                    850,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1210,
+                    1280,
+                    1360,
+                    1430,
+                    1510,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    765,
+                    815,
+                    860,
+                    910,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1330,
+                    1400,
+                    1490,
+                    1560,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1280,
+              "vRefTakeoffKias": 78,
+              "vRefUpKias": 83,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    350,
+                    360,
+                    370,
+                    385,
+                    410,
+                    430
+                  ],
+                  "distance50ftM": [
+                    770,
+                    790,
+                    820,
+                    850,
+                    900,
+                    950
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    360,
+                    375,
+                    390,
+                    415,
+                    440,
+                    465
+                  ],
+                  "distance50ftM": [
+                    780,
+                    800,
+                    840,
+                    890,
+                    940,
+                    990
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    370,
+                    390,
+                    415,
+                    445,
+                    470,
+                    500
+                  ],
+                  "distance50ftM": [
+                    790,
+                    830,
+                    880,
+                    930,
+                    980,
+                    1040
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    395,
+                    420,
+                    445,
+                    475,
+                    505,
+                    535
+                  ],
+                  "distance50ftM": [
+                    820,
+                    870,
+                    930,
+                    980,
+                    1040,
+                    1090
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    420,
+                    450,
+                    480,
+                    510,
+                    540,
+                    570
+                  ],
+                  "distance50ftM": [
+                    860,
+                    920,
+                    970,
+                    1030,
+                    1090,
+                    1150
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    450,
+                    480,
+                    515,
+                    545,
+                    580,
+                    null
+                  ],
+                  "distance50ftM": [
+                    910,
+                    970,
+                    1020,
+                    1080,
+                    1150,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    485,
+                    515,
+                    550,
+                    585,
+                    620,
+                    null
+                  ],
+                  "distance50ftM": [
+                    960,
+                    1020,
+                    1080,
+                    1140,
+                    1210,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    535,
+                    570,
+                    605,
+                    645,
+                    680,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1020,
+                    1080,
+                    1150,
+                    1220,
+                    1290,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    610,
+                    650,
+                    690,
+                    735,
+                    780,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1130,
+                    1200,
+                    1270,
+                    1340,
+                    1410,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    700,
+                    745,
+                    790,
+                    835,
+                    885,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1250,
+                    1320,
+                    1400,
+                    1480,
+                    1550,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    790,
+                    840,
+                    890,
+                    940,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1360,
+                    1440,
+                    1520,
+                    1610,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              "massKg": 1310,
+              "vRefTakeoffKias": 78,
+              "vRefUpKias": 83,
+              "rows": [
+                {
+                  "pressureAltitudeFt": 0,
+                  "groundRollM": [
+                    355,
+                    365,
+                    380,
+                    390,
+                    415,
+                    440
+                  ],
+                  "distance50ftM": [
+                    790,
+                    810,
+                    840,
+                    870,
+                    920,
+                    970
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 1000,
+                  "groundRollM": [
+                    365,
+                    380,
+                    395,
+                    420,
+                    445,
+                    475
+                  ],
+                  "distance50ftM": [
+                    800,
+                    820,
+                    860,
+                    910,
+                    960,
+                    1020
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 2000,
+                  "groundRollM": [
+                    380,
+                    400,
+                    425,
+                    450,
+                    480,
+                    510
+                  ],
+                  "distance50ftM": [
+                    810,
+                    850,
+                    900,
+                    950,
+                    1010,
+                    1060
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 3000,
+                  "groundRollM": [
+                    400,
+                    430,
+                    455,
+                    485,
+                    515,
+                    545
+                  ],
+                  "distance50ftM": [
+                    840,
+                    890,
+                    940,
+                    1000,
+                    1060,
+                    1120
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 4000,
+                  "groundRollM": [
+                    430,
+                    460,
+                    490,
+                    520,
+                    550,
+                    580
+                  ],
+                  "distance50ftM": [
+                    880,
+                    940,
+                    990,
+                    1060,
+                    1120,
+                    1180
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 5000,
+                  "groundRollM": [
+                    460,
+                    490,
+                    525,
+                    555,
+                    590,
+                    null
+                  ],
+                  "distance50ftM": [
+                    930,
+                    990,
+                    1050,
+                    1110,
+                    1170,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 6000,
+                  "groundRollM": [
+                    495,
+                    525,
+                    560,
+                    595,
+                    630,
+                    null
+                  ],
+                  "distance50ftM": [
+                    980,
+                    1040,
+                    1100,
+                    1170,
+                    1240,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 7000,
+                  "groundRollM": [
+                    545,
+                    580,
+                    615,
+                    655,
+                    695,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1040,
+                    1110,
+                    1180,
+                    1240,
+                    1310,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 8000,
+                  "groundRollM": [
+                    620,
+                    660,
+                    705,
+                    745,
+                    790,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1150,
+                    1220,
+                    1290,
+                    1370,
+                    1440,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 9000,
+                  "groundRollM": [
+                    710,
+                    755,
+                    800,
+                    850,
+                    900,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1270,
+                    1350,
+                    1420,
+                    1500,
+                    1590,
+                    null
+                  ]
+                },
+                {
+                  "pressureAltitudeFt": 10000,
+                  "groundRollM": [
+                    800,
+                    850,
+                    900,
+                    955,
+                    null,
+                    null
+                  ],
+                  "distance50ftM": [
+                    1380,
+                    1460,
+                    1550,
+                    1630,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            }
+          ],
+          "corrections": {
+            "headwind": {
+              "effectiveComponentFactor": 0.5,
+              "decreasePercentPer20Kt": 10
+            },
+            "tailwind": {
+              "effectiveComponentFactor": 1.5,
+              "increasePercentPer3Kt": 10
+            },
+            "wetPavedIncreasePercent": 15,
+            "dryGrassRollIncreasePercent": {
+              "grass5cm": 30,
+              "grassLongerThan5cmAtLeast": 45
+            },
+            "wetGrassOrSoftGroundRollIncreasePercent": 15,
+            "downhillGroundRollIncreasePercentPer1PercentSlope": 10
+          },
+          "interpretationNotes": [
+            "Linear interpolation between neighbouring pressure-altitude, temperature and mass values.",
+            "For mass below 1100 kg use the 1100 kg table; for OAT below 0°C use the 0°C column.",
+            "Do not extrapolate into diagonal/blank high-temperature areas.",
+            "Wind corrections use 50% of headwind component and 150% of tailwind component.",
+            "Wet paved runway increases landing distance by 15%. Dry grass and wet grass/soft runway corrections increase ground roll; the corresponding roll increment is carried into the 50 ft total.",
+            "Downhill slope increases ground roll by 10% per 1% downhill slope."
+          ]
+        },
+        "sourcePages": {
+          "massLimits": "§2.7, AFM page 2-14",
+          "interpolation": "§5.2, AFM page 5-3",
+          "takeoff": "§5.3.7, AFM pages 5-11 to 5-16",
+          "landing": "§5.3.12, AFM pages 5-28 to 5-33",
+          "abnormalLanding": "§5.3.13, AFM pages 5-34 to 5-37"
+        }
+      }
     }
   ]
 }
