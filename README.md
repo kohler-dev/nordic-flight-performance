@@ -5,7 +5,8 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 ## Current build
 - Searchable provisional aerodrome directory (224 entries; not a guarantee of current operational availability).
 - AFM calibration cases for the supplied DV20 Katana 100 Rev 1 and DA40 D Rev 8 manuals.
-- Exact AFM reference-case calculations only. No arbitrary-condition chart interpolation.
+- DA40 D take-off 50 ft chart interpolation and separate LDG-flaps / Flaps-UP landing interpolation using digitised AFM datasets.
+- DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - Supported AFM runway-surface and slope corrections only where explicitly encoded.
 - AIP declared-distance lookup for a verified subset of Swedish aerodromes, including selected published take-off intersection positions.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
@@ -18,7 +19,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 Every record must retain its official AIP source and effective date. Do not copy stale AIP values forward as current without checking the current issue and amendments. Check AIP SUP and NOTAM before use.
 
 ## Important operational limits
-This is a performance-testing prototype, not approved operational flight-planning or dispatch software. It does not derive distances for arbitrary pressure altitude, temperature, mass and wind. It does not model all runway conditions, aircraft condition, obstacle environments, NOTAM restrictions, or operational factors. Users must verify all calculations against the current approved AFM, supplements, current AIP and NOTAM. Margins are arithmetic comparisons only, not a runway suitability decision.
+This is a performance-testing prototype, not approved operational flight-planning or dispatch software. DA40 D chart interpolation is limited to the applicable AFM chart axes and digitised transfer-curve coverage; unsupported inputs are rejected rather than extrapolated. The Flaps-UP traces are sampled at 5°C OAT, 50 kg mass and 5 kt wind intervals, with the headwind transfer calibrated against the two Rev 8 worked examples. The checked examples meet a 10 m tolerance, but that is not a guarantee of accuracy at every point in the chart. DA40 D take-off ground roll remains a provisional approximation, not an AFM graph readout. The app does not model all runway conditions, aircraft condition, obstacle environments, NOTAM restrictions, or operational factors. Users must verify all calculations against the current approved AFM, supplements, current AIP and NOTAM. Margins are arithmetic comparisons only, not a runway suitability decision.
 
 DA40 NG and Cessna 150H are not modelled; do not transfer data between aircraft variants.
 
@@ -26,6 +27,7 @@ DA40 NG and Cessna 150H are not modelled; do not transfer data between aircraft 
 - `data/airports.json.zlib.b64`: provisional aerodrome directory.
 - `data/runways.json`: sourced declared-distance subset.
 - `data/aircraft/performance-tests.json`: AFM example vectors and explicitly supported corrections.
+- `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
 
@@ -33,4 +35,4 @@ DA40 NG and Cessna 150H are not modelled; do not transfer data between aircraft 
 1. Extract and verify every AD 2.13 declared-distance table from the currently effective Finnish and Swedish AIPs.
 2. Add all published reduced/intersection take-off distances and keep them distinct from full-runway distances.
 3. Add a repeatable AIP update/import process and validate the dataset against amendments and NOTAM.
-4. Digitise AFM performance graphs and independently validate any interpolation engine before operational consideration.
+4. Independently audit the inherited take-off and LDG-flaps curve digitisation against the exact Rev 8 charts and retain chart-specific regression tests.
