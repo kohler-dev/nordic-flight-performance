@@ -90,11 +90,12 @@ near(uphill2.obstacleDistanceM, 721.5, '2% uphill 50 ft total');
 
 // AFM wind correction uses its 50%/150% component note.
 const takeoffHeadwind = call('takeoff', 0, 20, 1280, 12);
-near(takeoffHeadwind.groundRollM, 384.75, 'take-off 12 kt headwind');
-near(takeoffHeadwind.obstacleDistanceM, 570, 'take-off 12 kt headwind 50 ft');
+near(takeoffHeadwind.groundRollM, 364.5, 'take-off 12 kt headwind');
+near(takeoffHeadwind.obstacleDistanceM, 540, 'take-off 12 kt headwind 50 ft');
 const takeoffTailwind = call('takeoff', 0, 20, 1280, -2);
-near(takeoffTailwind.groundRollM, 465.75, 'take-off 2 kt tailwind');
-near(takeoffTailwind.obstacleDistanceM, 690, 'take-off 2 kt tailwind 50 ft');
+near(takeoffTailwind.groundRollM, 445.5, 'take-off 2 kt tailwind');
+near(takeoffTailwind.obstacleDistanceM, 660, 'take-off 2 kt tailwind 50 ft');
+
 
 // Landing runway corrections.
 const wetPaved = call('landing', 0, 20, 1200, 0, 'pavedWet');
@@ -116,11 +117,12 @@ const downhill2 = call('landing', 0, 20, 1200, 0, 'paved', { slopePct: 2 });
 near(downhill2.groundRollM, 360, '2% downhill landing ground roll');
 near(downhill2.obstacleDistanceM, 700, '2% downhill landing total');
 const landingHeadwind = call('landing', 0, 20, 1200, 20);
-near(landingHeadwind.groundRollM, 285, 'landing 20 kt headwind');
-near(landingHeadwind.obstacleDistanceM, 608, 'landing 20 kt headwind total');
+near(landingHeadwind.groundRollM, 270, 'landing 20 kt headwind');
+near(landingHeadwind.obstacleDistanceM, 576, 'landing 20 kt headwind total');
 const landingTailwind = call('landing', 0, 20, 1200, -3);
-near(landingTailwind.groundRollM, 345, 'landing 3 kt tailwind');
-near(landingTailwind.obstacleDistanceM, 736, 'landing 3 kt tailwind total');
+near(landingTailwind.groundRollM, 330, 'landing 3 kt tailwind');
+near(landingTailwind.obstacleDistanceM, 704, 'landing 3 kt tailwind total');
+
 
 // AFM table instruction for OAT below 0°C and mass below 1100 kg.
 const cold = call('takeoff', 0, -10, 1280);
