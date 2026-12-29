@@ -41,7 +41,7 @@ async function lookup(kind){
   lastWeather[kind]=data;$('weatherResult').style.display='block';$('weatherResult').textContent=data.report||'No '+kind.toUpperCase()+' report returned for '+c+'.';
   let freshness='';
   if(kind==='metar'&&data.report){
-   const stamp=data.report.match(/\\b(\\d{2})(\\d{2})(\\d{2})Z\\b/);
+   const stamp=data.report.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
    if(stamp){
     const now=new Date(),day=Number(stamp[1]),hh=Number(stamp[2]),mm=Number(stamp[3]);
     let obs=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day,hh,mm));
