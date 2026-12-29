@@ -1,9 +1,9 @@
 # Performance test bench — user guide
 
 ## What the calculator does
-This build is a test bench for checking AFM chart readings, applying only explicit AFM correction notes encoded in the data, comparing corrected values arithmetically with runway declared distances, and recording planned-versus-actual results.
+This build includes digitised interpolation for the DA40 D Rev 8 take-off 50 ft chart and separate LDG-flaps and Flaps-UP landing charts. The Flaps-UP nomograms on AFM pages 5-25 and 5-26 are sampled at 5°C OAT, 50 kg mass and 5 kt headwind intervals. The wind-transfer reductions are calibrated against the single printed 10 kt worked example on each chart; the ISA/MSL, 1,150 kg table on page 5-23 provides an additional zero-wind cross-check. The worked examples therefore are calibration points, not independent validation of accuracy across the full chart. The observed reference-table differences are under 2 m, but no ±10 m accuracy guarantee is established for other conditions.
 
-It is not a full automated performance calculator. For each flight, read the correct take-off or landing graph in the current approved AFM using the exact aircraft's mass, pressure altitude, OAT, headwind component, configuration and other chart conditions. Enter the chart's ground-roll and/or 50 ft obstacle result in the AFM chart result fields. The app does not interpolate, extrapolate or derive performance from the weather inputs.
+The DA40 D take-off ground roll remains a provisional approximation rather than an AFM chart digitisation. Unsupported Flaps-UP conditions are rejected rather than extrapolated. This remains a performance-assessment test bench, not approved operational flight-planning software. For actual operations, read and verify all values against the current approved AFM and applicable supplements.
 
 ## Built-in test vectors
 
@@ -27,8 +27,8 @@ It is not a full automated performance calculator. For each flight, read the cor
 
 ## How to test
 1. Open the deployed app, select **DA40 D · AFM Rev 8**, choose **LANDING**, and select **Flaps 0° (UP)**.
-2. Select a paved surface and level runway. Enter PA 2,000 ft, OAT 15°C, mass 1,000 kg and headwind 10 kt. Calculate: the result should be approximately 630 m over 50 ft and 210 m ground roll (within 10 m of the chart example).
-3. For the ISA/MSL reference, enter PA 0 ft, OAT 15°C, mass 1,150 kg and wind 0 kt. Expect approximately 915 m over 50 ft and 306 m ground roll, within 10 m of the AFM table values 916 m and 304 m.
+2. Select a paved surface and level runway. Enter PA 2,000 ft, OAT 15°C, mass 1,000 kg and headwind 10 kt. Calculate: the result should be approximately 630 m over 50 ft and 210 m ground roll (matching the chart example after wind-stage calibration).
+3. For the ISA/MSL reference, enter PA 0 ft, OAT 15°C, mass 1,150 kg and wind 0 kt. Expect approximately 915 m over 50 ft and 306 m ground roll, within 2 m of the AFM table values 916 m and 304 m.
 4. Change the flap setting to **Full flaps (LDG)** and verify that the calculator uses the separate LDG dataset, not either Flaps-UP array.
 5. Try a tailwind, a mass outside 850–1,150 kg, or an input outside the digitised transfer coverage. The calculator should reject the condition rather than substitute another flap dataset or extrapolate.
 6. Select a dry-grass condition or the exact 2% slope case and calculate again. Confirm only the distance category for which the AFM gives a correction changes.
