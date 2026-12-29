@@ -1,69 +1,147 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233a"><title>Nordic Flight Performance Log</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10233a"><title>Nordic Flight Performance</title>
 <style>
-:root{font:16px system-ui;color:#17283b;background:#eef3f7}*{box-sizing:border-box}body{margin:0}header{background:#10233a;color:white;padding:22px max(18px,calc((100vw - 980px)/2))}main{max-width:980px;margin:auto;padding:16px;display:grid;gap:14px}.card{background:white;border:1px solid #d8e1e9;border-radius:14px;padding:16px;box-shadow:0 2px 8px #152b4010}h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 12px}.muted{color:#607286;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}label{display:grid;gap:5px;font-size:13px;color:#42566b}input,select,textarea,button{font:inherit;padding:10px;border:1px solid #c5d1dc;border-radius:8px;min-width:0}textarea{min-height:75px}button{background:#1b527d;color:white;border:0;cursor:pointer}button.secondary{background:#e5edf4;color:#17334d}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.warn{border-left:4px solid #d69a32;padding:10px;background:#fff8e9;font-size:13px}article{padding:10px 0;border-bottom:1px solid #e4eaf0}a{color:#145c8a}small{color:#66798c}
+:root{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17283b;background:#eef3f7}*{box-sizing:border-box}body{margin:0}header{background:#10233a;color:white;padding:22px max(16px,calc((100vw - 1060px)/2))}main{max-width:1060px;margin:auto;padding:14px;display:grid;gap:14px}.card{background:white;border:1px solid #d8e1e9;border-radius:14px;padding:16px;box-shadow:0 2px 8px #152b4010}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 12px}.muted{color:#607286;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}label{display:grid;gap:5px;font-size:13px;color:#42566b}input,select,textarea,button{font:inherit;padding:10px;border:1px solid #c5d1dc;border-radius:8px;min-width:0;width:100%;background:#fff;color:#17283b}textarea{min-height:70px}button{background:#1b527d;color:white;border:0;cursor:pointer;width:auto}button.secondary{background:#e5edf4;color:#17334d}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.warn{border-left:4px solid #d69a32;padding:11px;background:#fff8e9;font-size:13px}.result{background:#f2f6fa;border-radius:10px;padding:12px;margin-top:12px}.resultgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.metric{background:white;border:1px solid #dce5ed;border-radius:8px;padding:10px}.metric b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:#617489}.small{font-size:12px;color:#66798c}article{padding:10px 0;border-bottom:1px solid #e4eaf0}a{color:#145c8a}.tag{display:inline-block;background:#e8eef4;color:#38536c;padding:3px 7px;border-radius:6px;font-size:11px;margin:2px 4px 2px 0}
 </style></head><body>
-<header><h1>Nordic Flight Performance Log</h1><div class="muted" style="color:#c6d7e5">FINLAND + SWEDEN · AFM PERFORMANCE · PLANNED VS ACTUAL</div></header>
+<header><h1>Nordic Flight Performance</h1><div style="color:#c6d7e5;font-size:13px">AIRCRAFT PERFORMANCE TEST BENCH · FINLAND + SWEDEN</div></header>
 <main>
-<section class="card"><h2>Aerodrome & weather lookup</h2><div class="grid"><label>ICAO code<input id="icao" maxlength="4" placeholder="EFOP" autocapitalize="characters"></label><label>Country<select id="country"><option>Finland</option><option>Sweden</option></select></label><label>Choose aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div class="actions"><button type="button" onclick="lookup('metar')">Fetch METAR</button><button type="button" class="secondary" onclick="lookup('taf')">Fetch TAF</button></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div id="weatherStatus" class="muted" aria-live="polite">Weather not yet requested.</div><pre id="weatherResult" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:10px;border-radius:8px;display:none"></pre><p class="muted">Live lookup via same-origin serverless proxy to AviationWeather.gov. Reports are snapshots, not a substitute for official briefing or current operational sources.</p></section>
-<section class="card"><h2>Flight record</h2><form id="flight"><div class="grid">
+<section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Country<select id="country"><option value="All">Finland + Sweden</option><option>Finland</option><option>Sweden</option></select></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
+
+<section class="card"><h2>AFM performance test bench</h2>
+<div class="warn">This build does not calculate performance directly from arbitrary pressure altitude, temperature, mass and wind. Read the applicable chart in the aircraft's current approved AFM, enter its result below, then use this tool to apply only the stated AFM corrections and compare against declared runway distances. Do not use for dispatch or operational decisions.</div>
+<div class="grid" style="margin-top:12px">
+<label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
+<label>AFM example / test vector<select id="testPreset"><option value="">Choose a manual example…</option></select></label>
+<label>Operation<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
+<label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
+<label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
+<label>Aircraft mass (kg)<input id="mass" type="number" step="1"></label>
+<label>Headwind component (kt)<input id="headwind" type="number" step="1"></label>
+<label>Runway surface / condition<select id="surface"><option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option></select></label>
+<label>Known slope case<select id="slope"><option value="none">Level / no correction</option><option value="up2">2% uphill (take-off only)</option><option value="down2">2% downhill (landing only)</option></select></label>
+</div>
+<h3 style="font-size:15px;margin:18px 0 8px">AFM chart result — enter the value read from the manual</h3>
+<div class="grid">
+<label>Ground roll from AFM chart (m)<input id="baseRoll" type="number" min="0" step="1" placeholder="Read from AFM"></label>
+<label>Distance over 50 ft obstacle from AFM (m)<input id="baseObstacle" type="number" min="0" step="1" placeholder="Read from AFM"></label>
+<label>Available TORA (m)<input id="tora" type="number" min="0" step="1"></label>
+<label>Available TODA (m)<input id="toda" type="number" min="0" step="1"></label>
+<label>Available LDA (m)<input id="lda" type="number" min="0" step="1"></label>
+<label>Runway data source / effective date<input id="runwaySource" placeholder="Current AIP AD 2 / effective date"></label>
+</div>
+<div id="presetSource" class="small" style="margin-top:8px">Choose an example to populate the AFM test values and source reference.</div>
+<div class="actions"><button type="button" onclick="calculate()">Calculate corrections & margins</button><button type="button" class="secondary" onclick="clearCalculator()">Clear</button><button type="button" class="secondary" onclick="copyToFlight()">Use result in flight record</button></div>
+<div id="calcResult" class="result" aria-live="polite"><div class="muted">Enter the AFM chart output, select runway conditions and calculate.</div></div>
+</section>
+
+<section class="card"><h2>Planned vs actual flight log</h2><form id="flight"><div class="grid">
 <label>Date<input name="date" type="date" required></label><label>Aircraft<select name="aircraft"><option>DV20 Katana 100</option><option>DA40 D</option><option>DA40 NG — AFM pending</option><option>Cessna 150H — AFM pending</option></select></label>
-<label>Departure / destination ICAO<input name="icao" placeholder="EFOP"></label><label>Runway in use<input name="runway" placeholder="09"></label><label>Runway surface<select name="surface"><option>Asphalt</option><option>Concrete</option><option>Grass</option><option>Gravel</option><option>Other / unknown</option></select></label>
-<label>TORA (m)<input name="tora" type="number" step="1"></label><label>TODA (m)<input name="toda" type="number" step="1"></label><label>ASDA (m)<input name="asda" type="number" step="1"></label><label>LDA (m)<input name="lda" type="number" step="1"></label><label>Runway source + effective date<input name="runwaySource" placeholder="AIP AD 2 / date"></label>
-<label>METAR raw text<textarea name="metar"></textarea></label><label>TAF<textarea name="taf"></textarea></label><label>Wind direction (°)<input name="windDir" type="number"></label><label>Wind speed (kt)<input name="wind" type="number"></label><label>Gust (kt)<input name="gust" type="number"></label><label>Temperature (°C)<input name="temp" type="number" step=".1"></label><label>QNH (hPa)<input name="qnh" type="number" step=".1"></label>
-<label>Planned takeoff ground roll (m)<input name="pto" type="number"></label><label>Actual takeoff ground roll (m)<input name="ato" type="number"></label><label>Planned landing ground roll (m)<input name="pl" type="number"></label><label>Actual landing ground roll (m)<input name="al" type="number"></label>
-<label style="grid-column:1/-1">Notes / actual conditions / measurement method<textarea name="notes"></textarea></label></div><div class="actions"><button type="submit">Save flight record</button><button class="secondary" type="reset">Clear form</button><button class="secondary" type="button" onclick="exportData()">Export JSON</button></div></form></section>
-<section class="card"><h2>Saved flights</h2><div id="records" class="muted">No records saved yet.</div></section>
-<section class="card"><h2>Sources & limitations</h2><div class="warn">Development prototype only — not approved for operational flight planning or dispatch. Verify current AFM/POH and supplements, AIP, NOTAM, runway condition, declared distances, aerodrome status/access and weather from official sources.</div><p class="muted">Airport directory seed and current national AIP reconciliation are maintained separately. Runway declared distances are not populated from unverified map data. Physical runway length is not interchangeable with TORA, TODA, ASDA or LDA. METAR/TAF links are lookups only; no automatic API proxy is active. Performance data must remain specific to the exact aircraft variant and AFM revision.</p></section>
+<label>Aerodrome ICAO<input name="icao" id="flightIcao" placeholder="EFOP"></label><label>Runway in use<input name="runway" placeholder="09"></label>
+<label>TORA (m)<input name="tora" type="number"></label><label>TODA (m)<input name="toda" type="number"></label><label>LDA (m)<input name="lda" type="number"></label><label>Runway source / effective date<input name="runwaySource"></label>
+<label>Planned take-off ground roll (m)<input name="pto" type="number"></label><label>Actual take-off ground roll (m)<input name="ato" type="number"></label><label>Planned take-off over 50 ft (m)<input name="pto50" type="number"></label><label>Actual take-off over 50 ft (m)<input name="ato50" type="number"></label>
+<label>Planned landing ground roll (m)<input name="pl" type="number"></label><label>Actual landing ground roll (m)<input name="al" type="number"></label><label>Planned landing over 50 ft (m)<input name="pl50" type="number"></label><label>Actual landing over 50 ft (m)<input name="al50" type="number"></label>
+<label style="grid-column:1/-1">Notes / actual conditions / measurement method<textarea name="notes"></textarea></label>
+</div><div class="actions"><button type="submit">Save flight record</button><button type="reset" class="secondary">Clear form</button><button type="button" class="secondary" onclick="exportData()">Export JSON</button></div></form></section>
+
+<section class="card"><h2>Saved flight records</h2><div id="records" class="muted">No records saved yet.</div></section>
+<section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the exact AFM example points listed here. Graph outputs for other conditions must be read from the current approved AFM and entered manually. No interpolation or extrapolation is performed. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let lastWeather={metar:null,taf:null};
-let airportDirectory=null,selectedAirport=null;
+const $=id=>document.getElementById(id);
+let airportDirectory=null,selectedAirport=null,performanceData=null,lastResult=null;
+const storageKey='nordic-flight-log-v2';
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadJson(path){const r=await fetch(path);if(!r.ok)throw new Error('Could not load '+path);return r.json();}
 async function loadDirectory(){
  try{
-  const resp=await fetch('/data/airports.json.zlib.b64');if(!resp.ok)throw new Error('Directory file unavailable');
-  const b64=(await resp.text()).trim(),bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const r=await fetch('/data/airports.json.zlib.b64');if(!r.ok)throw new Error('Directory file unavailable');
+  const bytes=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
   airportDirectory=JSON.parse(await new Response(stream).text());
-  const picker=$('airportPicker');picker.innerHTML='<option value="">Select an aerodrome…</option>'+airportDirectory.airports.map(a=>'<option value="'+a.icao+'">'+a.icao+' · '+a.name+' ('+a.country+')</option>').join('');
-  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional seed; reconcile against current AIPs before use.';
-  picker.addEventListener('change',()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===picker.value)||null;if(selectedAirport){$('icao').value=selectedAirport.icao;$('flight').elements.icao.value=selectedAirport.icao;$('country').value=selectedAirport.country;$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · current AIP verification pending.';}});
- }catch(err){$('directoryStatus').textContent='Directory unavailable: '+err.message+' · You can still enter an ICAO manually.';}
+  renderAirports();
+ }catch(e){$('directoryStatus').textContent='Airport directory unavailable: '+e.message+'. Manual ICAO entry remains available.';}
 }
-loadDirectory();
-async function lookup(kind){
- let c=$('icao').value.trim().toUpperCase();
- if(!/^(EF|ES)[A-Z0-9]{2}$/.test(c)){alert('Enter a Finnish EFxx or Swedish ESxx ICAO code');return}
- $('weatherStatus').textContent='Fetching '+kind.toUpperCase()+' for '+c+'…';
+function renderAirports(){
+ const q=$('airportSearch').value.trim().toLowerCase(),country=$('country').value;
+ const list=airportDirectory.airports.filter(a=>(country==='All'||a.country===country)&&(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
+ $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
+ $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
+ $('airportPicker').onchange=()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===$('airportPicker').value)||null;if(selectedAirport){$('flightIcao').value=selectedAirport.icao;$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · verify current AIP and access conditions.';}};
+}
+async function loadPerformance(){
  try{
-  const response=await fetch('/api/weather?icao='+encodeURIComponent(c)+'&type='+kind,{headers:{Accept:'application/json'}});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'Weather request failed');
-  lastWeather[kind]=data;$('weatherResult').style.display='block';$('weatherResult').textContent=data.report||'No '+kind.toUpperCase()+' report returned for '+c+'.';
-  let freshness='';
-  if(kind==='metar'&&data.report){
-   const stamp=data.report.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
-   if(stamp){
-    const now=new Date(),day=Number(stamp[1]),hh=Number(stamp[2]),mm=Number(stamp[3]);
-    let obs=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day,hh,mm));
-    if(obs-now>15*86400000)obs.setUTCMonth(obs.getUTCMonth()-1);
-    if(now-obs>15*86400000)obs.setUTCMonth(obs.getUTCMonth()+1);
-    const age=Math.max(0,Math.round((now-obs)/60000));
-    freshness=' · Report age about '+age+' min'+(age>90?' — OLD REPORT, verify latest observation':'');
-   }else freshness=' · Report time could not be decoded';
-  }
-  $('weatherStatus').textContent='Source: '+data.source+' · Retrieved '+new Date(data.fetchedAt).toLocaleString()+freshness+' · '+(data.providerStatus===204?'No report available':'Provider response received');
-  $('flight').elements.icao.value=c;
-  if(kind==='metar'&&data.report){
-   $('flight').elements.metar.value=data.report;
-   const w=data.report.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
-   if(w){if(w[1]!=='VRB')$('flight').elements.windDir.value=w[1];$('flight').elements.wind.value=w[2];if(w[3])$('flight').elements.gust.value=w[3];}
-   const t=data.report.match(/\b(M?\d{2})\/(M?\d{2}|\/\/)\b/);
-   if(t)$('flight').elements.temp.value=t[1].startsWith('M')?-Number(t[1].slice(1)):Number(t[1]);
-   const q=data.report.match(/\bQ(\d{4})\b/);if(q)$('flight').elements.qnh.value=q[1];
-  }
-  if(kind==='taf')$('flight').elements.taf.value=data.report||'';
- }catch(err){$('weatherStatus').textContent='Weather unavailable: '+err.message;}
+  performanceData=await loadJson('/data/aircraft/performance-tests.json');
+  const opts=[];
+  performanceData.aircraft.forEach(a=>a.tests.forEach(t=>opts.push({value:a.id+'|'+t.id,label:a.name+' — '+t.label})));
+  $('testPreset').innerHTML='<option value="">Choose a manual example…</option>'+opts.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('');
+  $('manualSources').innerHTML=performanceData.aircraft.map(a=>'<p><b>'+esc(a.name)+'</b> · '+esc(a.manual)+'<br>'+a.tests.map(t=>'<span class="tag">'+esc(t.source)+'</span>').join(' ')+'</p>').join('');
+ }catch(e){$('presetSource').textContent='AFM test data unavailable: '+e.message;}
 }
-const key='nordic-flight-log-v1';function records(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}}function render(){let a=records();$('records').innerHTML=a.length?a.map((x,i)=>'<article><b>'+esc(x.icao||'Flight')+' · '+esc(x.date||'')+'</b><br><small>'+esc(x.aircraft||'')+' · RWY '+esc(x.runway||'—')+' · planned/actual TO '+esc(x.pto||'—')+'/'+esc(x.ato||'—')+' m</small></article>').join(''):'No records saved yet.'}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('flight').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.weatherSnapshot={metar:lastWeather.metar,taf:lastWeather.taf};x.airportDirectoryEntry=selectedAirport;let a=records();a.unshift(x);localStorage.setItem(key,JSON.stringify(a));render();e.target.reset()});function exportData(){let b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u)}render();
+function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
+function applyPreset(){
+ if(!$('testPreset').value||!performanceData)return;
+ const parts=$('testPreset').value.split('|'),a=performanceData.aircraft.find(x=>x.id===parts[0]),t=a&&a.tests.find(x=>x.id===parts[1]);if(!a||!t)return;
+ $('aircraft').value=a.id;$('operation').value=t.operation;
+ $('pa').value=t.pressureAltitudeFt??'';$('oat').value=t.oatC??'';$('mass').value=t.massKg??'';$('headwind').value=t.headwindKt??'';
+ $('baseRoll').value=t.groundRollM??'';$('baseObstacle').value=t.obstacleDistanceM??'';
+ $('surface').value='paved';$('slope').value='none';
+ $('presetSource').textContent=t.source+' '+(t.conditions||'')+' '+(t.approachOrClimbSpeedKias?'Reference speed: '+t.approachOrClimbSpeedKias+' KIAS.':'');
+ lastResult=null;$('calcResult').innerHTML='<div class="muted">AFM example loaded. Press calculate to validate the correction and margin workflow.</div>';
+}
+function n(id){const v=$(id).value;return v===''?null:Number(v);}
+function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v*10)/10+' m';}
+function calculate(){
+ const a=selectedAircraft();if(!a){alert('Select an aircraft');return;}
+ const op=$('operation').value,roll=n('baseRoll'),obs=n('baseObstacle'),surface=$('surface').value,slope=$('slope').value;
+ if(roll===null&&obs===null){alert('Enter at least one distance read from the applicable AFM chart.');return;}
+ let rollFactor=1,obsFactor=1,notes=[],lowerBound=false,unsupported=false;
+ if(a.id==='da40-d-r8'){
+  if(op==='takeoff'&&surface==='grass5')rollFactor=1.10;
+  if(op==='takeoff'&&surface==='grass10')rollFactor=1.15;
+  if(op==='takeoff'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('AFM says at least +25% take-off roll for dry grass longer than 10 cm; result is a minimum correction only.');}
+  if(op==='landing'&&surface==='grass5')rollFactor=1.05;
+  if(op==='landing'&&surface==='grass10')rollFactor=1.15;
+  if(op==='landing'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('AFM says at least +25% landing roll for dry grass longer than 10 cm; result is a minimum correction only.');}
+  if(surface==='soft'){unsupported=true;notes.push('Wet/soft grass: AFM warns distances may be significantly longer; no numeric correction applied.');}
+  if(op==='takeoff'&&slope==='up2'){obsFactor=1.10;notes.push('AFM approximate +10% applies to take-off distance for 2% uphill; effect on ground roll can be greater.');}
+  if(op==='landing'&&slope==='down2'){obsFactor=1.10;notes.push('AFM approximate +10% applies to landing distance for 2% downhill; effect on ground roll can be greater.');}
+  if((op==='takeoff'&&slope==='down2')||(op==='landing'&&slope==='up2'))notes.push('Selected slope direction has no correction specified for this operation in the loaded AFM data.');
+ }else{
+  if(op==='takeoff'&&surface==='grass5'){rollFactor=1.25;notes.push('DV20 AFM specifies +25% take-off roll for dry short-cut grass.');}
+  if(op==='takeoff'&&surface==='grass10'){rollFactor=1.25;notes.push('DV20 AFM specifies +25% take-off roll for dry short-cut grass; grass length-specific distinction is not provided.');}
+  if(op==='takeoff'&&surface==='grassLong'){unsupported=true;notes.push('DV20 AFM says soft grass deeper than 10 cm may increase take-off roll by as much as 40%; not a fixed correction, so no value is calculated.');}
+  if(op==='landing'&&surface!=='paved'){unsupported=true;notes.push('No numeric grass correction is encoded for DV20 landing in the supplied AFM extract.');}
+  if(surface==='soft'){unsupported=true;notes.push('Soft/wet/deep grass is not numerically modelled.');}
+ }
+ const adjRoll=roll===null?null:roll*rollFactor,adjObs=obs===null?null:obs*obsFactor;
+ const tora=n('tora'),toda=n('toda'),lda=n('lda');
+ const m=(avail,req)=>avail===null||req===null?null:avail-req;
+ const margins={tora:m(tora,adjRoll),toda:m(toda,adjObs),ldaRoll:m(lda,adjRoll),ldaObstacle:m(lda,adjObs)};
+ lastResult={aircraft:a.name,manual:a.manual,operation:op,inputs:{pressureAltitudeFt:n('pa'),oatC:n('oat'),massKg:n('mass'),headwindKt:n('headwind'),surface,slope,baseGroundRollM:roll,baseObstacleDistanceM:obs},corrections:{groundRollFactor:rollFactor,obstacleDistanceFactor:obsFactor,lowerBound,unsupported},results:{adjustedGroundRollM:adjRoll,adjustedObstacleDistanceM:adjObs,marginsM:margins},notes,calculatedAt:new Date().toISOString()};
+ const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
+ let out='<div class="resultgrid">'+metric('Adjusted ground roll',adjRoll,'AFM base × applicable roll correction')+metric('Adjusted distance over 50 ft',adjObs,'AFM base × applicable distance correction')+metric('TORA margin',margins.tora,'TORA minus adjusted ground roll')+metric('TODA margin',margins.toda,'TODA minus adjusted 50 ft distance')+metric('LDA margin — ground roll',margins.ldaRoll,'LDA minus adjusted ground roll')+metric('LDA margin — 50 ft distance',margins.ldaObstacle,'LDA minus adjusted 50 ft distance')+'</div>';
+ out+='<p class="small">'+(lowerBound?'Minimum correction only. ':'')+(unsupported?'Some selected conditions are not numerically modelled. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
+ if(notes.length)out+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ out+='<p class="small">Inputs: '+esc(n('pa')??'—')+' ft PA · '+esc(n('oat')??'—')+' °C OAT · '+esc(n('mass')??'—')+' kg · '+esc(n('headwind')??'—')+' kt headwind component. AFM base values must be read from the chart for these conditions.</p>';
+ $('calcResult').innerHTML=out;
+}
+function clearCalculator(){['pa','oat','mass','headwind','baseRoll','baseObstacle','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
+function copyToFlight(){
+ if(!lastResult){alert('Calculate a result first.');return;}
+ const r=lastResult,op=r.operation;
+ $('flight').elements.aircraft.value=r.aircraft;
+ if(selectedAirport)$('flightIcao').value=selectedAirport.icao;
+ if(op==='takeoff'){$('flight').elements.pto.value=r.results.adjustedGroundRollM??'';$('flight').elements.pto50.value=r.results.adjustedObstacleDistanceM??'';}
+ else{$('flight').elements.pl.value=r.results.adjustedGroundRollM??'';$('flight').elements.pl50.value=r.results.adjustedObstacleDistanceM??'';}
+ $('flight').elements.tora.value=$('tora').value;$('flight').elements.toda.value=$('toda').value;$('flight').elements.lda.value=$('lda').value;$('flight').elements.runwaySource.value=$('runwaySource').value;
+ $('flight').elements.notes.value='AFM test result: '+JSON.stringify(r);
+ alert('Calculated values copied to the flight record. Add actual measurements and save the record.');
+}
+function records(){try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){return[];}}
+function renderRecords(){const a=records();$('records').innerHTML=a.length?a.map(x=>'<article><b>'+esc(x.icao||'Flight')+' · '+esc(x.date||'')+'</b><br><span class="small">'+esc(x.aircraft||'')+' · RWY '+esc(x.runway||'—')+' · planned/actual TO roll '+esc(x.pto||'—')+'/'+esc(x.ato||'—')+' m</span></article>').join(''):'No records saved yet.';}
+$('flight').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.performanceCalculation=lastResult; x.airportDirectoryEntry=selectedAirport;const a=records();a.unshift(x);localStorage.setItem(storageKey,JSON.stringify(a));renderRecords();e.target.reset();});
+function exportData(){const b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u);}
+$('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
+$('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
+loadDirectory();loadPerformance();renderRecords();
 </script></body></html>
