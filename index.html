@@ -5,7 +5,7 @@
 </style></head><body>
 <header><h1>Nordic Flight Performance Log</h1><div class="muted" style="color:#c6d7e5">FINLAND + SWEDEN · AFM PERFORMANCE · PLANNED VS ACTUAL</div></header>
 <main>
-<section class="card"><h2>Aerodrome & weather lookup</h2><div class="grid"><label>ICAO code<input id="icao" maxlength="4" placeholder="EFOP" autocapitalize="characters"></label><label>Country<select id="country"><option>Finland</option><option>Sweden</option></select></label></div><div class="actions"><button type="button" onclick="lookup('metar')">Fetch METAR</button><button type="button" class="secondary" onclick="lookup('taf')">Fetch TAF</button></div><div id="weatherStatus" class="muted" aria-live="polite">Weather not yet requested.</div><pre id="weatherResult" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:10px;border-radius:8px;display:none"></pre><p class="muted">Live lookup via same-origin serverless proxy to AviationWeather.gov. Reports are snapshots, not a substitute for official briefing or current operational sources.</p></section>
+<section class="card"><h2>Aerodrome & weather lookup</h2><div class="grid"><label>ICAO code<input id="icao" maxlength="4" placeholder="EFOP" autocapitalize="characters"></label><label>Country<select id="country"><option>Finland</option><option>Sweden</option></select></label><label>Choose aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div class="actions"><button type="button" onclick="lookup('metar')">Fetch METAR</button><button type="button" class="secondary" onclick="lookup('taf')">Fetch TAF</button></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div id="weatherStatus" class="muted" aria-live="polite">Weather not yet requested.</div><pre id="weatherResult" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:10px;border-radius:8px;display:none"></pre><p class="muted">Live lookup via same-origin serverless proxy to AviationWeather.gov. Reports are snapshots, not a substitute for official briefing or current operational sources.</p></section>
 <section class="card"><h2>Flight record</h2><form id="flight"><div class="grid">
 <label>Date<input name="date" type="date" required></label><label>Aircraft<select name="aircraft"><option>DV20 Katana 100</option><option>DA40 D</option><option>DA40 NG — AFM pending</option><option>Cessna 150H — AFM pending</option></select></label>
 <label>Departure / destination ICAO<input name="icao" placeholder="EFOP"></label><label>Runway in use<input name="runway" placeholder="09"></label><label>Runway surface<select name="surface"><option>Asphalt</option><option>Concrete</option><option>Grass</option><option>Gravel</option><option>Other / unknown</option></select></label>
@@ -18,6 +18,19 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let lastWeather={metar:null,taf:null};
+let airportDirectory=null,selectedAirport=null;
+async function loadDirectory(){
+ try{
+  const resp=await fetch('/data/airports.json.zlib.b64');if(!resp.ok)throw new Error('Directory file unavailable');
+  const b64=(await resp.text()).trim(),bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+  airportDirectory=JSON.parse(await new Response(stream).text());
+  const picker=$('airportPicker');picker.innerHTML='<option value="">Select an aerodrome…</option>'+airportDirectory.airports.map(a=>'<option value="'+a.icao+'">'+a.icao+' · '+a.name+' ('+a.country+')</option>').join('');
+  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional seed; reconcile against current AIPs before use.';
+  picker.addEventListener('change',()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===picker.value)||null;if(selectedAirport){$('icao').value=selectedAirport.icao;$('flight').elements.icao.value=selectedAirport.icao;$('country').value=selectedAirport.country;$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · current AIP verification pending.';}});
+ }catch(err){$('directoryStatus').textContent='Directory unavailable: '+err.message+' · You can still enter an ICAO manually.';}
+}
+loadDirectory();
 async function lookup(kind){
  let c=$('icao').value.trim().toUpperCase();
  if(!/^(EF|ES)[A-Z0-9]{2}$/.test(c)){alert('Enter a Finnish EFxx or Swedish ESxx ICAO code');return}
@@ -52,5 +65,5 @@ async function lookup(kind){
  }catch(err){$('weatherStatus').textContent='Weather unavailable: '+err.message;}
 }
 const key='nordic-flight-log-v1';function records(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}}function render(){let a=records();$('records').innerHTML=a.length?a.map((x,i)=>'<article><b>'+esc(x.icao||'Flight')+' · '+esc(x.date||'')+'</b><br><small>'+esc(x.aircraft||'')+' · RWY '+esc(x.runway||'—')+' · planned/actual TO '+esc(x.pto||'—')+'/'+esc(x.ato||'—')+' m</small></article>').join(''):'No records saved yet.'}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('flight').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.weatherSnapshot={metar:lastWeather.metar,taf:lastWeather.taf};let a=records();a.unshift(x);localStorage.setItem(key,JSON.stringify(a));render();e.target.reset()});function exportData(){let b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u)}render();
+$('flight').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.weatherSnapshot={metar:lastWeather.metar,taf:lastWeather.taf};x.airportDirectoryEntry=selectedAirport;let a=records();a.unshift(x);localStorage.setItem(key,JSON.stringify(a));render();e.target.reset()});function exportData(){let b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u)}render();
 </script></body></html>
