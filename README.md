@@ -6,7 +6,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - Searchable provisional aerodrome directory (224 entries; not a guarantee of current operational availability).
 - AFM calibration cases for the supplied DV20 Katana 100 Rev 1 and DA40 D Rev 8 manuals.
 - DA40 D take-off 50 ft chart interpolation and separate LDG-flaps / Flaps-UP landing interpolation using digitised AFM datasets.
-- DV20 Katana 100 has a limited AFM implementation: landing reference plus altitude increment and the exact printed take-off chart example only; its full take-off nomogram is not yet digitised.
+- DV20 Katana 100 has a sparse four-stage Figure 5.6 take-off nomogram digitisation and an independent landing reference/altitude-increment model. Its take-off output is calibrated to the single printed AFM worked example; tailwind traces are not digitised.
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - Supported AFM runway-surface and slope corrections only where explicitly encoded.
 - AIP declared-distance lookup for a verified subset of Swedish aerodromes, including selected published take-off intersection positions.
