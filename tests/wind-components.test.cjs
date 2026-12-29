@@ -70,10 +70,10 @@ near(efhk04L.tailwindKt, 4.0, 'EFHK 04L tailwind');
 near(efhk04L.crosswindKt, 0.18, 'EFHK 04L crosswind');
 assert.equal(efhk04L.crosswindFrom, 'left');
 
-const aligned = calc(047, 12, 47.0);
+const aligned = calc(47, 12, 47.0);
 near(aligned.headwindKt, 12, 'aligned headwind');
 near(aligned.crosswindKt, 0, 'aligned crosswind');
-const crosswindFromRight = calc(077, 20, 47);
+const crosswindFromRight = calc(77, 20, 47);
 near(crosswindFromRight.headwindKt, 17.32, '30 degree headwind');
 near(crosswindFromRight.crosswindKt, 10, '30 degree crosswind');
 assert.equal(crosswindFromRight.crosswindFrom, 'right');
