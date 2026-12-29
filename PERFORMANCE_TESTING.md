@@ -56,4 +56,4 @@ The suite exercises the production function embedded in `index.html` across 900 
 
 ## DV20 runway surfaces
 
-The AFM surface notes are implemented for DV20 take-off only: dry short-cut grass adds 25% to ground roll; soft grass deeper than 10 cm may increase ground roll by up to 40%. The calculator applies +40% as an upper-limit scenario (not a fixed or guaranteed correction). Wet-ground effects are not separately quantified. Neither surface factor is added to the 50 ft obstacle distance.
+The AFM surface notes are implemented for DV20 take-off only: dry short-cut grass adds 25% to ground roll; soft grass deeper than 10 cm may increase ground roll by up to 40%. The calculator applies +40% as an upper-limit scenario (not a fixed or guaranteed correction). Wet-ground effects are not separately quantified. Because the published factors increase take-off roll, the calculator carries the added ground-roll distance into the 50 ft total distance as well. It leaves the airborne segment from lift-off to the 50 ft obstacle unchanged; it does not multiply the entire obstacle distance by the surface factor.
