@@ -124,6 +124,22 @@ function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('ai
 function setOperation(op){const previous=$('operation').value;if($('aircraft').value==='da40-ng-r4'){const takeoffDefault=Number($('ngTakeoffMassLimit').value),landingDefault=Number($('ngLandingMassLimit').value),currentMass=Number($('mass').value);if(previous==='takeoff'&&op==='landing'&&currentMass===takeoffDefault)$('mass').value=String(landingDefault);else if(previous==='landing'&&op==='takeoff'&&currentMass===landingDefault)$('mass').value=String(takeoffDefault);}$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();updateRunwayVisualizationFromSelection();}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';}
+function da40dRunwayAdjustments(op,groundRollM,obstacleDistanceM,surface,slope){
+ let rollFactor=1,distanceFactor=1,notes=[];
+ if(op==='takeoff'&&surface==='grass5')rollFactor=1.10;
+ if(op==='takeoff'&&surface==='grass10')rollFactor=1.15;
+ if(op==='takeoff'&&surface==='grassLong'){rollFactor=1.25;notes.push('At least +25% take-off roll for dry grass over 10 cm. The added ground-roll distance is also added to the 50 ft obstacle distance; the airborne segment is unchanged.');}
+ if(op==='landing'&&surface==='grass5')rollFactor=1.05;
+ if(op==='landing'&&surface==='grass10')rollFactor=1.15;
+ if(op==='landing'&&surface==='grassLong'){rollFactor=1.25;notes.push('At least +25% landing roll for dry grass over 10 cm. The added ground-roll distance is also added to the 50 ft obstacle distance; the airborne segment is unchanged.');}
+ if(surface==='soft')throw new Error('Wet/soft grass is not numerically modelled; no result shown.');
+ if(op==='takeoff'&&slope==='up2'||op==='landing'&&slope==='down2')distanceFactor=1.10;
+ const adjustedGroundRoll=groundRollM===null?null:groundRollM*rollFactor;
+ const grassGroundRollIncrease=groundRollM===null?0:adjustedGroundRoll-groundRollM;
+ const adjustedObstacleDistance=obstacleDistanceM*distanceFactor+grassGroundRollIncrease;
+ if(rollFactor!==1&&surface!=='grassLong')notes.push('Dry-grass correction: ground roll increased by '+Math.round((rollFactor-1)*100)+'%; the same added ground-roll distance is added to the 50 ft obstacle distance. The airborne segment is unchanged.');
+ return {groundRollM:adjustedGroundRoll,obstacleDistanceM:adjustedObstacleDistance,notes};
+}
 function da40ChartResult(op,pa,oat,mass,wind,flaps){
  const d=window.DA40_CURVES;if(!d)throw new Error('AFM curve data failed to load.');
  if(pa<0||pa>10000||oat< -35||oat>50)throw new Error('Outside DA40 AFM chart range: PA 0–10,000 ft; OAT −35 to +50 °C.');
@@ -444,10 +460,7 @@ function calculate(){
  if(a.id==='da40-d-r8'){
   if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter PA, OAT, mass and wind component.');
   if(op==='landing'&&wind<0)throw new Error('The AFM landing charts provide headwind correction only. Tailwind is not corrected by this calculator; no landing result is shown.');const c=da40ChartResult(op,pa,oat,mass,wind,$('landingFlaps').value);let rf=1,df=1,notes=[];const approachSpeed=op==='landing'?(mass<=1000?58+(mass-850)*(5/150):63+(mass-1000)*(8/150)):null;
-  if(op==='takeoff'&&surface==='grass5')rf=1.10;if(op==='takeoff'&&surface==='grass10')rf=1.15;if(op==='takeoff'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% take-off roll for dry grass over 10 cm.');}
-  if(op==='landing'&&surface==='grass5')rf=1.05;if(op==='landing'&&surface==='grass10')rf=1.15;if(op==='landing'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% landing roll for dry grass over 10 cm.');}
-  if(surface==='soft')throw new Error('Wet/soft grass is not numerically modelled; no result shown.');if(op==='takeoff'&&slope==='up2'||op==='landing'&&slope==='down2')df=1.10;
-  const gr=c.groundRollM===null?null:c.groundRollM*rf,ob=c.obstacleDistanceM*df,tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),m=(x,v)=>x===null||v===null?null:x-v;
+  const adjusted=da40dRunwayAdjustments(op,c.groundRollM,c.obstacleDistanceM,surface,slope),gr=adjusted.groundRollM,ob=adjusted.obstacleDistanceM;notes.push(...adjusted.notes);const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),m=(x,v)=>x===null||v===null?null:x-v;
   lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind,flaps:op==='landing'?$('landingFlaps').value:'T/O'},calculated:{groundRollM:gr,obstacleDistanceM:ob,approachSpeedKias:approachSpeed},margins:{tora:m(tora,gr),toda:m(toda,ob),asda:m(asda,gr),lda:m(lda,ob)},notes};
   const met=(v)=>v===null?'Not available':fmt(v),metric=(t,v,d)=>'<div class="metric'+(v!==null&&Number.isFinite(v)&&v<0?' negative':'')+'"><span>'+t+'</span><b>'+met(v)+'</b><span>'+d+'</span></div>';
   $('calcResult').innerHTML='<div class="warn"><b>DA40 D · PERFORMANCE ASSESSMENT.</b><br>Take-off ground roll remains a provisional estimate. LDG-flaps and Flaps-UP landing use separate digitised AFM chart datasets. The Flaps-UP chart traces are calibrated against the Rev 8 worked examples. Verify every value against the current approved AFM; this calculator is not approved operational performance data.</div><div class="resultgrid">'+metric('Ground roll',gr,op==='takeoff'?'Provisional nomogram-based estimate':$('landingFlaps').value==='up'?'Flaps-UP AFM chart interpolation':'LDG-flaps AFM chart interpolation')+metric('Distance over 50 ft',ob,'AFM chart interpolation')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>'+(approachSpeed===null?'—':Math.round(approachSpeed)+' KIAS')+'</b><span>Linearly interpolated from AFM mass references</span></div>': '')+(op==='takeoff'?metric('TORA margin',m(tora,gr),'TORA − ground roll')+metric('TODA margin',m(toda,ob),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,gr),'ASDA − ground roll'):metric('LDA margin',m(lda,ob),'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p><div id="runwayViz" class="runway-viz"></div>'+notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('');
