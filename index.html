@@ -13,7 +13,6 @@
 <label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
 <label>Take-off / Landing performance<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
 <label>Landing flap configuration<select id="landingFlaps"><option value="ldg">LDG flaps</option><option value="up">Flaps UP</option></select></label>
-<label id="takeoffFlapsLabel" hidden>Take-off flap setting<select id="takeoffFlaps"><option value="to">T/O flaps</option><option value="up">Flaps UP</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
 <label>Aircraft mass (kg)<input id="mass" type="number" step="1"></label>
@@ -197,7 +196,7 @@ $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirpo
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 $('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 
-function syncFlapControls(){const takeoff=$('operation').value==='takeoff';$('takeoffFlapsLabel').hidden=!takeoff;$('landingFlaps').parentElement.hidden=takeoff;}
+function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing;}
 $('operation').addEventListener('change',syncFlapControls);
 syncFlapControls();
 loadDirectory();loadPerformance();loadRunwayData();
