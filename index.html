@@ -8,11 +8,10 @@
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Country<select id="country"><option value="All">Finland + Sweden</option><option>Finland</option><option>Sweden</option></select></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
 <section class="card"><h2>AFM performance calculator · calibration build</h2>
-<div class="warn">This build calculates the published AFM calibration cases directly and applies supported runway corrections. The graph curves are not yet fully digitised, so conditions between calibration cases are rejected rather than guessed. Verify every result against the current approved AFM. Not approved for operational use.</div>
+<div class="warn">This build calculates the published AFM calibration cases directly and applies supported runway corrections. The graph curves are not fully digitised. DA40 D results between example points use an explicitly labelled approximate model, not an AFM-approved equation. Verify every result against the current approved AFM. Not approved for operational use.</div>
 <div class="grid" style="margin-top:12px">
 <label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
-<label>AFM graph calibration case<select id="testPreset"><option value="">Choose a manual example…</option></select></label>
-<label>Operation<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
+<label>Take-off / Landing performance<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
 <label>Landing flap configuration<select id="landingFlaps"><option value="ldg">LDG flaps</option><option value="up">Flaps UP</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
@@ -30,9 +29,8 @@
 <label>LDA · AIP (m)<input id="lda" readonly placeholder="AIP data unavailable"></label>
 <label>AIP source / effective date<input id="runwaySource" readonly placeholder="No verified AIP record"></label>
 </div>
-<div id="presetSource" class="small" style="margin-top:8px">Choose a calibration case to load its AFM inputs and calculated reference output.</div>
 <div class="actions"><button type="button" onclick="calculate()">Calculate performance & margins</button><button type="button" class="secondary" onclick="clearCalculator()">Clear</button></div>
-<div id="calcResult" class="result" aria-live="polite"><div class="muted">Load a calibration case or enter conditions. Exact AFM calibration cases are calculated; unsupported combinations are identified explicitly.</div></div>
+<div id="calcResult" class="result" aria-live="polite"><div class="muted">Enter aircraft conditions and select Take-off or Landing. Take-off displays ground roll and 50 ft distance; Landing displays ground roll, 50 ft distance and approach speed when the AFM provides a matching reference.</div></div>
 </section>
 
 <section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the exact AFM example points listed here. Graph outputs for other conditions must be read from the current approved AFM and entered manually. No interpolation or extrapolation is performed. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
@@ -100,23 +98,10 @@ function renderRunways(){
 async function loadPerformance(){
  try{
   performanceData=await loadJson('data/aircraft/performance-tests.json');
-  const opts=[];
-  performanceData.aircraft.forEach(a=>a.tests.forEach(t=>opts.push({value:a.id+'|'+t.id,label:a.name+' — '+t.label})));
-  $('testPreset').innerHTML='<option value="">Choose a manual example…</option>'+opts.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('');
   $('manualSources').innerHTML=performanceData.aircraft.map(a=>'<p><b>'+esc(a.name)+'</b> · '+esc(a.manual)+'<br>'+a.tests.map(t=>'<span class="tag">'+esc(t.source)+'</span>').join(' ')+'</p>').join('');
- }catch(e){$('presetSource').textContent='AFM test data unavailable: '+e.message;}
+ }catch(e){$('manualSources').textContent='AFM test data unavailable: '+e.message;}
 }
 function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
-function applyPreset(){
- if(!$('testPreset').value||!performanceData)return;
- const parts=$('testPreset').value.split('|'),a=performanceData.aircraft.find(x=>x.id===parts[0]),t=a&&a.tests.find(x=>x.id===parts[1]);if(!a||!t)return;
- $('aircraft').value=a.id;$('operation').value=t.operation;
- $('pa').value=t.pressureAltitudeFt??'';$('oat').value=t.oatC??'';$('mass').value=t.massKg??'';$('headwind').value=t.headwindKt??'';
- $('baseRoll')&&($('baseRoll').value=t.groundRollM??'');$('baseObstacle')&&($('baseObstacle').value=t.obstacleDistanceM??'');
- $('surface').value='paved';$('slope').value='none';
- $('presetSource').textContent=t.source+' '+(t.conditions||'')+' '+(t.approachOrClimbSpeedKias?'Reference speed: '+t.approachOrClimbSpeedKias+' KIAS.':'');
- lastResult=null;$('calcResult').innerHTML='<div class="muted">AFM example loaded. Press calculate to validate the correction and margin workflow.</div>';
-}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v*10)/10+' m';}
 function da40Approximate(op,pa,oat,mass,wind,flaps){
@@ -144,9 +129,12 @@ function calculate(){
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
- if(!t && a.id==='da40-d-r8'){
+ if(a.id==='da40-d-r8'){
   if(pa===null||oat===null||mass===null||wind===null||mass<850||mass>1150){$('calcResult').innerHTML='<div class="warn">Enter pressure altitude, temperature, mass (850–1150 kg) and headwind/tailwind component. Values outside the DA40 D chart mass range are not calculated.</div>';return;}
   const est=da40Approximate(op,pa,oat,mass,wind,$('landingFlaps').value);
+  if(t?.groundRollM!=null)est.groundRollM=t.groundRollM;
+  if(t?.obstacleDistanceM!=null)est.obstacleDistanceM=t.obstacleDistanceM;
+  const approachSpeed=op==='landing'&&pa===0&&oat===15&&mass===1150?71:null;
   let rf=1,of=1,notes=[est.method];
   if(op==='takeoff'&&surface==='grass5')rf=1.10;
   if(op==='takeoff'&&surface==='grass10')rf=1.15;
@@ -161,9 +149,9 @@ function calculate(){
   const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda');
   const met=(v)=>v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';
   const m=(x,y)=>x===null||y===null?null:x-y;
-  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo,approachSpeedKias:approachSpeed},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
   const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+met(val)+'</b><span>'+sub+'</span></div>';
-  $('calcResult').innerHTML='<div class="warn"><b>ESTIMATED / EXTRAPOLATED DA40 D RESULT — NOT AN AFM PERFORMANCE VALUE.</b><br>Do not use for flight planning or operational decisions. Verify against the approved AFM charts.</div><div class="resultgrid">'+metric('Estimated ground roll',rr,'model + surface correction')+metric('Estimated distance over 50 ft',oo,'model + slope correction')+metric('TORA margin',m(tora,rr),'TORA − ground roll')+metric('TODA margin',m(toda,oo),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,rr),'ASDA − ground roll')+metric('LDA margin · 50 ft',m(lda,oo),'LDA − 50 ft distance')+'</div><p class="small">'+esc(est.anchor)+' Density altitude approx. '+Math.round(est.densityAltitudeFt)+' ft.</p><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  $('calcResult').innerHTML='<div class="warn"><b>ESTIMATED / EXTRAPOLATED DA40 D RESULT — NOT AN AFM PERFORMANCE VALUE.</b><br>Do not use for flight planning or operational decisions. Verify against the approved AFM charts.</div><div class="resultgrid">'+metric('Estimated ground roll',rr,'model + surface correction')+metric('Estimated distance over 50 ft',oo,'model + slope correction')+(op==='landing'?metric('Approach speed',approachSpeed,'KIAS · AFM value at ISA/MSL and 1150 kg only'): '')+metric('TORA margin',m(tora,rr),'TORA − ground roll')+metric('TODA margin',m(toda,oo),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,rr),'ASDA − ground roll')+metric('LDA margin · 50 ft',m(lda,oo),'LDA − 50 ft distance')+'</div><p class="small">'+esc(est.anchor)+' Density altitude approx. '+Math.round(est.densityAltitudeFt)+' ft.</p><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   return;
  }
  if(!t){
@@ -193,17 +181,17 @@ function calculate(){
  const margins={tora:margin(tora,adjRoll),toda:margin(toda,adjObs),asda:margin(asda,adjRoll),ldaGroundRoll:margin(lda,adjRoll),ldaObstacle:margin(lda,adjObs)};
  lastResult={aircraft:a.name,manual:a.manual,operation:op,afmSource:t.source,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind},base:{groundRollM:roll,obstacleDistanceM:obs},corrections:{rollFactor,obstacleFactor,lowerBound,unsupported},calculated:{groundRollM:adjRoll,obstacleDistanceM:adjObs},margins,notes};
  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
- let out='<div class="resultgrid">'+metric('Calculated ground roll',adjRoll,'AFM calibration value × roll correction')+metric('Calculated distance over 50 ft',adjObs,'AFM calibration value × distance correction')+metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll (comparison only)')+metric('LDA margin · ground roll',margins.ldaGroundRoll,'LDA − ground roll')+metric('LDA margin · 50 ft',margins.ldaObstacle,'LDA − 50 ft distance')+'</div>';
+ let out='<div class="resultgrid">'+metric('Calculated ground roll',adjRoll,'AFM calibration value × roll correction')+metric('Calculated distance over 50 ft',adjObs,'AFM example value × distance correction')+(op==='landing'?metric('Approach speed',t.approachOrClimbSpeedKias??null,'KIAS · published AFM reference value'): '')+metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll (comparison only)')+metric('LDA margin · ground roll',margins.ldaGroundRoll,'LDA − ground roll')+metric('LDA margin · 50 ft',margins.ldaObstacle,'LDA − 50 ft distance')+'</div>';
  out+='<p class="small"><b>AFM reference:</b> '+esc(t.source)+' '+esc(t.conditions||'')+'</p>'; 
  out+='<p class="small">This is an exact graph example, not an interpolated result. '+(lowerBound?'Correction is a minimum only. ':'')+(unsupported?'Selected surface is unsupported. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
  if(notes.length)out+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  $('calcResult').innerHTML=out;
  } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
-function clearCalculator(){['pa','oat','mass','headwind','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
+function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 $('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
-$('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
+
 loadDirectory();loadPerformance();loadRunwayData();
 </script></body></html>
