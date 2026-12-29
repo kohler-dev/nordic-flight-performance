@@ -52,13 +52,15 @@ async function loadDirectory(){
 }
 function renderAirports(){
  const q=$('airportSearch').value.trim().toLowerCase(),country=$('country').value;
+ const names={EFPI:'Piikajärvi'};
+ (runwayData?.records||[]).filter(r=>r.icao?.startsWith('EF')).forEach(r=>{if(!airportDirectory.airports.some(a=>a.icao===r.icao))airportDirectory.airports.push({icao:r.icao,name:names[r.icao]||r.icao,country:'Finland',source:'Finnish AIP / runway dataset'});});
  const list=airportDirectory.airports.filter(a=>(country==='All'||a.country===country)&&(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
  $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
  $('airportPicker').onchange=()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===$('airportPicker').value)||null;if(selectedAirport){$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · verify current AIP and access conditions.';renderRunways();}};
 }
 async function loadRunwayData(){
- try{runwayData=await loadJson('data/runways.json');}
+ try{runwayData=await loadJson('data/runways.json');if(airportDirectory)renderAirports();}
  catch(e){runwayData={records:[]};}
 }
 function renderRunways(){
