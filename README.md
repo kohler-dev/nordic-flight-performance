@@ -14,6 +14,8 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
 - No flight-record/log functionality and no live weather in the current UI.
 
+- DA40 NG Rev 4 has separate three-axis take-off, normal LDG landing, and abnormal T/O/UP landing table interpolation from its own AFM. It enforces the standard 1,280 kg take-off / 1,216 kg landing limits unless the corresponding AFM MÄM is selected, and applies NG-specific runway corrections.
+
 ## Runway data coverage
 `data/runways.json` is **not a complete Finland/Sweden AIP dataset**. It contains verified AIP declared-distance records for a subset of Swedish aerodromes, plus clearly labelled physical-runway-length proxies for Oripää (EFOP) and Vampula (EFVP). The aerodrome directory is broader than runway-data coverage. Finland and the remaining Swedish aerodromes still require extraction and verification from their currently effective national AIPs. Intersection distances are available only where explicitly included in the data; they are take-off-only and do not provide LDA.
 
@@ -30,6 +32,7 @@ DA40 NG is not modelled; do not transfer data between aircraft variants. The Ces
 - `data/aircraft/performance-tests.json`: AFM example vectors and explicitly supported corrections.
 - `tests/dv20-katana-100.test.cjs`: DV20 take-off example, landing-altitude and unsupported-condition regression checks.
 - `tests/c150h-surfaces.test.cjs`: C150H POH dry-grass formulas for take-off and landing, plus rejection of unsupported surface choices.
+- `tests/da40ng-r4.test.cjs`: DA40 NG Rev 4 table interpolation, mass/configuration limits and runway correction regression checks.
 - `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
