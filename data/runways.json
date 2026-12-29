@@ -1,25 +1,202 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sourcePriority": [
-    "Current national AIP AD 2 runway data and declared distances",
-    "Official aerodrome operator publication where permitted",
-    "Licensed runway data provider with documented provenance"
+    "Current national AIP AD 2.13 declared distances",
+    "Official AIP reduced declared distances for intersection departures"
   ],
-  "records": [],
-  "fieldDefinitions": {
-    "icao": "Four-letter ICAO location indicator",
-    "runwayDesignator": "Runway end designator",
-    "physicalLengthM": "Physical runway length in metres; never substitute for declared distances",
-    "physicalWidthM": "Physical runway width in metres",
-    "toraM": "Take-off run available in metres",
-    "todaM": "Take-off distance available in metres",
-    "asdaM": "Accelerate-stop distance available in metres",
-    "ldaM": "Landing distance available in metres",
-    "surface": "Published runway surface",
-    "sourceDocument": "Exact AIP AD 2 section/page or official source URL",
-    "effectiveDate": "Source effective date",
-    "checkedAt": "Date this record was verified",
-    "verificationStatus": "must be verified, provisional, or withdrawn"
-  },
-  "notice": "No runway records are populated in this initial schema. Do not infer declared distances from physical length or generic map datasets."
+  "notice": "Only records with a source and effective date are selectable. Missing records are deliberately not inferred from physical runway dimensions. The current seed contains a small Swedish AIP sample; Finnish and remaining Nordic aerodrome coverage still needs import.",
+  "records": [
+    {
+      "icao": "ESOW",
+      "runwayDesignator": "01",
+      "toraM": 2581,
+      "todaM": 2581,
+      "asdaM": 2581,
+      "ldaM": 2581,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESOW%20STOCKHOLM-V%C3%84STER%C3%85S%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESOW",
+      "runwayDesignator": "19",
+      "toraM": 2581,
+      "todaM": 2581,
+      "asdaM": 2581,
+      "ldaM": 2581,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESOW%20STOCKHOLM-V%C3%84STER%C3%85S%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSP",
+      "runwayDesignator": "09",
+      "toraM": 2205,
+      "todaM": 2205,
+      "asdaM": 2205,
+      "ldaM": 2205,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSP%20NORRK%C3%96PING-KUNGS%C3%84NGEN%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSP",
+      "runwayDesignator": "27",
+      "toraM": 2205,
+      "todaM": 2205,
+      "asdaM": 2205,
+      "ldaM": 2205,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSP%20NORRK%C3%96PING-KUNGS%C3%84NGEN%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSP",
+      "runwayDesignator": "11",
+      "toraM": 600,
+      "todaM": 600,
+      "asdaM": 600,
+      "ldaM": 600,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSP%20NORRK%C3%96PING-KUNGS%C3%84NGEN%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSP",
+      "runwayDesignator": "29",
+      "toraM": 600,
+      "todaM": 600,
+      "asdaM": 600,
+      "ldaM": 600,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSP%20NORRK%C3%96PING-KUNGS%C3%84NGEN%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESGT",
+      "runwayDesignator": "15",
+      "toraM": 1710,
+      "todaM": 1710,
+      "asdaM": 1710,
+      "ldaM": 1710,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESGT%20G%C3%96TEBORG-STALLBACKA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESGT",
+      "runwayDesignator": "33",
+      "toraM": 1710,
+      "todaM": 1710,
+      "asdaM": 1710,
+      "ldaM": 1501,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESGT%20G%C3%96TEBORG-STALLBACKA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESNZ",
+      "runwayDesignator": "12",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESNZ%20%C3%85RE%20%C3%96STERSUND%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESNZ",
+      "runwayDesignator": "30",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESNZ%20%C3%85RE%20%C3%96STERSUND%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "01L",
+      "toraM": 3301,
+      "todaM": 3301,
+      "asdaM": 3301,
+      "ldaM": 3301,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "19R",
+      "toraM": 3301,
+      "todaM": 3301,
+      "asdaM": 3301,
+      "ldaM": 3301,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "01R",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "19L",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "08",
+      "toraM": 2500,
+      "todaM": 2800,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "ESSA",
+      "runwayDesignator": "26",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
+      "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
+      "verificationStatus": "published-AIP-sample"
+    }
+  ]
 }
