@@ -265,6 +265,7 @@ $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').
 
 
 function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value==='cessna-150h-1968';}
+$('aircraft').addEventListener('change',()=>{syncFlapControls();lastResult=null;$('calcResult').innerHTML='';});
 $('operation').addEventListener('change',syncFlapControls);
 syncFlapControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
