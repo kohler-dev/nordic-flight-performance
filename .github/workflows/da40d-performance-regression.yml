@@ -29,6 +29,7 @@ jobs:
       - name: Run DA40 D, DV20, C150H and DA40 NG performance regression suites
         run: |
           node tests/da40d-flaps-up.test.cjs
+          node tests/da40d-grass-obstacle.test.cjs
           node tests/dv20-katana-100.test.cjs
           node tests/c150h-surfaces.test.cjs
           node tests/da40ng-r4.test.cjs
