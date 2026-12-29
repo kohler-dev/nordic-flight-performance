@@ -54,7 +54,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function loadJson(path){const r=await fetch(path);if(!r.ok)throw new Error('Could not load '+path);return r.json();}
 async function loadDirectory(){
  try{
-  const r=await fetch('/data/airports.json.zlib.b64');if(!r.ok)throw new Error('Directory file unavailable');
+  const r=await fetch('data/airports.json.zlib.b64');if(!r.ok)throw new Error('Directory file unavailable');
   const bytes=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
   airportDirectory=JSON.parse(await new Response(stream).text());
@@ -70,7 +70,7 @@ function renderAirports(){
 }
 async function loadPerformance(){
  try{
-  performanceData=await loadJson('/data/aircraft/performance-tests.json');
+  performanceData=await loadJson('data/aircraft/performance-tests.json');
   const opts=[];
   performanceData.aircraft.forEach(a=>a.tests.forEach(t=>opts.push({value:a.id+'|'+t.id,label:a.name+' — '+t.label})));
   $('testPreset').innerHTML='<option value="">Choose a manual example…</option>'+opts.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('');
