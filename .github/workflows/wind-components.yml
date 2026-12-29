@@ -1,0 +1,31 @@
+name: Runway wind component regression
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "data/runways.json"
+      - "tests/wind-components.test.cjs"
+      - ".github/workflows/wind-components.yml"
+  push:
+    branches:
+      - main
+      - feature/live-metar
+    paths:
+      - "index.html"
+      - "data/runways.json"
+      - "tests/wind-components.test.cjs"
+      - ".github/workflows/wind-components.yml"
+
+jobs:
+  wind-components:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run runway wind-component tests
+        run: node tests/wind-components.test.cjs
