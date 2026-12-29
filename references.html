@@ -49,8 +49,22 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <p>This page brings together the aircraft-manual editions, relevant performance sections, runway correction references, data provenance and implementation boundaries used by the calculator. Short source citations also remain beside individual calculation results.</p>
   <div class="notice"><strong>Operational limitation:</strong> This calculator is a software assessment and familiarisation tool. It is not approved operational flight-planning or dispatch software. Always use the current approved AFM/POH for the individual aircraft, confirm installed modifications and equipment, and check the current AIP, AIP SUP, NOTAM and actual runway condition.</div>
  </section>
+<section class="card" id="afm-source-register">
+  <div class="kicker">Document index</div>
+  <h2>AFM / POH source register</h2>
+  <p>The register below identifies the aircraft manuals and the performance sections used by this calculator. Detailed interpretation, runway correction notes and validation limits follow in the aircraft-specific sections.</p>
+  <table>
+   <thead><tr><th>Aircraft</th><th>Controlling manual / edition supplied</th><th>Performance and mass references used</th></tr></thead>
+   <tbody>
+    <tr><td><a href="#source-da40d">Diamond DA40 D</a></td><td>AFM Doc. 6.01.05-E, Revision 8, 29 Nov 2024</td><td>§5.3.7, pp. 5-12–5-13; §5.3.11, pp. 5-19 and 5-21–5-22; §5.3.12, pp. 5-23 and 5-25–5-26.</td></tr>
+    <tr><td><a href="#source-da40ng">Diamond DA40 NG</a></td><td>AFM Doc. 6.01.15-E, Revision 4, current issue 31 Dec 2024</td><td>§2.7, p. 2-14; §5.2, p. 5-3; §5.3.7, pp. 5-11–5-16; §5.3.12, pp. 5-28–5-33; §5.3.13, pp. 5-34–5-37.</td></tr>
+    <tr><td><a href="#source-dv20">DV20 Katana 100</a></td><td>AFM Doc. 4.01.20-E, Revision 1, 12 Nov 2001; performance pages issued 20 Aug 1999</td><td>§5.3.6, Figure 5.6, p. 5-9; §5.3.12, p. 5-15.</td></tr>
+    <tr><td><a href="#source-c150h">Cessna 150H</a></td><td>1968 Cessna Model 150 Owner’s Manual; manual states it covers Model 150H</td><td>Figure 5-2 (take-off) and Figure 5-3 (landing), p. 5-3; 1,600 lb reference-mass model.</td></tr>
+   </tbody>
+  </table>
+ </section>
 
- <section class="card">
+ <section class="card" id="source-da40d">
   <div class="kicker">Aircraft 01</div>
   <h2>Diamond DA40 D — AFM Revision 8</h2>
   <p><strong>Source manual:</strong> Diamond DA40 D Airplane Flight Manual, Doc. 6.01.05-E, Revision 8, dated 29 November 2024.</p>
@@ -73,7 +87,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <p class="muted">Chart provenance: the inherited digitised Flaps-UP curve data is adapted from DA40D-Calculator (Revision 7 source charts) under the MIT License. The chart examples and page structure were cross-checked against the supplied Revision 8 manual; the curves have not been independently redigitised point-by-point from Revision 8. See <a href="THIRD_PARTY_NOTICES.md">third-party notices and licence</a>.</p>
  </section>
 
- <section class="card">
+ <section class="card" id="source-da40ng">
   <div class="kicker">Aircraft 02</div>
   <h2>Diamond DA40 NG — AFM Revision 4</h2>
   <p><strong>Source manual:</strong> Diamond DA40 NG Airplane Flight Manual, Doc. 6.01.15-E, Revision 4, current issue 31 December 2024.</p>
@@ -93,7 +107,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <p class="muted">The AFM states that the effects of 50% of headwind component and 150% of tailwind component are already incorporated in its wind factors. The calculator applies the percentages directly to the entered wind component. Ground-roll-only corrections carry the additional ground-roll distance into the 50 ft total; wet-paved landing correction applies to both landing distances.</p>
  </section>
 
- <section class="card">
+ <section class="card" id="source-dv20">
   <div class="kicker">Aircraft 03</div>
   <h2>DV20 Katana 100 — AFM Revision 1</h2>
   <p><strong>Source manual:</strong> Diamond DV20 Katana 100 Airplane Flight Manual, Doc. 4.01.20-E, Revision 1, dated 12 November 2001. The performance pages referenced below carry an issue date of 20 August 1999.</p>
@@ -113,7 +127,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <p class="muted">The dashed tailwind nomogram traces have not been digitised; tailwind inputs are rejected. Landing is limited to the published reference conditions because the cited section does not provide numerical landing mass, wind, OAT, grass or slope corrections. Take-off wet-ground effects are not separately quantified.</p>
  </section>
 
- <section class="card">
+ <section class="card" id="source-c150h">
   <div class="kicker">Aircraft 04</div>
   <h2>Cessna 150H — 1968 Model 150 Owner’s Manual</h2>
   <p><strong>Source manual:</strong> 1968 Cessna Model 150 Owner’s Manual, which explicitly states that it covers Model 150H. The calculator’s numerical model is limited to the published 1,600 lb reference mass.</p>
@@ -131,7 +145,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <div class="kicker">Aerodrome and runway data</div>
   <h2>Declared distances and aerodrome directory</h2>
   <ul>
-   <li>The aerodrome directory is a provisional search index (224 entries); it does not confirm current operational status, permission or availability.</li>
+   <li>The aerodrome directory is a provisional Finland-only search index (82 entries); it does not confirm current operational status, permission or availability.</li>
    <li><span class="code">data/runways.json</span> contains verified declared-distance records for a subset of Swedish aerodromes. It is not a complete Finnish or Swedish AIP dataset.</li>
    <li>Oripää (EFOP) and Vampula (EFVP) include clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
    <li>Intersection distances are available only where explicitly recorded; they are take-off-only and do not provide LDA.</li>
