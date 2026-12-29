@@ -4,7 +4,7 @@
     "Current national AIP AD 2.13 declared distances",
     "Official AIP reduced declared distances for intersection departures"
   ],
-  "notice": "Verified declared-distance records currently cover only five Swedish aerodromes (ESOW, ESSP, ESGT, ESNZ, ESSA), sourced from current Swedish AIP AD 2.13 effective 26 Nov 2026. The 224-entry directory contains 82 Finnish and 142 Swedish aerodromes, but most have not yet had declared distances extracted and verified. Do not treat directory presence as runway-performance coverage. No physical runway dimensions are substituted. Reduced/intersection declared distances are not included in this verified dataset. Check current AIP, AIP SUP and NOTAM before use.",
+  "notice": "Verified AIP declared distances are available only for the published records marked published-AIP. Additional records marked provisional-physical-length-proxy use physical runway length equally for TORA/TODA/ASDA/LDA at the user's request; these are estimates, not declared distances and must not be used as approved operational inputs. Many of the 224 directory aerodromes remain without runway records. Do not infer missing values. Check current AIP, AIP SUP and NOTAM.",
   "records": [
     {
       "icao": "ESOW",
@@ -197,6 +197,90 @@
       "sourceEffective": "26 Nov 2026 (AIRAC AIP AMDT 7/2026)",
       "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/eAIP/ES-AD%202%20ESSA%20STOCKHOLM-ARLANDA%201-en-GB.html",
       "verificationStatus": "published-AIP-sample"
+    },
+    {
+      "icao": "EFOP",
+      "runwayDesignator": "06",
+      "toraM": 900,
+      "todaM": 900,
+      "asdaM": 900,
+      "ldaM": 900,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFOP%20-%20ORIP%C3%84%C3%84%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
+    },
+    {
+      "icao": "EFOP",
+      "runwayDesignator": "24",
+      "toraM": 900,
+      "todaM": 900,
+      "asdaM": 900,
+      "ldaM": 900,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFOP%20-%20ORIP%C3%84%C3%84%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
+    },
+    {
+      "icao": "EFOP",
+      "runwayDesignator": "14",
+      "toraM": 940,
+      "todaM": 940,
+      "asdaM": 940,
+      "ldaM": 940,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFOP%20-%20ORIP%C3%84%C3%84%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
+    },
+    {
+      "icao": "EFOP",
+      "runwayDesignator": "32",
+      "toraM": 940,
+      "todaM": 940,
+      "asdaM": 940,
+      "ldaM": 940,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFOP%20-%20ORIP%C3%84%C3%84%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
+    },
+    {
+      "icao": "EFVP",
+      "runwayDesignator": "10",
+      "toraM": 900,
+      "todaM": 900,
+      "asdaM": 900,
+      "ldaM": 900,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFVP%20-%20VAMPULA%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
+    },
+    {
+      "icao": "EFVP",
+      "runwayDesignator": "28",
+      "toraM": 900,
+      "todaM": 900,
+      "asdaM": 900,
+      "ldaM": 900,
+      "sourceDocument": "AD 2.12 RUNWAY PHYSICAL CHARACTERISTICS (length proxy; AD 2.13 distances NIL)",
+      "sourceEffective": "AIP Finland AIRAC AMDT 6/2026, effective 26 Nov 2026",
+      "sourceUrl": "https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFVP%20-%20VAMPULA%201-en-GB.html",
+      "verificationStatus": "provisional-physical-length-proxy",
+      "distanceBasis": "physical-runway-length-not-declared-distance",
+      "estimated": true
     }
   ]
 }
