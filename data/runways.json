@@ -3104,6 +3104,34 @@
       "verificationStatus": "AIP-declared-distances-NIL",
       "distanceBasis": "AIP explicitly publishes NIL; no distances inferred",
       "estimated": false
+    },
+    {
+      "icao": "EFTU",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AIP Finland AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "AIP Finland AIRAC AMDT 007/2026, effective 24 Dec 2026 (AD 2.13 table checked against current published EFTU entry)",
+      "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFTU%20-%20TURKU%201-en-GB.html",
+      "verificationStatus": "published-AIP-declared-distances",
+      "distanceBasis": "official-declared-distances",
+      "estimated": false,
+      "runwayDesignator": "08"
+    },
+    {
+      "icao": "EFTU",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "sourceDocument": "AIP Finland AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "AIP Finland AIRAC AMDT 007/2026, effective 24 Dec 2026 (AD 2.13 table checked against current published EFTU entry)",
+      "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFTU%20-%20TURKU%201-en-GB.html",
+      "verificationStatus": "published-AIP-declared-distances",
+      "distanceBasis": "official-declared-distances",
+      "estimated": false,
+      "runwayDesignator": "26"
     }
   ]
 }
