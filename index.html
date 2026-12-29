@@ -365,15 +365,19 @@ function syncFlapControls(){const landing=$('operation').value==='landing';$('la
 function syncSurfaceControls(){
  const select=$('surface'),aircraft=$('aircraft').value,current=select.value;
  if(aircraft==='dv20-katana-100'){
-  select.innerHTML='<option value="paved">Paved / dry</option><option value="dv20grass25">Dry short-cut grass (+25% take-off roll)</option><option value="dv20grass40">Soft/deep grass over 10 cm (up to +40% take-off roll)</option>';
-  if(!['paved','dv20grass25','dv20grass40'].includes(current))select.value='paved';
+  if($('operation').value==='landing'){
+   select.innerHTML='<option value="paved">Paved / dry (DV20 landing reference)</option>';
+  }else{
+   select.innerHTML='<option value="paved">Paved / dry</option><option value="dv20grass25">Dry short-cut grass (+25% take-off roll)</option><option value="dv20grass40">Soft/deep grass over 10 cm (up to +40% take-off roll)</option>';
+  }
+  if(!Array.from(select.options).some(option=>option.value===current))select.value='paved';
  }else{
   select.innerHTML='<option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option>';
   if(!['paved','grass5','grass10','grassLong','soft'].includes(current))select.value='paved';
  }
 }
 $('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':'1150';lastResult=null;$('calcResult').innerHTML='';});
-$('operation').addEventListener('change',syncFlapControls);
+$('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();});
 syncFlapControls();syncSurfaceControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
 loadDirectory();loadPerformance();loadRunwayData();
