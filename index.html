@@ -22,10 +22,12 @@
 </div>
 <h3 style="font-size:15px;margin:18px 0 8px">Runway declared distances</h3>
 <div class="grid">
-<label>Available TORA (m)<input id="tora" type="number" min="0" step="1"></label>
-<label>Available TODA (m)<input id="toda" type="number" min="0" step="1"></label>
-<label>Available LDA (m)<input id="lda" type="number" min="0" step="1"></label>
-<label>Runway data source / effective date<input id="runwaySource" placeholder="Current AIP AD 2 / effective date"></label>
+<label>Runway direction<select id="runwayPicker" disabled><option value="">Select aerodrome first</option></select></label>
+<label>TORA · AIP (m)<input id="tora" readonly placeholder="AIP data unavailable"></label>
+<label>TODA · AIP (m)<input id="toda" readonly placeholder="AIP data unavailable"></label>
+<label>ASDA · AIP (m)<input id="asda" readonly placeholder="AIP data unavailable"></label>
+<label>LDA · AIP (m)<input id="lda" readonly placeholder="AIP data unavailable"></label>
+<label>AIP source / effective date<input id="runwaySource" readonly placeholder="No verified AIP record"></label>
 </div>
 <div id="presetSource" class="small" style="margin-top:8px">Choose a calibration case to load its AFM inputs and calculated reference output.</div>
 <div class="actions"><button type="button" onclick="calculate()">Calculate performance & margins</button><button type="button" class="secondary" onclick="clearCalculator()">Clear</button></div>
@@ -36,7 +38,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let airportDirectory=null,selectedAirport=null,performanceData=null,lastResult=null;
+let airportDirectory=null,selectedAirport=null,performanceData=null,runwayData=null,lastResult=null;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadJson(path){const r=await fetch(path);if(!r.ok)throw new Error('Could not load '+path);return r.json();}
 async function loadDirectory(){
@@ -53,7 +55,22 @@ function renderAirports(){
  const list=airportDirectory.airports.filter(a=>(country==='All'||a.country===country)&&(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
  $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
- $('airportPicker').onchange=()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===$('airportPicker').value)||null;if(selectedAirport){$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · verify current AIP and access conditions.';}};
+ $('airportPicker').onchange=()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===$('airportPicker').value)||null;if(selectedAirport){$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · verify current AIP and access conditions.';renderRunways();}};
+}
+async function loadRunwayData(){
+ try{runwayData=await loadJson('data/runways.json');}
+ catch(e){runwayData={records:[]};}
+}
+function renderRunways(){
+ const rows=(runwayData?.records||[]).filter(r=>r.icao===selectedAirport?.icao);
+ $('runwayPicker').disabled=!rows.length;
+ $('runwayPicker').innerHTML=rows.length?'<option value="">Select runway direction…</option>'+rows.map(r=>'<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+'</option>').join(''):'<option value="">No verified AIP runway data for this aerodrome</option>';
+ ['tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');
+ $('runwayPicker').onchange=()=>{
+  const r=rows.find(x=>x.runwayDesignator===$('runwayPicker').value);
+  $('tora').value=r?.toraM??'';$('toda').value=r?.todaM??'';$('asda').value=r?.asdaM??'';$('lda').value=r?.ldaM??'';
+  $('runwaySource').value=r?('AIP '+r.sourceEffective+' · '+r.sourceDocument):'';
+ };
 }
 async function loadPerformance(){
  try{
@@ -118,5 +135,5 @@ function calculate(){
 function clearCalculator(){['pa','oat','mass','headwind','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 $('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
-loadDirectory();loadPerformance();
+loadDirectory();loadPerformance();loadRunwayData();
 </script></body></html>
