@@ -4812,5 +4812,426 @@
         }
       }
     }
+  },
+  "anpChartTrueBearings": {
+    "sourceDocument": "ANP unofficial landing charts supplied in ANP-charts.zip",
+    "directionReference": "true",
+    "retrievedDate": "2026-12-29",
+    "note": "Secondary chart-derived true runway axes. Except where the chart explicitly labels BRG GEO, bearings are calculated as WGS84 inverse geodesics between the paired THR COORD values printed on the chart. These are not AIP-verified. AIP AD 2.12 true bearings take priority wherever present. Do not infer a bearing from runway designator or an unqualified magnetic/ambiguous RWY BRG. Charts are marked unofficial and not to scale; independently confirm current runway data before operational use.",
+    "runways": {
+      "EFAA": {
+        "sourceFile": "EFAA/EFAA_LDG.pdf",
+        "chartDate": "20.11.2022",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "14": 137.85,
+          "32": 317.86
+        },
+        "thresholdCoordinates": {
+          "14": {
+            "lat": "673623.61N",
+            "lon": "0235756.37E"
+          },
+          "32": {
+            "lat": "673603.20N",
+            "lon": "0235844.80E"
+          }
+        }
+      },
+      "EFAL": {
+        "sourceFile": "EFAL/EFAL_LDG.pdf",
+        "chartDate": "28.07.2026",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "26": 259.83,
+          "08": 79.82
+        },
+        "thresholdCoordinates": {
+          "26": {
+            "lat": "623319.08N",
+            "lon": "0233441.54E"
+          },
+          "08": {
+            "lat": "623314.68N",
+            "lon": "0233348.42E"
+          }
+        }
+      },
+      "EFEU": {
+        "sourceFile": "EFEU/EFEU_LDG.pdf",
+        "chartDate": "28.07.2026",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "11": 113.12,
+          "29": 293.13
+        },
+        "thresholdCoordinates": {
+          "11": {
+            "lat": "610703.19N",
+            "lon": "0221141.23E"
+          },
+          "29": {
+            "lat": "610653.04N",
+            "lon": "0221230.36E"
+          }
+        }
+      },
+      "EFFO": {
+        "sourceFile": "EFFO/EFFO_LDG.pdf",
+        "chartDate": null,
+        "method": "Chart explicitly labels the field RWY BRG GEO",
+        "bearings": {
+          "22": 222.8,
+          "04": 42.8
+        }
+      },
+      "EFHM": {
+        "sourceFile": "EFHM/EFHM_LDG.pdf",
+        "chartDate": "03.07.2023",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "25": 253.63,
+          "07": 73.62
+        },
+        "thresholdCoordinates": {
+          "25": {
+            "lat": "614126.00N",
+            "lon": "0230448.00E"
+          },
+          "07": {
+            "lat": "614120.00N",
+            "lon": "0230405.00E"
+          }
+        }
+      },
+      "EFHN": {
+        "sourceFile": "EFHN/EFHN_LDG.pdf",
+        "chartDate": "30.06.2019",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "21": 213.65,
+          "03": 33.64
+        },
+        "thresholdCoordinates": {
+          "21": {
+            "lat": "595107.32N",
+            "lon": "0230525.14E"
+          },
+          "03": {
+            "lat": "595040.74N",
+            "lon": "0230449.98E"
+          }
+        }
+      },
+      "EFII": {
+        "sourceFile": "EFII/EFII_LDG.pdf",
+        "chartDate": "22.12.2014",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "17": 179.03,
+          "35": 359.03
+        },
+        "thresholdCoordinates": {
+          "17": {
+            "lat": "633800.64N",
+            "lon": "0270726.59E"
+          },
+          "35": {
+            "lat": "633739.72N",
+            "lon": "0270727.39E"
+          }
+        }
+      },
+      "EFIJ": {
+        "sourceFile": "EFIJ/EFIJ_LDG.pdf",
+        "chartDate": "14.12.2012",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "24": 239.49,
+          "06": 59.49
+        },
+        "thresholdCoordinates": {
+          "24": {
+            "lat": "621931.4N",
+            "lon": "0224156.6E"
+          },
+          "06": {
+            "lat": "621922.3N",
+            "lon": "0224123.4E"
+          }
+        }
+      },
+      "EFIM": {
+        "sourceFile": "EFIM/EFIM_LDG.pdf",
+        "chartDate": "18.08.2026",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "19": 202.48,
+          "01": 22.47
+        },
+        "thresholdCoordinates": {
+          "19": {
+            "lat": "611512.80N",
+            "lon": "0285424.00E"
+          },
+          "01": {
+            "lat": "611445.90N",
+            "lon": "0285400.90E"
+          }
+        },
+        "unavailableDirections": {
+          "27": "Chart lists no runway bearing or threshold coordinates.",
+          "09": "Chart lists no runway bearing or threshold coordinates."
+        }
+      },
+      "EFJM": {
+        "sourceFile": "EFJM/EFJM_LDG.pdf",
+        "chartDate": "28.07.2026",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "15": 153.65,
+          "27": 274.09,
+          "33": 333.65,
+          "09": 94.07
+        },
+        "thresholdCoordinates": {
+          "15": {
+            "lat": "614640.10N",
+            "lon": "0224252.60E"
+          },
+          "27": {
+            "lat": "614651.80N",
+            "lon": "0224306.20E"
+          },
+          "33": {
+            "lat": "614616.00N",
+            "lon": "0224317.80E"
+          },
+          "09": {
+            "lat": "614653.80N",
+            "lon": "0224207.00E"
+          }
+        }
+      },
+      "EFKA": {
+        "sourceFile": "EFKA/EFKA_LDG.pdf",
+        "chartDate": "06.05.2019",
+        "method": "WGS84 inverse geodesic between paired THR COORD values; not the chart's unqualified RWY BRG values",
+        "bearings": {
+          "17": 176.9,
+          "35": 356.91
+        },
+        "thresholdCoordinates": {
+          "17": {
+            "lat": "630821.02N",
+            "lon": "0230259.99E"
+          },
+          "35": {
+            "lat": "630653.94N",
+            "lon": "0230310.39E"
+          }
+        }
+      },
+      "EFLL": {
+        "sourceFile": "EFLL/EFLL_LDG.pdf",
+        "chartDate": "03.04.2016",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "22": 220.54,
+          "04": 40.54
+        },
+        "thresholdCoordinates": {
+          "22": {
+            "lat": "632403.77N",
+            "lon": "0272857.38E"
+          },
+          "04": {
+            "lat": "632356.41N",
+            "lon": "0272843.34E"
+          }
+        }
+      },
+      "EFNU": {
+        "sourceFile": "EFNU/EFNU_LDG.pdf",
+        "chartDate": "21.05.2025",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "22": 220.71,
+          "27": 266.51,
+          "04": 40.7,
+          "09": 86.5
+        },
+        "thresholdCoordinates": {
+          "22": {
+            "lat": "60°20'06.54N",
+            "lon": "24°17'48.92E"
+          },
+          "27": {
+            "lat": "60°20'10.75N",
+            "lon": "24°18'31.14E"
+          },
+          "04": {
+            "lat": "60°19'37.60N",
+            "lon": "24°16'58.71E"
+          },
+          "09": {
+            "lat": "60°20'09.57N",
+            "lon": "24°17'52.13E"
+          }
+        }
+      },
+      "EFPI": {
+        "sourceFile": "EFPI/EFPI_LDG.pdf",
+        "chartDate": "06.07.2015",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "12": 125.21,
+          "17": 171.49,
+          "30": 305.23,
+          "35": 351.49
+        },
+        "thresholdCoordinates": {
+          "12": {
+            "lat": "611455.31N",
+            "lon": "0221104.39E"
+          },
+          "17": {
+            "lat": "611502.13N",
+            "lon": "0221130.54E"
+          },
+          "30": {
+            "lat": "611436.77N",
+            "lon": "0221158.90E"
+          },
+          "35": {
+            "lat": "611427.67N",
+            "lon": "0221141.24E"
+          }
+        }
+      },
+      "EFRA": {
+        "sourceFile": "EFRA/EFRA_LDG.pdf",
+        "chartDate": "13.04.2015",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "18": 185.54,
+          "36": 5.53
+        },
+        "thresholdCoordinates": {
+          "18": {
+            "lat": "632552.92N",
+            "lon": "0280734.68E"
+          },
+          "36": {
+            "lat": "632513.26N",
+            "lon": "0280726.10E"
+          }
+        },
+        "unavailableDirections": {
+          "23": "Chart lists no runway bearing or threshold coordinates.",
+          "05": "Chart lists no runway bearing or threshold coordinates."
+        }
+      },
+      "EFRH": {
+        "sourceFile": "EFRH/EFRH_LDG.pdf",
+        "chartDate": "18.08.2026",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "10": 106.42,
+          "28": 286.44
+        },
+        "thresholdCoordinates": {
+          "10": {
+            "lat": "644122.56N",
+            "lon": "0244107.44E"
+          },
+          "28": {
+            "lat": "644113.56N",
+            "lon": "0244218.72E"
+          }
+        }
+      },
+      "EFRY": {
+        "sourceFile": "EFRY/EFRY_LDG.pdf",
+        "chartDate": "28.07.2026",
+        "method": "WGS84 inverse geodesic between each paired runway's THR COORD values",
+        "bearings": {
+          "08L": 83.75,
+          "26R": 263.76,
+          "08R": 81.54,
+          "26L": 261.56,
+          "12L": 130.4,
+          "30R": 310.41,
+          "12R": 129.25,
+          "30L": 309.26
+        },
+        "thresholdCoordinates": {
+          "08L": {
+            "lat": "604434.00N",
+            "lon": "0240559.00E"
+          },
+          "26R": {
+            "lat": "604437.00N",
+            "lon": "0240655.00E"
+          },
+          "08R": {
+            "lat": "604430.00N",
+            "lon": "0240611.00E"
+          },
+          "26L": {
+            "lat": "604434.00N",
+            "lon": "0240706.00E"
+          },
+          "12L": {
+            "lat": "604455.00N",
+            "lon": "0240614.00E"
+          },
+          "30R": {
+            "lat": "604440.00N",
+            "lon": "0240650.00E"
+          },
+          "12R": {
+            "lat": "604443.00N",
+            "lon": "0240630.00E"
+          },
+          "30L": {
+            "lat": "604433.00N",
+            "lon": "0240655.00E"
+          }
+        }
+      },
+      "EFYL": {
+        "sourceFile": "EFYL/EFYL_LDG.pdf",
+        "chartDate": "02.05.2022",
+        "method": "WGS84 inverse geodesic between paired THR COORD values",
+        "bearings": {
+          "15": 155.14,
+          "33": 335.15
+        },
+        "thresholdCoordinates": {
+          "15": {
+            "lat": "640337.97N",
+            "lon": "0244257.43E"
+          },
+          "33": {
+            "lat": "640254.02N",
+            "lon": "0244343.90E"
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "EFOP": {
+        "sourceFile": "EFOP/EFOP_LDG.pdf",
+        "chartDate": "14.04.2020",
+        "runways": [
+          "06",
+          "24",
+          "14",
+          "32"
+        ],
+        "reason": "The supplied ANP chart lists RWY BRG and THR COORD as N/A for all four directions. The current Finnish AIP AD 2.12 also lists TRUE BRG and threshold coordinates as NIL. No bearing is stored or inferred."
+      }
+    }
   }
 }
