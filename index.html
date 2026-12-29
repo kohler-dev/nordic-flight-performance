@@ -8,7 +8,7 @@
 <main>
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
-<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
+<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="dv20-katana-100">DV20 Katana 100 · AFM Rev 1</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
 <section class="card"><h2>Runway & performance conditions</h2>
 <div class="warn">Aircraft-specific source limitations and calculation methods are shown with each result. Verify all performance values against the applicable approved aircraft manual; this calculator is an assessment aid, not an approved operational performance source.</div>
 <div class="runway-workspace">
@@ -170,6 +170,50 @@ function renderRunwayVisualization(ground,over,available,runway){
  cards+'<div class="resultgrid" style="margin-top:10px">'+(op==='takeoff'?'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>TORA margin</span><b>'+fmtm(margins[0])+'</b></div><div class="metric'+(bad(margins[1])?' negative':'')+'"><span>TODA margin</span><b>'+fmtm(margins[1])+'</b></div>':'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>LDA margin</span><b>'+fmtm(margins[0])+'</b></div>')+'</div>'+
  '<p class="small">Schematic only; not an aerodrome chart. Verify runway data and aircraft performance against current approved sources.</p>';
 }
+
+function dv20Result(op,pa,oat,mass,wind,surface,slope){
+ const d=performanceData.aircraft.find(a=>a.id==='dv20-katana-100').performanceModel;
+ if(!Number.isFinite(pa)||!Number.isFinite(oat)||!Number.isFinite(mass)||!Number.isFinite(wind))throw new Error('Enter pressure altitude, OAT, aircraft mass and wind component.');
+ if(slope!=='none')throw new Error('The supplied DV20 AFM performance section does not publish a numerical runway-slope correction.');
+ if(surface==='soft')throw new Error('Wet/soft grass is not numerically modelled by the supplied DV20 AFM.');
+ if(op==='takeoff'){
+  if(surface==='grassLong')throw new Error('The DV20 AFM says soft grass deeper than 10 cm might increase take-off roll by as much as 40%; it does not provide a fixed correction for this surface.');
+  if(!['paved','grass5','grass10'].includes(surface))throw new Error('Unsupported DV20 take-off surface.');
+  const ex=d.takeoff.exactWorkedExampleOnly;
+  const exact=Math.abs(pa-ex.pressureAltitudeFt)<0.01&&Math.abs(oat-ex.oatC)<0.01&&Math.abs(mass-ex.massKg)<0.01&&Math.abs(wind-ex.headwindKt)<0.01;
+  if(!exact)throw new Error('DV20 take-off Figure 5.6 is not yet digitised. At present, only its printed AFM worked example is enabled: PA 4,000 ft, OAT 9°C, mass 650 kg and 8 kt headwind. Other conditions are deliberately rejected rather than estimated.');
+  let gr=ex.groundRollM,notes=[];
+  if(surface==='grass5'||surface==='grass10'){
+   gr*=1.25;
+   notes.push('AFM dry short-cut grass correction applied: +25% to take-off roll only.');
+  }
+  return {
+   groundRollM:gr,
+   obstacleDistanceM:ex.obstacleDistanceM,
+   approachSpeedKias:57,
+   source:'DV20 AFM Doc. 4.01.20-E, §5.3.6 Figure 5.6, page 5-9',
+   method:'Exact lookup of the printed worked example only (PA 4,000 ft, OAT 9°C, mass 650 kg, 8 kt headwind). Full four-stage nomogram digitisation and interpolation are not implemented; no other condition is estimated.',
+   notes
+  };
+ }
+ if(op!=='landing')throw new Error('Unsupported DV20 performance operation.');
+ if(pa<0||pa>d.landing.maxPressureAltitudeFt)throw new Error('The implemented DV20 landing altitude correction is limited to 0–10,000 ft pressure altitude.');
+ if(Math.abs(mass-d.landing.referenceMassKg)>0.5)throw new Error('The DV20 AFM landing reference is published at maximum mass only: 730 kg. No mass correction is provided.');
+ if(Math.abs(wind)>0.01)throw new Error('The DV20 AFM landing section provides no numerical headwind or tailwind correction. Use zero wind for this calculation; non-zero wind conditions are not modelled.');
+ if(surface!=='paved')throw new Error('The supplied DV20 landing section gives its distances for a level paved runway and does not provide a numerical grass correction.');
+ const isaC=15-1.98*(pa/1000);
+ if(Math.abs(oat-isaC)>1.0)throw new Error('DV20 landing temperature correction is not published. Use standard-atmosphere OAT (approximately '+Math.round(isaC)+'°C at this pressure altitude).');
+ const altitudeFactor=1+d.landing.altitudeIncreasePer2500Ft*(pa/2500);
+ const ob=d.landing.obstacleDistanceM*altitudeFactor;
+ return {
+  groundRollM:d.landing.groundRollM,
+  obstacleDistanceM:ob,
+  approachSpeedKias:d.landing.approachSpeedKias,
+  source:'DV20 AFM Doc. 4.01.20-E, §5.3.12, page 5-15',
+  method:'Published MSL / ISA / 730 kg landing reference (454 m over a 15 m / 50 ft obstacle; 228 m ground roll). Applied the AFM note of +10% to landing distance per 2,500 ft above MSL, using pressure altitude as the available altitude input. The altitude increment is applied to the 50 ft total distance; ground roll remains at the published reference because the AFM does not separately correct it.',
+  notes:['DV20 landing calculation is restricted to 730 kg, standard-atmosphere temperature, zero wind, paved and level runway. No other mass, wind, surface or slope correction is published in this manual section.']
+ };
+}
 function c150hResult(op,pa,oat,mass,wind,surface,slope){
  const d=performanceData.aircraft.find(a=>a.id==='cessna-150h-1968').performanceModel;
  if(pa<0||pa>7500)throw new Error('C150H performance data covers pressure altitudes from 0 to 7,500 ft only.');
@@ -210,6 +254,16 @@ function calculate(){
  if(wind!==null&&wind < -10){$('calcResult').innerHTML='<div class="warn">Tailwind is limited to 10 kt. Enter tailwind as a negative value (for example, −5 kt).</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
+
+ if(a.id==='dv20-katana-100'){
+  if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter pressure altitude, OAT, aircraft mass and wind component.');
+  const c=dv20Result(op,pa,oat,mass,wind,surface,slope),tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
+  const margins={tora:margin(tora,c.groundRollM),toda:margin(toda,c.obstacleDistanceM),asda:margin(asda,c.groundRollM),lda:margin(lda,c.obstacleDistanceM)};
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind},calculated:{groundRollM:c.groundRollM,obstacleDistanceM:c.obstacleDistanceM,approachSpeedKias:c.approachSpeedKias},margins,notes:c.notes};
+  const metric=(title,val,sub)=>'<div class="metric'+(val!==null&&Number.isFinite(val)&&val<0?' negative':'')+'"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>DV20 KATANA 100 · LIMITED AFM IMPLEMENTATION.</b><br>Landing applies the published MSL reference and altitude increment. Take-off currently supports only the printed AFM worked example; the full Figure 5.6 nomogram has not yet been digitised. Unsupported conditions are rejected rather than interpolated or estimated. Verify every value against the aircraft’s current approved AFM.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,op==='takeoff'?'AFM worked-example reference':'AFM reference; no separate altitude correction')+metric('Distance over 50 ft',c.obstacleDistanceM,op==='takeoff'?'AFM worked-example reference':'AFM reference plus altitude correction')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>59 KIAS</b><span>AFM landing reference</span></div>':'<div class="metric"><span>Take-off speed</span><b>57 KIAS</b><span>Liftoff speed used for chart</span></div>')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<div id="runwayViz" class="runway-viz"></div>';
+  renderRunwayVisualization(c.groundRollM,c.obstacleDistanceM,asda,$('runwayPicker').value);return;
+ }
  if(a.id==='cessna-150h-1968'){
   if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter pressure altitude, OAT, aircraft mass and headwind.');
   const c=c150hResult(op,pa,oat,mass,wind,surface,slope),tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
@@ -271,8 +325,8 @@ $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirpo
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 
 
-function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value==='cessna-150h-1968';}
-$('aircraft').addEventListener('change',()=>{syncFlapControls();$('mass').value=$('aircraft').value==='cessna-150h-1968'?'726':'1150';lastResult=null;$('calcResult').innerHTML='';});
+function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value!=='da40-d-r8';}
+$('aircraft').addEventListener('change',()=>{syncFlapControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':'1150';lastResult=null;$('calcResult').innerHTML='';});
 $('operation').addEventListener('change',syncFlapControls);
 syncFlapControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
