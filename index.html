@@ -55,7 +55,7 @@
 <script>
 const $=id=>document.getElementById(id);
 let airportDirectory=null,selectedAirport=null,performanceData=null,runwayData=null,lastResult=null;
-let metarObservation=null,metarRequestId=0,metarManualOverrides={pa:false,oat:false},applyingMetar=false;
+let metarObservation=null,metarIcao=null,metarRequestId=0,metarManualOverrides={pa:false,oat:false},applyingMetar=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadJson(path){const r=await fetch(path);if(!r.ok)throw new Error('Could not load '+path);return r.json();}
 async function loadDirectory(){
@@ -105,8 +105,9 @@ function renderMetar(obs) {
   item('STATION ELEVATION',metarValue(obs.elev,' m AMSL'))+
   '</div><div class="metar-raw">'+esc(raw)+'</div>';
  $('metarStatus').textContent='AviationWeather.gov · '+(stale?'observation is over 90 minutes old':'latest available observation');
- $('metarPanel').querySelector('.metar-item:nth-child(2) b')?.classList.toggle('metar-age',!stale);
- $('metarPanel').querySelector('.metar-item:nth-child(2) b')?.classList.toggle('stale',stale);
+ const ageBadge=$('metarPanel').querySelector('.metar-item:nth-child(2) b');
+ ageBadge?.classList.add('metar-age');
+ ageBadge?.classList.toggle('stale',stale);
  $('applyMetar').disabled=false;
 }
 function applyMetarToInputs(obs, force=false) {
@@ -130,13 +131,16 @@ async function fetchMetar() {
  if(!selectedAirport)return;
  const icao=selectedAirport.icao;
  const requestId=++metarRequestId;
- if(metarObservation) {
+ const previousObservation=metarObservation;
+ const previousIcao=metarIcao;
+ if(previousObservation&&previousIcao!==icao) {
   if(!metarManualOverrides.pa)$('pa').value='';
   if(!metarManualOverrides.oat)$('oat').value='';
+  metarObservation=null;
+  metarIcao=null;
  }
- metarObservation=null;
  $('refreshMetar').disabled=true;
- $('applyMetar').disabled=true;
+ $('applyMetar').disabled=!metarObservation;
  $('metarStatus').textContent='Requesting latest observation for '+icao+'…';
  $('metarPanel').innerHTML='<div class="small">Contacting the weather service…</div>';
  try {
@@ -146,16 +150,24 @@ async function fetchMetar() {
   if(requestId!==metarRequestId||selectedAirport?.icao!==icao)return;
   if(!payload.observation||payload.observation.icaoId!==icao)throw new Error('No matching METAR observation was returned.');
   metarObservation=payload.observation;
+  metarIcao=icao;
   renderMetar(metarObservation);
   applyMetarToInputs(metarObservation);
  } catch(error) {
   if(requestId!==metarRequestId)return;
-  const onGithubPages=/github\.io$/i.test(window.location.hostname);
-  const message=onGithubPages
-   ?'Live METAR needs the server-side /api/weather route. GitHub Pages cannot run this function; deploy this repository to Vercel. Manual weather inputs remain available.'
-   :(error.message||'METAR request failed. Manual weather inputs remain available.');
-  $('metarStatus').textContent='METAR unavailable';
-  $('metarPanel').innerHTML='<div class="warn">'+esc(message)+'</div>';
+  if(previousObservation&&previousIcao===icao) {
+   metarObservation=previousObservation;
+   metarIcao=previousIcao;
+   renderMetar(previousObservation);
+   $('metarStatus').textContent='Refresh failed · showing the previous observation';
+  } else {
+   const onGithubPages=window.location.hostname.endsWith('github.io');
+   const message=onGithubPages
+    ?'Live METAR needs the server-side /api/weather route. GitHub Pages cannot run this function; deploy this repository to Vercel. Manual weather inputs remain available.'
+    :(error.message||'METAR request failed. Manual weather inputs remain available.');
+   $('metarStatus').textContent='METAR unavailable';
+   $('metarPanel').innerHTML='<div class="warn">'+esc(message)+'</div>';
+  }
  } finally {
   if(requestId===metarRequestId)$('refreshMetar').disabled=false;
  }
