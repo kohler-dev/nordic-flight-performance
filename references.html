@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10233a">
+<title>References | SEP Performance Calculator</title>
+<style>
+:root{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17283b;background:#eef3f7}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#10233a;color:#fff;padding:20px max(16px,calc((100vw - 1060px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:23px;margin:0}
+header p{margin:4px 0 0;color:#c6d7e5;font-size:12px;letter-spacing:.04em}
+nav a{display:inline-block;color:#fff;text-decoration:none;border:1px solid #7690a8;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:650}
+nav a:hover,nav a:focus{background:#29445f}
+main{max-width:1060px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:#fff;border:1px solid #d8e1e9;border-radius:13px;padding:18px;box-shadow:0 2px 8px #152b4010}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:16px 0 7px}
+p{line-height:1.55;margin:7px 0}
+ul{padding-left:20px;margin:8px 0}
+li{margin:5px 0;line-height:1.5}
+small,.muted{color:#607286}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#60768a;margin-bottom:7px}
+.notice{border-left:4px solid #d69a32;background:#fff8e9;padding:12px 14px;border-radius:3px;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e4eaf0;vertical-align:top}
+th{color:#51677a;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+a{color:#145c8a}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-size:12px}
+@media(max-width:600px){header{align-items:flex-start}main{padding:10px}.card{padding:14px}table{font-size:12px}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>SEP Performance Calculator</h1>
+  <p>REFERENCES, AIRCRAFT MANUALS & DATA SOURCES</p>
+ </div>
+ <nav><a href="index.html">← Back to calculator</a></nav>
+</header>
+<main>
+ <section class="card">
+  <div class="kicker">About this page</div>
+  <h2>Aircraft manuals and source references</h2>
+  <p>This page brings together the aircraft-manual editions, relevant performance sections, runway correction references, data provenance and implementation boundaries used by the calculator. Short source citations also remain beside individual calculation results.</p>
+  <div class="notice"><strong>Operational limitation:</strong> This calculator is a software assessment and familiarisation tool. It is not approved operational flight-planning or dispatch software. Always use the current approved AFM/POH for the individual aircraft, confirm installed modifications and equipment, and check the current AIP, AIP SUP, NOTAM and actual runway condition.</div>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Aircraft 01</div>
+  <h2>Diamond DA40 D — AFM Revision 8</h2>
+  <p><strong>Source manual:</strong> Diamond DA40 D Airplane Flight Manual, Doc. 6.01.05-E, Revision 8, dated 29 November 2024.</p>
+  <table>
+   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
+   <tbody>
+    <tr><td>Take-off, 50 ft obstacle</td><td>§5.3.7, p. 5-13</td><td>Digitised chart interpolation for distance over 50 ft. The separate take-off ground-roll result remains a provisional approximation, not a direct AFM chart readout.</td></tr>
+    <tr><td>Take-off ground roll reference</td><td>§5.3.7, p. 5-12</td><td>Published chart example used as an anchor for the provisional estimate.</td></tr>
+    <tr><td>Normal landing, LDG flaps</td><td>§5.3.11, pp. 5-19, 5-21 and 5-22</td><td>Digitised LDG-flap chart datasets and reference points.</td></tr>
+    <tr><td>Landing, UP flaps</td><td>§5.3.12, pp. 5-23, 5-25 and 5-26</td><td>Separate Flaps-UP ground-roll and 50 ft datasets. The sparse traces are calibrated to the AFM worked examples; this is not independent validation across the full chart.</td></tr>
+   </tbody>
+  </table>
+  <h3>Runway corrections represented</h3>
+  <ul>
+   <li>Take-off dry grass: +10% ground roll up to 5 cm, +15% from 5 to 10 cm, and at least +25% above 10 cm.</li>
+   <li>Landing dry grass: +5% ground roll up to 5 cm, +15% from 5 to 10 cm, and at least +25% above 10 cm.</li>
+   <li>The extra ground-roll metres are added to the 50 ft obstacle distance; the airborne segment is unchanged.</li>
+   <li>The calculator includes the specified 2% uphill take-off / 2% downhill landing distance case. Wet/soft-ground numerical corrections are not implemented.</li>
+  </ul>
+  <p class="muted">Chart provenance: the inherited digitised Flaps-UP curve data is adapted from DA40D-Calculator (Revision 7 source charts) under the MIT License. The chart examples and page structure were cross-checked against the supplied Revision 8 manual; the curves have not been independently redigitised point-by-point from Revision 8. See <a href="THIRD_PARTY_NOTICES.md">third-party notices and licence</a>.</p>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Aircraft 02</div>
+  <h2>Diamond DA40 NG — AFM Revision 4</h2>
+  <p><strong>Source manual:</strong> Diamond DA40 NG Airplane Flight Manual, Doc. 6.01.15-E, Revision 4, current issue 31 December 2024.</p>
+  <table>
+   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
+   <tbody>
+    <tr><td>Mass limits</td><td>§2.7, p. 2-14</td><td>Standard limits: 1,280 kg take-off and 1,216 kg landing. 1,310 kg take-off requires MÄM 40-662; 1,280 kg landing requires MÄM 40-574.</td></tr>
+    <tr><td>Interpolation instructions</td><td>§5.2, p. 5-3</td><td>Linear interpolation between table mass, pressure altitude and OAT values; use the 1,100 kg table below 1,100 kg and the 0°C column below 0°C. Blank/diagonal high-temperature regions are rejected.</td></tr>
+    <tr><td>Take-off distance</td><td>§5.3.7, pp. 5-11 to 5-16</td><td>Tables for 1,310, 1,280, 1,200 and 1,100 kg; ground roll, 15 m / 50 ft distance, vR and v50.</td></tr>
+    <tr><td>Normal landing, LDG flaps</td><td>§5.3.12, pp. 5-28 to 5-33</td><td>Separate normal landing tables.</td></tr>
+    <tr><td>Abnormal landing, T/O or UP flaps</td><td>§5.3.13, pp. 5-34 to 5-37</td><td>Separate abnormal-flap landing tables and reference speeds.</td></tr>
+   </tbody>
+  </table>
+  <h3>Runway corrections represented</h3>
+  <p><strong>Take-off:</strong> headwind −10% per 12 kt; tailwind +10% per 2 kt; dry grass +10% (5 cm), +30% (5–10 cm) or +45% (25 cm) to ground roll; wet grass +20% to dry-grass distance calculations; soft ground +50% ground roll in addition to grass where applicable; uphill +15% ground roll per 1%; without wheel fairings +20 m ground roll and +30 m over 50 ft. Take-off on grass longer than 25 cm should not be attempted.</p>
+  <p><strong>Landing:</strong> headwind −10% per 20 kt; tailwind +10% per 3 kt; wet paved runway +15% landing distance; dry grass 5 cm +30% ground roll; dry grass longer than 5 cm at least +45%; wet grass or soft runway +15% ground roll; downhill +10% ground roll per 1%.</p>
+  <p class="muted">The AFM states that the effects of 50% of headwind component and 150% of tailwind component are already incorporated in its wind factors. The calculator applies the percentages directly to the entered wind component. Ground-roll-only corrections carry the additional ground-roll distance into the 50 ft total; wet-paved landing correction applies to both landing distances.</p>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Aircraft 03</div>
+  <h2>DV20 Katana 100 — AFM Revision 1</h2>
+  <p><strong>Source manual:</strong> Diamond DV20 Katana 100 Airplane Flight Manual, Doc. 4.01.20-E, Revision 1, dated 12 November 2001. The performance pages referenced below carry an issue date of 20 August 1999.</p>
+  <table>
+   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
+   <tbody>
+    <tr><td>Take-off nomogram</td><td>§5.3.6, Figure 5.6, p. 5-9</td><td>Four-stage sparse digitisation: OAT / pressure altitude, mass, headwind and obstacle height. The printed example (4,000 ft, 9°C, 650 kg, 8 kt headwind; 220 m ground roll and 380 m over 50 ft) is the calibration point, not independent validation across the chart.</td></tr>
+    <tr><td>Landing</td><td>§5.3.12, p. 5-15</td><td>Published 730 kg, MSL / ISA reference: 228 m ground roll and 454 m over 50 ft. The 10% per 2,500 ft altitude increment is applied to total landing distance.</td></tr>
+   </tbody>
+  </table>
+  <h3>Runway corrections represented</h3>
+  <ul>
+   <li>Take-off on dry short-cut grass: +25% ground roll.</li>
+   <li>Soft grass deeper than 10 cm: AFM says take-off roll may increase by up to 40%; calculator offers +40% as an upper-limit scenario, not a fixed or guaranteed correction.</li>
+   <li>The added ground-roll distance is carried into the 50 ft total; the airborne segment is unchanged.</li>
+  </ul>
+  <p class="muted">The dashed tailwind nomogram traces have not been digitised; tailwind inputs are rejected. Landing is limited to the published reference conditions because the cited section does not provide numerical landing mass, wind, OAT, grass or slope corrections. Take-off wet-ground effects are not separately quantified.</p>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Aircraft 04</div>
+  <h2>Cessna 150H — 1968 Model 150 Owner’s Manual</h2>
+  <p><strong>Source manual:</strong> 1968 Cessna Model 150 Owner’s Manual, which explicitly states that it covers Model 150H. The calculator’s numerical model is limited to the published 1,600 lb reference mass.</p>
+  <table>
+   <thead><tr><th>Performance item</th><th>Manual reference</th><th>Implemented dry-grass formula</th></tr></thead>
+   <tbody>
+    <tr><td>Take-off</td><td>Figure 5-2, p. 5-3</td><td>Increase both ground run and total distance over 50 ft by 7% of the paved 50 ft total-distance figure.</td></tr>
+    <tr><td>Landing</td><td>Figure 5-3, p. 5-3</td><td>Increase both ground roll and total distance over 50 ft by 20% of the paved 50 ft total-distance figure.</td></tr>
+   </tbody>
+  </table>
+  <p class="muted">This is a single dry-grass option. The 1968 manual does not provide grass-length bands or numerical wet/soft-ground corrections. Do not apply DA40 or DV20 runway categories to the C150H.</p>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Aerodrome and runway data</div>
+  <h2>Declared distances and aerodrome directory</h2>
+  <ul>
+   <li>The aerodrome directory is a provisional search index (224 entries); it does not confirm current operational status, permission or availability.</li>
+   <li><span class="code">data/runways.json</span> contains verified declared-distance records for a subset of Swedish aerodromes. It is not a complete Finnish or Swedish AIP dataset.</li>
+   <li>Oripää (EFOP) and Vampula (EFVP) include clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
+   <li>Intersection distances are available only where explicitly recorded; they are take-off-only and do not provide LDA.</li>
+   <li>Each runway record should retain its official AIP source and effective date. Verify the currently effective national AIP, AIP SUP and NOTAM before use.</li>
+  </ul>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Data and validation files</div>
+  <h2>Implementation records</h2>
+  <ul>
+   <li><a href="PERFORMANCE_TESTING.md">Performance testing guide</a> — AFM examples, regression scope, calibration notes and known limitations.</li>
+   <li><a href="THIRD_PARTY_NOTICES.md">Third-party notices</a> — DA40 D chart-data attribution and full MIT License text.</li>
+   <li><a href="data/aircraft/da40d-afm-curves.js">DA40 D digitised chart data</a>.</li>
+   <li><a href="data/aircraft/performance-tests.json">Aircraft performance data and reference vectors</a> — DV20, C150H and DA40 NG model tables and corrections.</li>
+   <li><a href="tests/da40d-flaps-up.test.cjs">DA40 D regression tests</a>, <a href="tests/dv20-katana-100.test.cjs">DV20 regression tests</a>, <a href="tests/c150h-surfaces.test.cjs">C150H regression tests</a> and <a href="tests/da40ng-r4.test.cjs">DA40 NG regression tests</a>.</li>
+   <li><a href="tests/da40d-grass-obstacle.test.cjs">DA40 D grass / 50 ft obstacle correction tests</a>.</li>
+  </ul>
+  <p class="muted">Automated regression checks verify the data transcription and software behaviour. They are not independent flight-test validation and do not establish an accuracy guarantee for all operating conditions.</p>
+ </section>
+</main>
+<footer>SEP Performance Calculator · References and limitations. Keep the aircraft-specific approved manuals and supplements as the controlling source.</footer>
+</body>
+</html>
