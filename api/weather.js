@@ -1,22 +1,19 @@
-// Vercel serverless proxy for the AviationWeather.gov Data API.
-export default async function handler(req, res) {
-  if (req.method && req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'Method not allowed.' });
-  }
+// Vercel Function: same-origin proxy for AviationWeather.gov METAR data.
+export async function GET(request) {
+  const requestUrl = new URL(request.url);
+  const icao = String(requestUrl.searchParams.get('icao') || '').trim().toUpperCase();
 
-  const icao = String(req.query?.icao || '').trim().toUpperCase();
   if (!/^EF[A-Z0-9]{2}$/.test(icao)) {
-    return res.status(400).json({ error: 'Use a Finnish EFxx ICAO aerodrome code.' });
+    return Response.json({ error: 'Use a Finnish EFxx ICAO aerodrome code.' }, { status: 400 });
   }
 
-  const url = new URL('https://aviationweather.gov/api/data/metar');
-  url.searchParams.set('ids', icao);
-  url.searchParams.set('format', 'json');
-  url.searchParams.set('hours', '3');
+  const providerUrl = new URL('https://aviationweather.gov/api/data/metar');
+  providerUrl.searchParams.set('ids', icao);
+  providerUrl.searchParams.set('format', 'json');
+  providerUrl.searchParams.set('hours', '3');
 
   try {
-    const upstream = await fetch(url.toString(), {
+    const upstream = await fetch(providerUrl.toString(), {
       headers: {
         'Accept': 'application/json',
         'User-Agent': 'NordicFlightPerformance/1.0 (METAR lookup)'
@@ -25,10 +22,16 @@ export default async function handler(req, res) {
     });
 
     if (upstream.status === 204) {
-      return res.status(404).json({ error: 'No METAR is available for ' + icao + ' in the provider look-back window.' });
+      return Response.json(
+        { error: 'No METAR is available for ' + icao + ' in the provider look-back window.' },
+        { status: 404 }
+      );
     }
     if (!upstream.ok) {
-      return res.status(502).json({ error: 'AviationWeather.gov returned HTTP ' + upstream.status + '.' });
+      return Response.json(
+        { error: 'AviationWeather.gov returned HTTP ' + upstream.status + '.' },
+        { status: 502 }
+      );
     }
 
     const body = await upstream.json();
@@ -38,18 +41,27 @@ export default async function handler(req, res) {
       .sort((a, b) => Number(b.obsTime) - Number(a.obsTime))[0];
 
     if (!observation) {
-      return res.status(404).json({ error: 'No recent METAR observation found for ' + icao + '.' });
+      return Response.json(
+        { error: 'No recent METAR observation found for ' + icao + '.' },
+        { status: 404 }
+      );
     }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30');
-    res.setHeader('X-Weather-Provider', 'AviationWeather.gov');
-    return res.status(200).json({
+    return Response.json({
       icao,
       source: 'AviationWeather.gov Data API',
       fetchedAt: new Date().toISOString(),
       observation
+    }, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        'X-Weather-Provider': 'AviationWeather.gov'
+      }
     });
   } catch (error) {
-    return res.status(504).json({ error: 'Weather provider timed out or could not be reached.' });
+    return Response.json(
+      { error: 'Weather provider timed out or could not be reached.' },
+      { status: 504 }
+    );
   }
 }
