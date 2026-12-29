@@ -153,7 +153,20 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
    <li>Vaala (EFVL) has an AIP-listed 800 m gravel runway, but AD 2.13 declared distances are NIL; the calculator shows no TORA/TODA/ASDA/LDA values for it.</li>
    <li>Oripää (EFOP) and Vampula (EFVP) retain clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
    <li>Finnish AIP AD 2.13 is the primary source. Lentopaikat.fi is used only as a clearly labelled secondary fallback where appropriate; it is not represented as an AIP declared distance. Where neither source provides a declared distance, the field remains blank.</li>
-   <li>All AIP values are tied to the currently effective AIRAC 007/2026 issue (24 Dec 2026) where applicable. Check current AIP, AIP SUP and NOTAM before use.</li>
+   <li>Current source package: <a href="https://www.ais.fi/eaip/currently_effective/EF-Cover%20Page-en-GB.html">Finnish eAIP AIRAC AMDT 007/2026, effective 24 Dec 2026</a>. Individual aerodrome source pages used for the newly added declared-distance data:
+    <ul>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFJY%20-%20JYV%C3%84SKYL%C3%84%201-en-GB.html">Jyväskylä (EFJY)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKE%20-%20KEMI-TORNIO%201-en-GB.html">Kemi-Tornio (EFKE)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKT%20-%20KITTIL%C3%84%201-en-GB.html">Kittilä (EFKT)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFMA%20-%20MARIEHAMN%201-en-GB.html">Mariehamn (EFMA)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFMI%20-%20MIKKELI%201-en-GB.html">Mikkeli (EFMI)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFOU%20-%20OULU%201-en-GB.html">Oulu (EFOU)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFSA%20-%20SAVONLINNA%201-en-GB.html">Savonlinna (EFSA)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFSI%20-%20SEIN%C3%84JOKI%201-en-GB.html">Seinäjoki (EFSI)</a></li>
+     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFVA%20-%20VAASA%201-en-GB.html">Vaasa (EFVA)</a></li>
+    </ul>
+   </li>
+   <li>Where an AIP AD 2.13 field is NIL, the corresponding Lentopaikat.fi record is stored separately as a secondary fallback. These values are not labelled as official declared distances. See the per-record source and verification fields in <a href="data/runways.json">the runway dataset</a>.</li>
   </ul>
  </section>
 
