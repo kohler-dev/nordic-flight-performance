@@ -27,6 +27,7 @@ The DA40 D take-off ground roll remains a provisional approximation rather than 
 
 ## How to test
 Run the code-level Flaps-UP regression suite from the repository root with `node tests/da40d-flaps-up.test.cjs`.
+The suite exercises the production function embedded in `index.html` across 900 combinations (six pressure altitudes, six OAT values, five masses and five headwind values). It asserts positive, correctly ordered distances and monotonic response to altitude, temperature, mass and headwind. Out-of-transfer-range combinations must be rejected. GitHub Actions runs the same test automatically on relevant pushes and pull requests.
 
 1. Open the deployed app, select **DA40 D · AFM Rev 8**, choose **LANDING**, and select **Flaps 0° (UP)**.
 2. Select a paved surface and level runway. Enter PA 2,000 ft, OAT 15°C, mass 1,000 kg and headwind 10 kt. Calculate: the result should be approximately 630 m over 50 ft and 210 m ground roll (matching the chart example after wind-stage calibration).
