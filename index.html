@@ -5,7 +5,7 @@
 </style></head><body>
 <header><h1>Nordic Flight Performance Log</h1><div class="muted" style="color:#c6d7e5">FINLAND + SWEDEN · AFM PERFORMANCE · PLANNED VS ACTUAL</div></header>
 <main>
-<section class="card"><h2>Aerodrome & weather lookup</h2><div class="grid"><label>ICAO code<input id="icao" maxlength="4" placeholder="EFOP" autocapitalize="characters"></label><label>Country<select id="country"><option>Finland</option><option>Sweden</option></select></label></div><div class="actions"><button onclick="lookup('metar')">Open METAR</button><button class="secondary" onclick="lookup('taf')">Open TAF</button></div><p class="muted">Opens AviationWeather.gov for the entered ICAO. This standalone version does not automatically fetch or decode live weather.</p></section>
+<section class="card"><h2>Aerodrome & weather lookup</h2><div class="grid"><label>ICAO code<input id="icao" maxlength="4" placeholder="EFOP" autocapitalize="characters"></label><label>Country<select id="country"><option>Finland</option><option>Sweden</option></select></label></div><div class="actions"><button type="button" onclick="lookup('metar')">Fetch METAR</button><button type="button" class="secondary" onclick="lookup('taf')">Fetch TAF</button></div><div id="weatherStatus" class="muted" aria-live="polite">Weather not yet requested.</div><pre id="weatherResult" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:10px;border-radius:8px;display:none"></pre><p class="muted">Live lookup via same-origin serverless proxy to AviationWeather.gov. Reports are snapshots, not a substitute for official briefing or current operational sources.</p></section>
 <section class="card"><h2>Flight record</h2><form id="flight"><div class="grid">
 <label>Date<input name="date" type="date" required></label><label>Aircraft<select name="aircraft"><option>DV20 Katana 100</option><option>DA40 D</option><option>DA40 NG — AFM pending</option><option>Cessna 150H — AFM pending</option></select></label>
 <label>Departure / destination ICAO<input name="icao" placeholder="EFOP"></label><label>Runway in use<input name="runway" placeholder="09"></label><label>Runway surface<select name="surface"><option>Asphalt</option><option>Concrete</option><option>Grass</option><option>Gravel</option><option>Other / unknown</option></select></label>
@@ -17,7 +17,28 @@
 <section class="card"><h2>Sources & limitations</h2><div class="warn">Development prototype only — not approved for operational flight planning or dispatch. Verify current AFM/POH and supplements, AIP, NOTAM, runway condition, declared distances, aerodrome status/access and weather from official sources.</div><p class="muted">Airport directory seed and current national AIP reconciliation are maintained separately. Runway declared distances are not populated from unverified map data. Physical runway length is not interchangeable with TORA, TODA, ASDA or LDA. METAR/TAF links are lookups only; no automatic API proxy is active. Performance data must remain specific to the exact aircraft variant and AFM revision.</p></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);function lookup(kind){let c=$('icao').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){alert('Enter a four-letter ICAO code');return}window.open('https://aviationweather.gov/api/data/'+kind+'?ids='+encodeURIComponent(c)+'&format=raw','_blank','noopener')}
+const $=id=>document.getElementById(id);let lastWeather={metar:null,taf:null};
+async function lookup(kind){
+ let c=$('icao').value.trim().toUpperCase();
+ if(!/^(EF|ES)[A-Z0-9]{2}$/.test(c)){alert('Enter a Finnish EFxx or Swedish ESxx ICAO code');return}
+ $('weatherStatus').textContent='Fetching '+kind.toUpperCase()+' for '+c+'…';
+ try{
+  const response=await fetch('/api/weather?icao='+encodeURIComponent(c)+'&type='+kind,{headers:{Accept:'application/json'}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Weather request failed');
+  lastWeather[kind]=data;$('weatherResult').style.display='block';$('weatherResult').textContent=data.report||'No '+kind.toUpperCase()+' report returned for '+c+'.';
+  $('weatherStatus').textContent='Source: '+data.source+' · Retrieved '+new Date(data.fetchedAt).toLocaleString()+' · '+(data.providerStatus===204?'No report available':'Provider response received');
+  $('flight').elements.icao.value=c;
+  if(kind==='metar'&&data.report){
+   $('flight').elements.metar.value=data.report;
+   const w=data.report.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
+   if(w){if(w[1]!=='VRB')$('flight').elements.windDir.value=w[1];$('flight').elements.wind.value=w[2];if(w[3])$('flight').elements.gust.value=w[3];}
+   const t=data.report.match(/\b(M?\d{2})\/(M?\d{2}|\/\/)\b/);
+   if(t)$('flight').elements.temp.value=t[1].startsWith('M')?-Number(t[1].slice(1)):Number(t[1]);
+   const q=data.report.match(/\bQ(\d{4})\b/);if(q)$('flight').elements.qnh.value=q[1];
+  }
+  if(kind==='taf')$('flight').elements.taf.value=data.report||'';
+ }catch(err){$('weatherStatus').textContent='Weather unavailable: '+err.message;}
+}
 const key='nordic-flight-log-v1';function records(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}}function render(){let a=records();$('records').innerHTML=a.length?a.map((x,i)=>'<article><b>'+esc(x.icao||'Flight')+' · '+esc(x.date||'')+'</b><br><small>'+esc(x.aircraft||'')+' · RWY '+esc(x.runway||'—')+' · planned/actual TO '+esc(x.pto||'—')+'/'+esc(x.ato||'—')+' m</small></article>').join(''):'No records saved yet.'}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('flight').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();let a=records();a.unshift(x);localStorage.setItem(key,JSON.stringify(a));render();e.target.reset()});function exportData(){let b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u)}render();
+$('flight').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.weatherSnapshot={metar:lastWeather.metar,taf:lastWeather.taf};let a=records();a.unshift(x);localStorage.setItem(key,JSON.stringify(a));render();e.target.reset()});function exportData(){let b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u)}render();
 </script></body></html>
