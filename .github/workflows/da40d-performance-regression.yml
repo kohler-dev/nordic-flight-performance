@@ -25,4 +25,6 @@ jobs:
         with:
           node-version: "20"
       - name: Run DA40 D Flaps-UP and LDG regression suite
-        run: node tests/da40d-flaps-up.test.cjs
+        run: |
+          node tests/da40d-flaps-up.test.cjs
+          node tests/dv20-katana-100.test.cjs
