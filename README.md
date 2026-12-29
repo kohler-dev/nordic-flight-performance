@@ -12,7 +12,7 @@ The AFM / POH source register, aircraft-manual section/page citations, runway-co
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - DA40 D dry-grass corrections add the extra ground-roll metres to the 50 ft obstacle distance for both take-off and landing; the airborne segment is unchanged.
 - Supported aircraft-specific runway-surface corrections only where explicitly encoded. C150H dry grass follows the 1968 Model 150 manual: +7% of the 50 ft total distance added to both take-off ground run and total, and +20% of the 50 ft total added to both landing ground roll and total.
-- AIP declared-distance lookup for a subset of Finnish aerodromes, including selected published take-off intersection positions.
+- Finnish AIP declared-distance lookup expanded to include nine more aerodromes and 22 reduced take-off positions. Reduced positions are separate from full runway ends and are unavailable for landing.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
 - No flight-record/log functionality and no live weather in the current UI.
@@ -20,7 +20,7 @@ The AFM / POH source register, aircraft-manual section/page citations, runway-co
 - DA40 NG Rev 4 has separate three-axis take-off, normal LDG landing, and abnormal T/O/UP landing table interpolation from its own AFM. It enforces the standard 1,280 kg take-off / 1,216 kg landing limits unless the corresponding AFM MÄM is selected, and applies NG-specific runway corrections. The AFM wind percentages already incorporate the stated 50% headwind / 150% tailwind effects, so no additional wind-component multiplier is applied.
 
 ## Runway data coverage
-`data/runways.json` is **not a complete Finnish AIP dataset**. It contains the remaining Finnish declared-distance records plus clearly labelled physical-runway-length proxies for Oripää (EFOP) and Vampula (EFVP). The aerodrome directory is Finland-only and broader than runway-data coverage. Additional Finnish aerodromes still require extraction and verification against the currently effective Finnish AIP. Intersection distances are available only where explicitly included in the data; they are take-off-only and do not provide LDA.
+`data/runways.json` now contains 224 runway-end / reduced-position records across 84 Finnish ICAO identifiers, including declared-distance coverage for 81 of the 82 aerodromes in the provisional directory. It is **not a complete Finnish AIP dataset**. Nine additional aerodromes have been added from AIP AD 2.13: Jyväskylä, Kemi-Tornio, Kittilä, Mariehamn, Mikkeli, Oulu, Savonlinna, Seinäjoki and Vaasa. A further 22 reduced take-off positions are kept separate from full runway ends and excluded from landing selection. Pudasjärvi (EFPU) and Pyhäsalmi (EFPY) have only LDA published in the current AIRAC 007/2026 issue; their TORA/TODA/ASDA values remain blank. Vaala (EFVL) has an 800 m gravel runway in AD 2.12 but AD 2.13 distances are NIL, so no declared-distance values are inferred. Oripää (EFOP) and Vampula (EFVP) retain clearly labelled physical-runway-length proxies, not verified declared distances. Finnish AIP is primary; Lentopaikat.fi is used only as a clearly labelled secondary fallback where appropriate. Where neither source provides declared distances, the fields remain blank.
 
 Every record must retain its official AIP source and effective date. Do not copy stale AIP values forward as current without checking the current issue and amendments. Check AIP SUP and NOTAM before use.
 
@@ -37,6 +37,7 @@ DA40 NG is modelled from the supplied Rev 4 AFM Chapter 5 take-off and landing t
 - `tests/c150h-surfaces.test.cjs`: C150H POH dry-grass formulas for take-off and landing, plus rejection of unsupported surface choices.
 - `tests/da40ng-r4.test.cjs`: DA40 NG Rev 4 table interpolation, mass/configuration limits and runway correction regression checks.
 - `tests/finland-only-references.test.cjs`: Finland-only aerodrome/runway data and references-page source-register checks.
+- `tests/finnish-aip-runways.test.cjs`: AIP full and reduced declared-distance entries, current EFPU/EFPY values and landing-selector restrictions.
 - `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
