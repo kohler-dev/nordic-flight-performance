@@ -22,7 +22,7 @@ Every record must retain its official AIP source and effective date. Do not copy
 ## Important operational limits
 This is a performance-testing prototype, not approved operational flight-planning or dispatch software. DA40 D chart interpolation is limited to the applicable AFM chart axes and digitised transfer-curve coverage; unsupported inputs are rejected rather than extrapolated. The Flaps-UP traces are sampled at 5°C OAT, 50 kg mass and 5 kt wind intervals, with the headwind transfer calibrated against the two Rev 8 worked examples. The 10 kt worked examples are calibration points rather than independent validation. The ISA/MSL, 1,150 kg reference table is reproduced within 2 m, but no ±10 m accuracy guarantee is established for other conditions. DA40 D take-off ground roll remains a provisional approximation, not an AFM graph readout. The app does not model all runway conditions, aircraft condition, obstacle environments, NOTAM restrictions, or operational factors. Users must verify all calculations against the current approved AFM, supplements, current AIP and NOTAM. Margins are arithmetic comparisons only, not a runway suitability decision.
 
-DA40 NG and Cessna 150H are not modelled; do not transfer data between aircraft variants.
+DA40 NG is not modelled; do not transfer data between aircraft variants. The Cessna 150H model is limited to the published 1,600 lb reference mass.
 
 ## Data layout
 - `data/airports.json.zlib.b64`: provisional aerodrome directory.
