@@ -115,21 +115,6 @@ function calculate(){
  $('calcResult').innerHTML=out;
 }
 function clearCalculator(){['pa','oat','mass','headwind','baseRoll','baseObstacle','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
-function copyToFlight(){
- if(!lastResult){alert('Calculate a result first.');return;}
- const r=lastResult,op=r.operation;
- $('flight').elements.aircraft.value=(r.aircraftId==='dv20-100-r1'?'DV20 Katana 100':'DA40 D');
- if(selectedAirport)$('flightIcao').value=selectedAirport.icao;
- if(op==='takeoff'){$('flight').elements.pto.value=r.results.adjustedGroundRollM??'';$('flight').elements.pto50.value=r.results.adjustedObstacleDistanceM??'';}
- else{$('flight').elements.pl.value=r.results.adjustedGroundRollM??'';$('flight').elements.pl50.value=r.results.adjustedObstacleDistanceM??'';}
- $('flight').elements.tora.value=$('tora').value;$('flight').elements.toda.value=$('toda').value;$('flight').elements.lda.value=$('lda').value;$('flight').elements.runwaySource.value=$('runwaySource').value;
- $('flight').elements.notes.value='AFM test result: '+JSON.stringify(r);
- alert('Calculated values copied to the flight record. Add actual measurements and save the record.');
-}
-function records(){try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){return[];}}
-function renderRecords(){const a=records();$('records').innerHTML=a.length?a.map(x=>'<article><b>'+esc(x.icao||'Flight')+' · '+esc(x.date||'')+'</b><br><span class="small">'+esc(x.aircraft||'')+' · RWY '+esc(x.runway||'—')+' · planned/actual TO roll '+esc(x.pto||'—')+'/'+esc(x.ato||'—')+' m</span></article>').join(''):'No records saved yet.';}
-$('flight').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.savedAt=new Date().toISOString();x.performanceCalculation=lastResult; x.airportDirectoryEntry=selectedAirport;const a=records();a.unshift(x);localStorage.setItem(storageKey,JSON.stringify(a));renderRecords();e.target.reset();});
-function exportData(){const b=new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nordic-flight-records.json';a.click();URL.revokeObjectURL(u);}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 $('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
 loadDirectory();loadPerformance();
