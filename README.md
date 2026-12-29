@@ -8,7 +8,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - DA40 D take-off 50 ft chart interpolation and separate LDG-flaps / Flaps-UP landing interpolation using digitised AFM datasets.
 - DV20 Katana 100 has a sparse four-stage Figure 5.6 take-off nomogram digitisation and an independent landing reference/altitude-increment model. Its take-off output is calibrated to the single printed AFM worked example; tailwind traces are not digitised. DV20 surface choices are paved, dry short-cut grass (+25% take-off roll), and soft/deep grass over 10 cm (up to +40%; calculator uses the AFM upper-limit case on ground roll. The resulting ground-roll increase is also carried into the 50 ft total distance, with the airborne segment unchanged).
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
-- Supported AFM runway-surface and slope corrections only where explicitly encoded.
+- Supported aircraft-specific runway-surface corrections only where explicitly encoded. C150H dry grass follows the 1968 Model 150 manual: +7% of the 50 ft total distance added to both take-off ground run and total, and +20% of the 50 ft total added to both landing ground roll and total.
 - AIP declared-distance lookup for a verified subset of Swedish aerodromes, including selected published take-off intersection positions.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
@@ -22,13 +22,14 @@ Every record must retain its official AIP source and effective date. Do not copy
 ## Important operational limits
 This is a performance-testing prototype, not approved operational flight-planning or dispatch software. DA40 D chart interpolation is limited to the applicable AFM chart axes and digitised transfer-curve coverage; unsupported inputs are rejected rather than extrapolated. The Flaps-UP traces are sampled at 5°C OAT, 50 kg mass and 5 kt wind intervals, with the headwind transfer calibrated against the two Rev 8 worked examples. The 10 kt worked examples are calibration points rather than independent validation. The ISA/MSL, 1,150 kg reference table is reproduced within 2 m, but no ±10 m accuracy guarantee is established for other conditions. DA40 D take-off ground roll remains a provisional approximation, not an AFM graph readout. The app does not model all runway conditions, aircraft condition, obstacle environments, NOTAM restrictions, or operational factors. Users must verify all calculations against the current approved AFM, supplements, current AIP and NOTAM. Margins are arithmetic comparisons only, not a runway suitability decision.
 
-DA40 NG is not modelled; do not transfer data between aircraft variants. The Cessna 150H model is limited to the published 1,600 lb reference mass.
+DA40 NG is not modelled; do not transfer data between aircraft variants. The Cessna 150H model is limited to the published 1,600 lb reference mass. Its only numerical runway-surface option is dry grass; wet/soft surfaces and grass-length bands are not specified by the 1968 manual.
 
 ## Data layout
 - `data/airports.json.zlib.b64`: provisional aerodrome directory.
 - `data/runways.json`: sourced declared-distance subset.
 - `data/aircraft/performance-tests.json`: AFM example vectors and explicitly supported corrections.
 - `tests/dv20-katana-100.test.cjs`: DV20 take-off example, landing-altitude and unsupported-condition regression checks.
+- `tests/c150h-surfaces.test.cjs`: C150H POH dry-grass formulas for take-off and landing, plus rejection of unsupported surface choices.
 - `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
