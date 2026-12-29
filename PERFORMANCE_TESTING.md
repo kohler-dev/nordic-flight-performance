@@ -62,3 +62,19 @@ The AFM surface notes are implemented for DV20 take-off only: dry short-cut gras
 ## Cessna 150H runway surfaces
 
 The 1968 Cessna Model 150 Owner's Manual states that it covers Model 150H. Figure 5-2 (take-off) gives a dry-grass correction of 7% of the 50 ft total-distance figure, added to BOTH ground run and total distance over the 50 ft obstacle. Figure 5-3 (landing) gives 20% of the 50 ft total-distance figure, also added to BOTH ground roll and total distance. The calculator applies the applicable percentage to the corrected 50 ft total after altitude, temperature and wind adjustments, then adds the same distance increment to both displayed values. This is a single dry-grass option; the manual does not provide grass-length bands or numerical wet/soft-ground corrections. Do not select the DA40 or DV20 surface options for the C150H.
+
+
+## DA40 NG AFM Rev 4
+
+Source: Diamond DA40 NG Airplane Flight Manual, Doc. 6.01.15-E, Revision 4, current issue 31-Dec-2024.
+
+- Take-off: §§5.3.7, tables on AFM pages 5-13 to 5-16 (1310, 1280, 1200 and 1100 kg). Inputs are pressure altitude, OAT, mass and headwind/tailwind component. Outputs are ground roll, distance over 15 m / 50 ft, vR and v50.
+- Normal landing: §5.3.12, tables on pages 5-30 to 5-33 (LDG flaps).
+- Abnormal landing: §5.3.13, tables on pages 5-34 to 5-37 (T/O or UP flaps).
+- Interpolation follows §5.2: linear between table weights, pressure-altitude rows and OAT columns. Below 1100 kg, use the 1100 kg data; below 0°C, use the 0°C column. Blank/diagonal high-temperature cells are rejected.
+- Standard limits are 1280 kg take-off and 1216 kg landing. The calculator exposes 1310 kg take-off only for MÄM 40-662 and 1280 kg landing only for MÄM 40-574. The existence of a 1310 kg landing performance table does not authorize 1310 kg landing mass.
+- Take-off corrections include 50% headwind / 150% tailwind effective wind components; dry grass 10% / 30% / 45% on ground roll; wet grass +20% to the dry-grass distance calculation; soft ground +50% ground roll additionally to grass; uphill +15% ground roll per 1%; and no wheel fairings +20 m ground roll / +30 m over 50 ft.
+- Landing corrections include 50% headwind / 150% tailwind effective components; wet paved +15% landing distance; dry grass 5 cm +30% ground roll, longer than 5 cm at least +45%; wet grass or soft runway +15% ground roll; downhill +10% ground roll per 1%.
+- For ground-roll-only corrections, the extra roll distance is carried into the 50 ft total. Wet paved runway correction is applied to both landing distances. Wheel fairings correction applies only to take-off.
+
+To validate, run `node tests/da40ng-r4.test.cjs`. It checks published table anchor values, all three landing flap modes, the approved mass limits, interpolation, wind, grass, wet/soft ground, slope, wheel fairings, low-temperature/low-mass handling and blank-cell rejection. These are software regression checks against AFM table transcription, not an independent flight-test validation.
