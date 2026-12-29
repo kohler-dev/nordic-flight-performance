@@ -72,6 +72,14 @@ function chooseAirport(icao){
  const code=String(icao||'').trim().toUpperCase();
  const a=airportDirectory?.airports?.find(x=>String(x.icao||'').toUpperCase()===code);
  if(!a){$('directoryStatus').textContent='No aerodrome found for ICAO '+code+'.';return false;}
+ const previousIcao=selectedAirport?.icao;
+ if(previousIcao&&previousIcao!==code){
+  if(!metarManualOverrides.pa)$('pa').value='';
+  if(!metarManualOverrides.oat)$('oat').value='';
+  if(!metarManualOverrides.headwind)$('headwind').value='';
+  metarObservation=null;
+  metarIcao=null;
+ }
  selectedAirport=a;
  $('airportPicker').value=code;
  $('directoryStatus').textContent=a.name+' · '+(a.source||'directory')+' · verify current AIP and access conditions.';
@@ -85,7 +93,7 @@ function selectedRunwayTrueBearing() {
  const icao=selectedAirport?.icao;
  const selection=$('runwayPicker').value;
  if(!icao||!selection||!runwayData?.trueBearings?.runways?.[icao])return null;
- const match=selection.match(/^(\\d{2}[LRC]?)/i);
+ const match=selection.match(/^(\d{2}[LRC]?)/i);
  if(!match)return null;
  const runwayId=match[1].toUpperCase();
  const bearings=runwayData.trueBearings.runways[icao].bearings;
@@ -99,7 +107,9 @@ function selectedRunwayTrueBearing() {
  };
 }
 function calculateWindComponents(windDirectionTrueDeg,windSpeedKt,runwayTrueBearingDeg) {
- const direction=Number(windDirectionTrueDeg),speed=Number(windSpeedKt),runway=Number(runwayTrueBearingDeg);
+ if(windSpeedKt===null||windSpeedKt===undefined||windSpeedKt==='')return null;
+ const direction=(windDirectionTrueDeg===null||windDirectionTrueDeg===undefined||windDirectionTrueDeg==='')?NaN:Number(windDirectionTrueDeg);
+ const speed=Number(windSpeedKt),runway=Number(runwayTrueBearingDeg);
  if(!Number.isFinite(speed)||speed<0||!Number.isFinite(runway))return null;
  if(speed===0) {
   return {relativeAngleDeg:0,signedHeadwindKt:0,headwindKt:0,tailwindKt:0,signedCrosswindKt:0,crosswindKt:0,crosswindFrom:'none'};
@@ -128,15 +138,18 @@ function updateWindComponents(force=false) {
  const obs=metarObservation;
  const runway=$('runwayPicker').value;
  if(!obs) {
+  if(!metarManualOverrides.headwind)$('headwind').value='';
   panel.innerHTML='<div class="small">Select an aerodrome and load a METAR to calculate runway wind components.</div>';
   return;
  }
  if(!runway) {
+  if(!metarManualOverrides.headwind)$('headwind').value='';
   panel.innerHTML='<div class="small">Select a runway direction to calculate headwind and crosswind components.</div>';
   return;
  }
  const heading=selectedRunwayTrueBearing();
  if(!heading) {
+  if(!metarManualOverrides.headwind)$('headwind').value='';
   panel.innerHTML='<div class="small">No verified AIP AD 2.12 true bearing is available for '+esc(selectedAirport?.icao||'this aerodrome')+' runway '+esc(runway)+'. Wind components are not estimated; enter the AFM wind component manually.</div>';
   return;
  }
@@ -144,6 +157,7 @@ function updateWindComponents(force=false) {
  const speed=Number(obs.wspd);
  const components=calculateWindComponents(direction,speed,heading.bearingDeg);
  if(!components) {
+  if(!metarManualOverrides.headwind)$('headwind').value='';
   panel.innerHTML='<div class="small">METAR wind direction or speed is unavailable/variable. Runway components cannot be calculated from this report.</div>';
   return;
  }
