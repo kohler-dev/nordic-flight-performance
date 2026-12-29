@@ -26,7 +26,19 @@ async function lookup(kind){
   const response=await fetch('/api/weather?icao='+encodeURIComponent(c)+'&type='+kind,{headers:{Accept:'application/json'}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Weather request failed');
   lastWeather[kind]=data;$('weatherResult').style.display='block';$('weatherResult').textContent=data.report||'No '+kind.toUpperCase()+' report returned for '+c+'.';
-  $('weatherStatus').textContent='Source: '+data.source+' · Retrieved '+new Date(data.fetchedAt).toLocaleString()+' · '+(data.providerStatus===204?'No report available':'Provider response received');
+  let freshness='';
+  if(kind==='metar'&&data.report){
+   const stamp=data.report.match(/\\b(\\d{2})(\\d{2})(\\d{2})Z\\b/);
+   if(stamp){
+    const now=new Date(),day=Number(stamp[1]),hh=Number(stamp[2]),mm=Number(stamp[3]);
+    let obs=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),day,hh,mm));
+    if(obs-now>15*86400000)obs.setUTCMonth(obs.getUTCMonth()-1);
+    if(now-obs>15*86400000)obs.setUTCMonth(obs.getUTCMonth()+1);
+    const age=Math.max(0,Math.round((now-obs)/60000));
+    freshness=' · Report age about '+age+' min'+(age>90?' — OLD REPORT, verify latest observation':'');
+   }else freshness=' · Report time could not be decoded';
+  }
+  $('weatherStatus').textContent='Source: '+data.source+' · Retrieved '+new Date(data.fetchedAt).toLocaleString()+freshness+' · '+(data.providerStatus===204?'No report available':'Provider response received');
   $('flight').elements.icao.value=c;
   if(kind==='metar'&&data.report){
    $('flight').elements.metar.value=data.report;
