@@ -78,7 +78,8 @@ assert.ok(indexSource.includes('value="grass5"'));
 assert.ok(indexSource.includes('value="grass10"'));
 assert.ok(indexSource.includes('value="grassLong"'));
 assert.ok(indexSource.includes("aircraft==='dv20-katana-100'"));
-assert.ok(indexSource.includes("if($('operation').value==='landing')"), 'DV20 landing surface menu must remain limited to paved reference');
+assert.ok(indexSource.includes("const select=$('surface'),aircraft=$('aircraft').value,current=select.value,landing=$('operation').value==='landing';"));
+assert.ok(indexSource.includes("if(landing)select.innerHTML='<option value=\"paved\">Paved / dry (DV20 landing reference)</option>'"), 'DV20 landing surface menu must remain limited to paved reference');
 assert.ok(indexSource.includes("$('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();})"));
 
 // No extrapolation or unsupported dashed-tailwind curves.
