@@ -146,10 +146,14 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
   <h2>Declared distances and aerodrome directory</h2>
   <ul>
    <li>The aerodrome directory is a provisional Finland-only search index (82 entries); it does not confirm current operational status, permission or availability.</li>
-   <li><span class="code">data/runways.json</span> contains a Finland-only subset of declared-distance records. It is not a complete Finnish AIP dataset.</li>
-   <li>Oripää (EFOP) and Vampula (EFVP) include clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
-   <li>Intersection distances are available only where explicitly recorded; they are take-off-only and do not provide LDA.</li>
-   <li>Each runway record should retain its official AIP source and effective date. Verify the currently effective national AIP, AIP SUP and NOTAM before use.</li>
+   <li><span class="code">data/runways.json</span> now contains 224 runway-end / reduced-position records across 84 Finnish ICAO identifiers. It includes runway-distance data for 81 of the 82 aerodromes in the directory; it is still not a complete Finnish AIP dataset.</li>
+   <li>New AIP AD 2.13 runway ends added for Jyväskylä (EFJY), Kemi-Tornio (EFKE), Kittilä (EFKT), Mariehamn (EFMA), Mikkeli (EFMI), Oulu (EFOU), Savonlinna (EFSA), Seinäjoki (EFSI) and Vaasa (EFVA), together with 22 reduced take-off calculation positions.</li>
+   <li>Reduced declared distances are take-off-only positions and are excluded from the landing runway selector. The AIP notes that these calculation points may not be marked on the runway.</li>
+   <li>Pudasjärvi (EFPU) and Pyhäsalmi (EFPY) now follow current AIRAC 007/2026: only LDA is published (EFPU 1,990 m each direction; EFPY 1,105 m / 1,022 m). Their TORA/TODA/ASDA fields remain blank. <a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFPU%20-%20PUDASJ%C3%84RVI%201-en-GB.html">EFPU AIP</a> · <a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFPY%20-%20PYH%C3%84SALMI%201-en-GB.html">EFPY AIP</a>.</li>
+   <li>Vaala (EFVL) has an AIP-listed 800 m gravel runway, but AD 2.13 declared distances are NIL; the calculator shows no TORA/TODA/ASDA/LDA values for it.</li>
+   <li>Oripää (EFOP) and Vampula (EFVP) retain clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
+   <li>Finnish AIP AD 2.13 is the primary source. Lentopaikat.fi is used only as a clearly labelled secondary fallback where appropriate; it is not represented as an AIP declared distance. Where neither source provides a declared distance, the field remains blank.</li>
+   <li>All AIP values are tied to the currently effective AIRAC 007/2026 issue (24 Dec 2026) where applicable. Check current AIP, AIP SUP and NOTAM before use.</li>
   </ul>
  </section>
 
@@ -162,7 +166,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-siz
    <li><a href="data/aircraft/da40d-afm-curves.js">DA40 D digitised chart data</a>.</li>
    <li><a href="data/aircraft/performance-tests.json">Aircraft performance data and reference vectors</a> — DV20, C150H and DA40 NG model tables and corrections.</li>
    <li><a href="tests/da40d-flaps-up.test.cjs">DA40 D regression tests</a>, <a href="tests/dv20-katana-100.test.cjs">DV20 regression tests</a>, <a href="tests/c150h-surfaces.test.cjs">C150H regression tests</a> and <a href="tests/da40ng-r4.test.cjs">DA40 NG regression tests</a>.</li>
-   <li><a href="tests/da40d-grass-obstacle.test.cjs">DA40 D grass / 50 ft obstacle correction tests</a>.</li>
+   <li><a href="tests/da40d-grass-obstacle.test.cjs">DA40 D grass / 50 ft obstacle correction tests</a> and <a href="tests/finnish-aip-runways.test.cjs">Finnish AIP runway-data tests</a>.</li>
   </ul>
   <p class="muted">Automated regression checks verify the data transcription and software behaviour. They are not independent flight-test validation and do not establish an accuracy guarantee for all operating conditions.</p>
  </section>
