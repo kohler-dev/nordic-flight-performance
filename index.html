@@ -30,10 +30,10 @@
 <label>AIP source / effective date<input id="runwaySource" readonly placeholder="No verified AIP record"></label>
 </div>
 <div class="actions"><button type="button" onclick="calculate()">Calculate performance & margins</button><button type="button" class="secondary" onclick="clearCalculator()">Clear</button></div>
-<div id="calcResult" class="result" aria-live="polite"><div class="muted">Enter aircraft conditions and select Take-off or Landing. Take-off displays ground roll and 50 ft distance; Landing displays ground roll, 50 ft distance and approach speed when the AFM provides a matching reference.</div></div>
+<div id="calcResult" class="result" aria-live="polite"><div class="muted">Enter aircraft conditions and select Take-off or Landing. Take-off displays ground roll and 50 ft distance; Landing displays ground roll, 50 ft distance and approach speed when the supplied AFM supports it.</div></div>
 </section>
 
-<section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the exact AFM example points listed here. Graph outputs for other conditions must be read from the current approved AFM and entered manually. No interpolation or extrapolation is performed. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
+<section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the AFM example points listed here. DA40 D results for other conditions use a rough, unvalidated approximation and must be checked against the approved AFM. Approach speed is shown only where the supplied AFM data supports it. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
