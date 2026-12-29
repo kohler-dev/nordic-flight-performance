@@ -169,7 +169,8 @@ function calculate(){
  out+='<p class="small"><b>AFM reference:</b> '+esc(t.source)+' '+esc(t.conditions||'')+'</p>'; 
  out+='<p class="small">This is an exact graph example, not an interpolated result. '+(lowerBound?'Correction is a minimum only. ':'')+(unsupported?'Selected surface is unsupported. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
  if(notes.length)out+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- $('calcResult').innerHTML=out;
+ $('calcResult').innerHTML=out+'<div id="runwayViz" class="runway-viz"></div>';
+  renderRunwayVisualization(adjRoll,adjObs);
  } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
 function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
