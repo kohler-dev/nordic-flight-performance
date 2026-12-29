@@ -17,7 +17,7 @@ assert.ok(curves?.landingUpGroundRoll, 'Flaps-UP ground-roll dataset is missing'
 
 const indexSource = fs.readFileSync(indexPath, 'utf8');
 const functionStart = indexSource.indexOf('function da40ChartResult(');
-const functionEnd = indexSource.indexOf('\n function renderRunwayVisualization', functionStart);
+const functionEnd = indexSource.indexOf('\nfunction renderRunwayVisualization', functionStart);
 assert.ok(functionStart >= 0 && functionEnd > functionStart, 'Could not extract production DA40 chart function');
 vm.runInNewContext(indexSource.slice(functionStart, functionEnd) + '\nthis.da40ChartResult = da40ChartResult;', sandbox, { filename: indexPath });
 
