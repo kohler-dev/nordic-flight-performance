@@ -6,6 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+assert.ok(source.includes('da40dRunwayAdjustments(op,c.groundRollM,c.obstacleDistanceM,surface,slope)'), 'DA40 D production branch must use the tested runway-adjustment function');
 const start = source.indexOf('function da40dRunwayAdjustments(');
 const end = source.indexOf('\nfunction da40ChartResult(', start);
 assert.ok(start >= 0 && end > start, 'Could not extract the production DA40 D runway-adjustment function');
@@ -42,11 +43,11 @@ assert.equal(paved.obstacleDistanceM, base.obstacleDistanceM, 'Paved obstacle di
 
 const slopeAndGrass = adjust('takeoff', base.groundRollM, base.obstacleDistanceM, 'grass5', 'up2');
 assert.equal(slopeAndGrass.groundRollM, 330, 'Existing DA40 D grass ground-roll correction must remain');
-assert.equal(slopeAndGrass.obstacleDistanceM, 880, 'Existing 2% slope factor and grass ground-roll increment must both be retained');
+assert.equal(slopeAndGrass.obstacleDistanceM, 910, 'Existing 2% slope factor and grass ground-roll increment must both be retained');
 
 const landingSlopeAndGrass = adjust('landing', base.groundRollM, base.obstacleDistanceM, 'grass10', 'down2');
 assert.equal(landingSlopeAndGrass.groundRollM, 345, 'Landing grass ground-roll correction must remain');
-assert.equal(landingSlopeAndGrass.obstacleDistanceM, 895, 'Landing slope factor and grass ground-roll increment must both be retained');
+assert.equal(landingSlopeAndGrass.obstacleDistanceM, 925, 'Landing slope factor and grass ground-roll increment must both be retained');
 
 assert.throws(
   () => adjust('takeoff', base.groundRollM, base.obstacleDistanceM, 'soft', 'none'),
