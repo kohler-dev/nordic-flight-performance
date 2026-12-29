@@ -4,7 +4,7 @@
     "Current national AIP AD 2.13 declared distances",
     "Official AIP reduced declared distances for intersection departures"
   ],
-  "notice": "Mixed dataset: published AD 2.13 declared distances for some Swedish runways; provisional physical-length proxies for selected Finnish and Swedish runways where published physical dimensions were found but declared distances were NIL or not verified. Proxies are not official TORA/TODA/ASDA/LDA. Many of the 224 directory aerodromes remain without runway records. Do not use estimates for operational planning. Check current AIP, AIP SUP and NOTAM.",
+  "notice": "Mixed sourced dataset. Records sourced from official AIP retain AIP status; small-field records sourced from Lentopaikat.fi or physical runway dimensions must retain their source and clearly distinguish published LDA from provisional TORA/TODA/ASDA proxies. These are not approved declared distances. Check current AIP, AIP SUP, NOTAM and local operator information before use.",
   "records": [
     {
       "icao": "ESOW",
@@ -347,6 +347,40 @@
       "verificationStatus": "provisional-physical-length-proxy",
       "distanceBasis": "physical-runway-length-not-declared-distance",
       "estimated": true
+    },
+    {
+      "icao": "EFAA",
+      "runwayDesignator": "14",
+      "toraM": 864,
+      "todaM": 864,
+      "asdaM": 864,
+      "ldaM": 864,
+      "sourceDocument": "Lentopaikat.fi field page: runway 14/32 864 × 15 m; LDA 864 m each direction. TORA/TODA/ASDA use physical-length proxy.",
+      "sourceEffective": "Page last updated 15 Jan 2026; accessed 29 Dec 2026",
+      "sourceUrl": "https://lentopaikat.fi/aavahelukka-efaa/",
+      "verificationStatus": "published-LDA-with-provisional-proxy",
+      "distanceBasis": "LDA-published; TORA-TODA-ASDA-physical-length-proxy",
+      "estimated": true,
+      "runwaySurface": "asphalt/sand",
+      "runwayWidthM": 15,
+      "notes": "25 m gravel extension at each runway end is not included in the 864 m paved runway length."
+    },
+    {
+      "icao": "EFAA",
+      "runwayDesignator": "32",
+      "toraM": 864,
+      "todaM": 864,
+      "asdaM": 864,
+      "ldaM": 864,
+      "sourceDocument": "Lentopaikat.fi field page: runway 14/32 864 × 15 m; LDA 864 m each direction. TORA/TODA/ASDA use physical-length proxy.",
+      "sourceEffective": "Page last updated 15 Jan 2026; accessed 29 Dec 2026",
+      "sourceUrl": "https://lentopaikat.fi/aavahelukka-efaa/",
+      "verificationStatus": "published-LDA-with-provisional-proxy",
+      "distanceBasis": "LDA-published; TORA-TODA-ASDA-physical-length-proxy",
+      "estimated": true,
+      "runwaySurface": "asphalt/sand",
+      "runwayWidthM": 15,
+      "notes": "25 m gravel extension at each runway end is not included in the 864 m paved runway length."
     }
   ]
 }
