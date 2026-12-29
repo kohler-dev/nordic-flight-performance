@@ -5,13 +5,12 @@
 .runway-viz{margin-top:14px;padding:12px;border:1px solid #d8e1e9;border-radius:10px;background:#f8fafc}.runway-viz svg{width:100%;height:auto;display:block}.runway-viz .small{font-size:11px;color:#66798c}</style></head><body>
 <header><h1>Nordic Flight Performance</h1><div style="color:#c6d7e5;font-size:13px">AIRCRAFT PERFORMANCE CALCULATOR · FINLAND + SWEDEN</div></header>
 <main>
-<section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Country<select id="country"><option value="All">Finland + Sweden</option><option>Finland</option><option>Sweden</option></select></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
+<section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
-<section class="card"><h2>AFM performance calculator · calibration build</h2>
+<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label><label>Calculation type<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label></div></section>
+<section class="card"><h2>Performance conditions</h2>
 <div class="warn">DA40 D take-off 50 ft and LDG-flaps landing ground-roll / 50 ft results use digitised chart curves and linear interpolation. Take-off ground roll is currently available only for its printed AFM example. Flaps-UP landing distances are available only for the published ISA/MSL, 1150 kg reference case because the AFM provides no flaps-UP distance chart. Verify all values against the approved AFM. Not approved for operational use.</div>
 <div class="grid" style="margin-top:12px">
-<label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
-<label>Take-off / Landing performance<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
 <label>Landing flap configuration<select id="landingFlaps"><option value="ldg">LDG flaps</option><option value="up">Flaps UP</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
@@ -62,12 +61,12 @@ function chooseAirport(icao){
 }
 function renderAirports(){
  if(!airportDirectory||!Array.isArray(airportDirectory.airports))throw new Error('Airport directory has an unexpected format.');
- const q=$('airportSearch').value.trim().toLowerCase(),country=$('country').value;
+ const q=$('airportSearch').value.trim().toLowerCase();
  const names={EFPI:'Piikajärvi',EFTU:'Turku',EFPO:'Pori',EFTP:'Tampere-Pirkkala'};
  (runwayData?.records||[]).filter(r=>r.icao?.startsWith('EF')).forEach(r=>{
   if(!airportDirectory.airports.some(a=>String(a.icao||'').toUpperCase()===r.icao))airportDirectory.airports.push({icao:r.icao,name:names[r.icao]||r.icao,country:'Finland',source:'Finnish AIP / runway dataset'});
  });
- const list=airportDirectory.airports.filter(a=>(country==='All'||a.country===country)&&(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
+ const list=airportDirectory.airports.filter(a=>(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
  $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
  $('airportPicker').onchange=()=>chooseAirport($('airportPicker').value);
@@ -181,7 +180,7 @@ function calculate(){
 function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
-$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
+
 
 function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing;}
 $('operation').addEventListener('change',syncFlapControls);
