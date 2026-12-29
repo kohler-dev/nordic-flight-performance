@@ -13,7 +13,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - No flight-record/log functionality and no live weather in the current UI.
 
 ## Runway data coverage
-`data/runways.json` is **not a complete Finland/Sweden AIP dataset**. It currently contains verified records for a subset of Swedish aerodromes only. The aerodrome directory is broader than the runway-data coverage. Finland and the remaining Swedish aerodromes still require extraction and verification from their currently effective national AIPs. Intersection distances are available only where explicitly included in the data; they are take-off-only and do not provide LDA.
+`data/runways.json` is **not a complete Finland/Sweden AIP dataset**. It contains verified AIP declared-distance records for a subset of Swedish aerodromes, plus clearly labelled physical-runway-length proxies for Oripää (EFOP) and Vampula (EFVP). The aerodrome directory is broader than runway-data coverage. Finland and the remaining Swedish aerodromes still require extraction and verification from their currently effective national AIPs. Intersection distances are available only where explicitly included in the data; they are take-off-only and do not provide LDA.
 
 Every record must retain its official AIP source and effective date. Do not copy stale AIP values forward as current without checking the current issue and amendments. Check AIP SUP and NOTAM before use.
 
