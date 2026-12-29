@@ -13,6 +13,7 @@
 <label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
 <label>AFM graph calibration case<select id="testPreset"><option value="">Choose a manual example…</option></select></label>
 <label>Operation<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
+<label>Landing flap configuration<select id="landingFlaps"><option value="ldg">LDG flaps</option><option value="up">Flaps UP</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
 <label>Aircraft mass (kg)<input id="mass" type="number" step="1"></label>
@@ -103,11 +104,52 @@ function applyPreset(){
 }
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v*10)/10+' m';}
+function da40Approximate(op,pa,oat,mass,wind,flaps){
+ const isa=15-1.98*(pa/1000), densityAltitude=pa+120*(oat-isa);
+ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+ const daFactor=Math.pow(Math.max(.55,1+densityAltitude/30000),1.15);
+ const massFactor=Math.pow(mass/1150,1.5);
+ const windFactor=clamp(1-(op==='takeoff'?.012:.018)*wind,.65,1.35);
+ let roll,obstacle,anchor;
+ if(op==='takeoff'){
+  roll=260*Math.pow(mass/1010,1.5)*daFactor*windFactor;
+  obstacle=600*Math.pow(mass/1070,1.5)*daFactor*windFactor;
+  anchor='Take-off ground-roll anchor: AFM p5-12 (6000 ft, 10°C, 1010 kg, 15 kt); 50 ft anchor: p5-13 (4000 ft, 22°C, 1070 kg, 10 kt).';
+ }else{
+  const flapFactor=flaps==='up'?1.059:1;
+  roll=287*massFactor*daFactor*windFactor*flapFactor;
+  obstacle=(flaps==='up'?916:744)*massFactor*daFactor*windFactor;
+  anchor=flaps==='up'?'Landing flaps-UP anchor: AFM p5-23, ISA/MSL, 1150 kg.':'Landing LDG-flaps anchor: AFM p5-19, ISA/MSL, 1150 kg; 50 ft chart anchor: p5-21 (2000 ft, 15°C, 1000 kg, 10 kt).';
+ }
+ return {groundRollM:roll,obstacleDistanceM:obstacle,densityAltitudeFt:densityAltitude,anchor,method:'Approximate averaged-curve model: density-altitude scaling, mass exponent 1.5, and linear headwind correction. Extrapolates beyond the AFM example points; not an AFM-approved equation.'};
+}
 function calculate(){
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
+ if(!t && a.id==='da40-d-r8'){
+  if(pa===null||oat===null||mass===null||wind===null||mass<850||mass>1150){$('calcResult').innerHTML='<div class="warn">Enter pressure altitude, temperature, mass (850–1150 kg) and headwind/tailwind component. Values outside the DA40 D chart mass range are not calculated.</div>';return;}
+  const est=da40Approximate(op,pa,oat,mass,wind,$('landingFlaps').value);
+  let rf=1,of=1,notes=[est.method];
+  if(op==='takeoff'&&surface==='grass5')rf=1.10;
+  if(op==='takeoff'&&surface==='grass10')rf=1.15;
+  if(op==='takeoff'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% take-off roll for grass over 10 cm.');}
+  if(op==='landing'&&surface==='grass5')rf=1.05;
+  if(op==='landing'&&surface==='grass10')rf=1.15;
+  if(op==='landing'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% landing roll for grass over 10 cm.');}
+  if(surface==='soft'){notes.push('Wet/soft grass not modelled.');}
+  if(op==='takeoff'&&slope==='up2')of=1.10;
+  if(op==='landing'&&slope==='down2')of=1.10;
+  const rr=surface==='soft'?null:est.groundRollM*rf, oo=surface==='soft'?null:est.obstacleDistanceM*of;
+  const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda');
+  const met=(v)=>v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';
+  const m=(x,y)=>x===null||y===null?null:x-y;
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
+  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+met(val)+'</b><span>'+sub+'</span></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>ESTIMATED / EXTRAPOLATED DA40 D RESULT — NOT AN AFM PERFORMANCE VALUE.</b><br>Do not use for flight planning or operational decisions. Verify against the approved AFM charts.</div><div class="resultgrid">'+metric('Estimated ground roll',rr,'model + surface correction')+metric('Estimated distance over 50 ft',oo,'model + slope correction')+metric('TORA margin',m(tora,rr),'TORA − ground roll')+metric('TODA margin',m(toda,oo),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,rr),'ASDA − ground roll')+metric('LDA margin · 50 ft',m(lda,oo),'LDA − 50 ft distance')+'</div><p class="small">'+esc(est.anchor)+' Density altitude approx. '+Math.round(est.densityAltitudeFt)+' ft.</p><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  return;
+ }
  if(!t){
   lastResult=null;
   $('calcResult').innerHTML='<div class="warn"><b>No validated graph point for these exact conditions.</b><p>The AFM chart curves have not yet been digitised into a validated interpolation surface. I will not estimate a distance from an unrelated example. Choose a calibration case to verify the engine, or provide the AFM chart reading for independent comparison.</p></div>';
