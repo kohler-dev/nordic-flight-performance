@@ -53,7 +53,7 @@ const start = index.indexOf('function calculateWindComponents(');
 const end = index.indexOf('\nfunction windKt(', start + 10);
 assert.ok(start >= 0 && end > start, 'Production wind-component function is missing');
 const sandbox = {};
-vm.runInNewContext(index.slice(start, end) + '\\nthis.calculateWindComponents = calculateWindComponents;', sandbox, { filename: 'index.html' });
+vm.runInNewContext(index.slice(start, end) + '\nthis.calculateWindComponents = calculateWindComponents;', sandbox, { filename: 'index.html' });
 const calc = sandbox.calculateWindComponents;
 const near = (actual, expectedValue, label) =>
   assert.ok(Math.abs(actual - expectedValue) < 0.01, label + ': expected ' + expectedValue + ', got ' + actual);
