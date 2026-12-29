@@ -121,7 +121,7 @@ async function loadPerformance(){
  }catch(e){$('manualSources').textContent='AFM test data unavailable: '+e.message;}
 }
 function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
-function setOperation(op){$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();updateRunwayVisualizationFromSelection();}
+function setOperation(op){const previous=$('operation').value;if($('aircraft').value==='da40-ng-r4'){const takeoffDefault=Number($('ngTakeoffMassLimit').value),landingDefault=Number($('ngLandingMassLimit').value),currentMass=Number($('mass').value);if(previous==='takeoff'&&op==='landing'&&currentMass===takeoffDefault)$('mass').value=String(landingDefault);else if(previous==='landing'&&op==='takeoff'&&currentMass===landingDefault)$('mass').value=String(takeoffDefault);}$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();updateRunwayVisualizationFromSelection();}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';}
 function da40ChartResult(op,pa,oat,mass,wind,flaps){
@@ -313,11 +313,11 @@ function da40NgResult(op,pa,oat,mass,wind,surface,options={}){
  else if(options.flaps==='ldg')vRef=massProperty('vRefKias');
  else vRef=massProperty(options.flaps==='to'?'vRefTakeoffKias':'vRefUpKias');
  const windFactor=isTakeoff
-  ?(wind>=0?1-0.10*((wind*0.5)/12):1+0.10*((-wind*1.5)/2))
-  :(wind>=0?1-0.10*((wind*0.5)/20):1+0.10*((-wind*1.5)/3));
+  ?(wind>=0?1-0.10*(wind/12):1+0.10*((-wind)/2))
+  :(wind>=0?1-0.10*(wind/20):1+0.10*((-wind)/3));
  if(!Number.isFinite(windFactor)||windFactor<=0)throw new Error('Wind component produces an invalid AFM correction factor.');
  gr*=windFactor;ob*=windFactor;
- if(Math.abs(wind)>0.001)notes.push('AFM wind correction applied using 50% of headwind component or 150% of tailwind component.');
+ if(Math.abs(wind)>0.001)notes.push('AFM wind correction applied directly to the entered wind component; the stated factors already incorporate the AFM 50% headwind / 150% tailwind effects.');
  if(oat<0)notes.push('OAT below 0°C: AFM instruction to use the lowest temperature column (0°C) applied.');
  if(mass<1100)notes.push('Mass below 1,100 kg: AFM instruction to use the 1,100 kg table applied.');
  if(isTakeoff){
@@ -505,7 +505,7 @@ function syncSurfaceControls(){
    $('ngLandingFlapsWrap').hidden=false;
    $('ngSlopePctWrap').hidden=false;
   }else{
-   select.innerHTML='<option value="paved">Paved / dry</option><option value="grass5">Dry grass 5 cm (+10% ground roll)</option><option value="grass10">Dry grass 5–10 cm (+30% ground roll)</option><option value="grass25">Dry grass 25 cm (+45% ground roll)</option><option value="grassOther">Dry grass 10–25 cm (no AFM correction)</option><option value="grassLong">Grass longer than 25 cm (take-off prohibited)</option>';
+   select.innerHTML='<option value="paved">Paved / dry</option><option value="grass5">Dry grass 5 cm (+10% ground roll)</option><option value="grass10">Dry grass 5–10 cm (+30% ground roll)</option><option value="grass25">Dry grass 25 cm (+45% ground roll)</option><option value="grassOther">Dry grass 10–25 cm (not specified in AFM)</option><option value="grassLong">Grass longer than 25 cm (take-off prohibited)</option>';
    $('ngTakeoffMassLimitWrap').hidden=false;
    $('ngWheelFairingsWrap').hidden=false;
    $('ngWetGrassWrap').hidden=false;
@@ -527,7 +527,7 @@ function syncSurfaceControls(){
  }
 }
 
-$('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':id==='da40-ng-r4'?'1280':'1150';lastResult=null;$('calcResult').innerHTML='';});
+$('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':id==='da40-ng-r4'?($('operation').value==='landing'?'1216':'1280'):'1150';lastResult=null;$('calcResult').innerHTML='';});
 $('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();});
 syncFlapControls();syncSurfaceControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
