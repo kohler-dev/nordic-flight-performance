@@ -65,6 +65,11 @@ const landing5000 = result('landing', 5000, 5, 730, 0, 'paved', 'none');
 assert.ok(Math.abs(landing5000.obstacleDistanceM - 544.8) < 1e-9);
 assert.equal(landing5000.groundRollM, 228);
 
+const landing7500 = result('landing', 7500, 0.15, 730, 0, 'paved', 'none');
+assert.ok(Math.abs(landing7500.obstacleDistanceM - 590.2) < 1e-9);
+const landing10000 = result('landing', 10000, -4.8, 730, 0, 'paved', 'none');
+assert.ok(Math.abs(landing10000.obstacleDistanceM - 635.6) < 1e-9);
+
 assert.throws(() => result('landing', 0, 15, 729, 0, 'paved', 'none'), /maximum mass only/);
 assert.throws(() => result('landing', 0, 15, 730, 5, 'paved', 'none'), /no numerical headwind or tailwind/);
 assert.throws(() => result('landing', 0, 15, 730, 0, 'grass5', 'none'), /does not provide a numerical grass correction/);
