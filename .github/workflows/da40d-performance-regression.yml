@@ -40,3 +40,4 @@ jobs:
           node tests/c150h-surfaces.test.cjs
           node tests/da40ng-r4.test.cjs
           node tests/finland-only-references.test.cjs
+          node tests/finnish-aip-runways.test.cjs
