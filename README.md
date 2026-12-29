@@ -1,6 +1,8 @@
-# Nordic Flight Performance
+# SEP Performance Calculator
 
-iPad-first aircraft performance calibration prototype for Finnish and Swedish aerodromes.
+iPad-first single-engine piston aircraft performance calculator for Finnish and Swedish aerodromes.
+
+The app’s aircraft manuals, section/page citations, runway-correction references, data provenance and limitations are collected on the [References & sources page](references.html).
 
 ## Current build
 - Searchable provisional aerodrome directory (224 entries; not a guarantee of current operational availability).
