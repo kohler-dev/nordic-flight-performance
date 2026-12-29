@@ -81,7 +81,7 @@ function renderAirports(){
  });
  const list=airportDirectory.airports.filter(a=>(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
  $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
- $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
+ $('directoryStatus').textContent=airportDirectory.airports.length+' Finnish aerodromes listed · provisional index; current AIP verification pending.';
  $('airportPicker').onchange=()=>chooseAirport($('airportPicker').value);
  const code=$('airportSearch').value.trim().toUpperCase();
  if(/^[A-Z]{4}$/.test(code)&&list.some(a=>String(a.icao).toUpperCase()===code))chooseAirport(code);
