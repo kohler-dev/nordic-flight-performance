@@ -4,201 +4,147 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10233a">
-<title>References | SEP Performance Calculator</title>
+<title>References &amp; sources | SEP Performance Calculator</title>
 <style>
-:root{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17283b;background:#eef3f7}
+:root{font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17283b;background:#eef3f7}
 *{box-sizing:border-box}
 body{margin:0}
-header{background:#10233a;color:#fff;padding:20px max(16px,calc((100vw - 1060px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-h1{font-size:23px;margin:0}
-header p{margin:4px 0 0;color:#c6d7e5;font-size:12px;letter-spacing:.04em}
-nav a{display:inline-block;color:#fff;text-decoration:none;border:1px solid #7690a8;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:650}
+header{background:#10233a;color:#fff;padding:18px max(16px,calc((100vw - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+header p{margin:4px 0 0;color:#c6d7e5;font-size:11px;letter-spacing:.06em}
+nav a{display:inline-block;color:#fff;text-decoration:none;border:1px solid #7690a8;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:650}
 nav a:hover,nav a:focus{background:#29445f}
-main{max-width:1060px;margin:auto;padding:16px;display:grid;gap:14px}
-.card{background:#fff;border:1px solid #d8e1e9;border-radius:13px;padding:18px;box-shadow:0 2px 8px #152b4010}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:15px;margin:16px 0 7px}
-p{line-height:1.55;margin:7px 0}
-ul{padding-left:20px;margin:8px 0}
-li{margin:5px 0;line-height:1.5}
-small,.muted{color:#607286}
-.kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#60768a;margin-bottom:7px}
-.notice{border-left:4px solid #d69a32;background:#fff8e9;padding:12px 14px;border-radius:3px;font-size:13px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e4eaf0;vertical-align:top}
-th{color:#51677a;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+main{max-width:980px;margin:auto;padding:14px;display:grid;gap:10px}
+.card{background:#fff;border:1px solid #d8e1e9;border-radius:12px;padding:15px;box-shadow:0 2px 8px #152b4010}
+h2{font-size:17px;margin:0 0 9px}
+h3{font-size:14px;margin:12px 0 5px}
+p{line-height:1.5;margin:6px 0}
+ul{padding-left:19px;margin:6px 0}
+li{margin:4px 0;line-height:1.45}
+.small,.muted{color:#607286;font-size:12px}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#60768a;margin-bottom:6px}
+.notice{border-left:4px solid #d69a32;background:#fff8e9;padding:10px 12px;border-radius:3px;font-size:12px;line-height:1.5}
 a{color:#145c8a}
-.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
-footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;color:#718293;font-size:12px}
-@media(max-width:600px){header{align-items:flex-start}main{padding:10px}.card{padding:14px}table{font-size:12px}th,td{padding:7px 5px}}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e4eaf0;vertical-align:top}
+th{color:#51677a;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.model{border:1px solid #e0e7ed;border-radius:9px;padding:11px;min-width:0}
+.model h3{margin:0 0 5px;font-size:14px}
+.model p{font-size:12px}
+.model .manual{font-weight:650;color:#324d64}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pills span{background:#edf3f7;border-radius:5px;padding:4px 7px;font-size:11px;color:#425b70}
+footer{max-width:980px;margin:0 auto;padding:0 14px 22px;color:#718293;font-size:11px}
+@media(max-width:640px){header{align-items:flex-start}main{padding:9px}.card{padding:12px}.model-grid,.grid{grid-template-columns:1fr}table{font-size:11px}th,td{padding:6px 5px}}
 </style>
 </head>
 <body>
 <header>
  <div>
   <h1>SEP Performance Calculator</h1>
-  <p>REFERENCES, AIRCRAFT MANUALS & DATA SOURCES</p>
+  <p>REFERENCES &amp; DATA SOURCES</p>
  </div>
- <nav><a href="index.html">← Back to calculator</a></nav>
+ <nav><a href="index.html">← Calculator</a></nav>
 </header>
 <main>
  <section class="card">
-  <div class="kicker">About this page</div>
-  <h2>Aircraft manuals and source references</h2>
-  <p>This page brings together the aircraft-manual editions, relevant performance sections, runway correction references, data provenance and implementation boundaries used by the calculator. Short source citations also remain beside individual calculation results.</p>
-  <div class="notice"><strong>Operational limitation:</strong> This calculator is a software assessment and familiarisation tool. It is not approved operational flight-planning or dispatch software. Always use the current approved AFM/POH for the individual aircraft, confirm installed modifications and equipment, and check the current AIP, AIP SUP, NOTAM and actual runway condition.</div>
+  <div class="kicker">Purpose and limits</div>
+  <h2>Aircraft manuals, runway data and weather sources</h2>
+  <p>This page records the source editions and the main boundaries of the calculator's models. It is a concise source register, not a substitute for the aircraft documents.</p>
+  <div class="notice"><strong>Operational limitation:</strong> This prototype is not approved operational flight-planning or dispatch software. The current approved AFM/POH for the individual aircraft, supplements, current AIP, AIP SUP, NOTAM and actual runway conditions remain controlling. A passing software test does not establish operational accuracy.</div>
  </section>
-<section class="card" id="afm-source-register">
-  <div class="kicker">Document index</div>
+
+ <section class="card" id="afm-source-register">
+  <div class="kicker">Aircraft models</div>
   <h2>AFM / POH source register</h2>
-  <p>The register below identifies the aircraft manuals and the performance sections used by this calculator. Detailed interpretation, runway correction notes and validation limits follow in the aircraft-specific sections.</p>
   <table>
-   <thead><tr><th>Aircraft</th><th>Controlling manual / edition supplied</th><th>Performance and mass references used</th></tr></thead>
+   <thead><tr><th>Aircraft</th><th>Controlling manual</th><th>Performance sections used</th></tr></thead>
    <tbody>
-    <tr><td><a href="#source-da40d">Diamond DA40 D</a></td><td>AFM Doc. 6.01.05-E, Revision 8, 29 Nov 2024</td><td>§5.3.7, pp. 5-12–5-13; §5.3.11, pp. 5-19 and 5-21–5-22; §5.3.12, pp. 5-23 and 5-25–5-26.</td></tr>
-    <tr><td><a href="#source-da40ng">Diamond DA40 NG</a></td><td>AFM Doc. 6.01.15-E, Revision 4, current issue 31 Dec 2024</td><td>§2.7, p. 2-14; §5.2, p. 5-3; §5.3.7, pp. 5-11–5-16; §5.3.12, pp. 5-28–5-33; §5.3.13, pp. 5-34–5-37.</td></tr>
-    <tr><td><a href="#source-dv20">DV20 Katana 100</a></td><td>AFM Doc. 4.01.20-E, Revision 1, 12 Nov 2001; performance pages issued 20 Aug 1999</td><td>§5.3.6, Figure 5.6, p. 5-9; §5.3.12, p. 5-15.</td></tr>
-    <tr><td><a href="#source-c150h">Cessna 150H</a></td><td>1968 Cessna Model 150 Owner’s Manual; manual states it covers Model 150H</td><td>Figure 5-2 (take-off) and Figure 5-3 (landing), p. 5-3; 1,600 lb reference-mass model.</td></tr>
+    <tr><td><a href="#source-da40d">Diamond DA40 D</a></td><td>AFM Doc. 6.01.05-E · Rev 8 · 29 Nov 2024</td><td>§5.3.7, §5.3.11, §5.3.12</td></tr>
+    <tr><td><a href="#source-da40ng">Diamond DA40 NG</a></td><td>AFM Doc. 6.01.15-E · Rev 4 · 31 Dec 2024</td><td>§2.7, §5.2, §5.3.7, §5.3.12, §5.3.13</td></tr>
+    <tr><td><a href="#source-dv20">DV20 Katana 100</a></td><td>AFM Doc. 4.01.20-E · Rev 1 · 12 Nov 2001</td><td>§5.3.6, Figure 5.6; §5.3.12</td></tr>
+    <tr><td><a href="#source-c150h">Cessna 150H</a></td><td>1968 Cessna Model 150 Owner’s Manual (covers Model 150H)</td><td>Figures 5-2 and 5-3, p. 5-3</td></tr>
    </tbody>
   </table>
  </section>
 
- <section class="card" id="source-da40d">
-  <div class="kicker">Aircraft 01</div>
-  <h2>Diamond DA40 D — AFM Revision 8</h2>
-  <p><strong>Source manual:</strong> Diamond DA40 D Airplane Flight Manual, Doc. 6.01.05-E, Revision 8, dated 29 November 2024.</p>
-  <table>
-   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
-   <tbody>
-    <tr><td>Take-off, 50 ft obstacle</td><td>§5.3.7, p. 5-13</td><td>Digitised chart interpolation for distance over 50 ft. The separate take-off ground-roll result remains a provisional approximation, not a direct AFM chart readout.</td></tr>
-    <tr><td>Take-off ground roll reference</td><td>§5.3.7, p. 5-12</td><td>Published chart example used as an anchor for the provisional estimate.</td></tr>
-    <tr><td>Normal landing, LDG flaps</td><td>§5.3.11, pp. 5-19, 5-21 and 5-22</td><td>Digitised LDG-flap chart datasets and reference points.</td></tr>
-    <tr><td>Landing, UP flaps</td><td>§5.3.12, pp. 5-23, 5-25 and 5-26</td><td>Separate Flaps-UP ground-roll and 50 ft datasets. The sparse traces are calibrated to the AFM worked examples; this is not independent validation across the full chart.</td></tr>
-   </tbody>
-  </table>
-  <h3>Runway corrections represented</h3>
-  <ul>
-   <li>Take-off dry grass: +10% ground roll up to 5 cm, +15% from 5 to 10 cm, and at least +25% above 10 cm.</li>
-   <li>Landing dry grass: +5% ground roll up to 5 cm, +15% from 5 to 10 cm, and at least +25% above 10 cm.</li>
-   <li>The extra ground-roll metres are added to the 50 ft obstacle distance; the airborne segment is unchanged.</li>
-   <li>The calculator includes the specified 2% uphill take-off / 2% downhill landing distance case. Wet/soft-ground numerical corrections are not implemented.</li>
-  </ul>
-  <p class="muted">Chart provenance: the inherited digitised Flaps-UP curve data is adapted from DA40D-Calculator (Revision 7 source charts) under the MIT License. The chart examples and page structure were cross-checked against the supplied Revision 8 manual; the curves have not been independently redigitised point-by-point from Revision 8. See <a href="THIRD_PARTY_NOTICES.md">third-party notices and licence</a>.</p>
- </section>
+ <section class="card" aria-label="Aircraft-specific model notes">
+  <div class="model-grid">
+   <article class="model" id="source-da40d">
+    <h3>Diamond DA40 D · Revision 8</h3>
+    <p class="manual">Doc. 6.01.05-E · 29 November 2024</p>
+    <p><strong>Model:</strong> Take-off 50 ft distance is interpolated from the AFM chart. Take-off ground roll is a provisional estimate. LDG-flap and UP-flap landing use separate chart datasets.</p>
+    <p><strong>Limits:</strong> UP-flap traces are inherited from Revision 7 source charts and cross-checked against Revision 8 examples; they have not been independently redigitised point by point. Stay within chart coverage. Wet/soft-ground corrections are not numerically modelled.</p>
+    <p><strong>Corrections:</strong> AFM dry-grass bands and the supported 2% slope cases are represented. Ground-roll-only additions are also carried into the 50 ft total.</p>
+    <p class="small">Third-party chart-data attribution is in <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a>.</p>
+   </article>
 
- <section class="card" id="source-da40ng">
-  <div class="kicker">Aircraft 02</div>
-  <h2>Diamond DA40 NG — AFM Revision 4</h2>
-  <p><strong>Source manual:</strong> Diamond DA40 NG Airplane Flight Manual, Doc. 6.01.15-E, Revision 4, current issue 31 December 2024.</p>
-  <table>
-   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
-   <tbody>
-    <tr><td>Mass limits</td><td>§2.7, p. 2-14</td><td>Standard limits: 1,280 kg take-off and 1,216 kg landing. 1,310 kg take-off requires MÄM 40-662; 1,280 kg landing requires MÄM 40-574.</td></tr>
-    <tr><td>Interpolation instructions</td><td>§5.2, p. 5-3</td><td>Linear interpolation between table mass, pressure altitude and OAT values; use the 1,100 kg table below 1,100 kg and the 0°C column below 0°C. Blank/diagonal high-temperature regions are rejected.</td></tr>
-    <tr><td>Take-off distance</td><td>§5.3.7, pp. 5-11 to 5-16</td><td>Tables for 1,310, 1,280, 1,200 and 1,100 kg; ground roll, 15 m / 50 ft distance, vR and v50.</td></tr>
-    <tr><td>Normal landing, LDG flaps</td><td>§5.3.12, pp. 5-28 to 5-33</td><td>Separate normal landing tables.</td></tr>
-    <tr><td>Abnormal landing, T/O or UP flaps</td><td>§5.3.13, pp. 5-34 to 5-37</td><td>Separate abnormal-flap landing tables and reference speeds.</td></tr>
-   </tbody>
-  </table>
-  <h3>Runway corrections represented</h3>
-  <p><strong>Take-off:</strong> headwind −10% per 12 kt; tailwind +10% per 2 kt; dry grass +10% (5 cm), +30% (5–10 cm) or +45% (25 cm) to ground roll; wet grass +20% to dry-grass distance calculations; soft ground +50% ground roll in addition to grass where applicable; uphill +15% ground roll per 1%; without wheel fairings +20 m ground roll and +30 m over 50 ft. Take-off on grass longer than 25 cm should not be attempted.</p>
-  <p><strong>Landing:</strong> headwind −10% per 20 kt; tailwind +10% per 3 kt; wet paved runway +15% landing distance; dry grass 5 cm +30% ground roll; dry grass longer than 5 cm at least +45%; wet grass or soft runway +15% ground roll; downhill +10% ground roll per 1%.</p>
-  <p class="muted">The AFM states that the effects of 50% of headwind component and 150% of tailwind component are already incorporated in its wind factors. The calculator applies the percentages directly to the entered wind component. Ground-roll-only corrections carry the additional ground-roll distance into the 50 ft total; wet-paved landing correction applies to both landing distances.</p>
- </section>
+   <article class="model" id="source-da40ng">
+    <h3>Diamond DA40 NG · Revision 4</h3>
+    <p class="manual">Doc. 6.01.15-E · current issue 31 December 2024</p>
+    <p><strong>Model:</strong> Separate AFM table interpolation for take-off, normal LDG landing and abnormal T/O/UP landing. Blank or diagonal table regions are rejected, not extrapolated.</p>
+    <p><strong>Mass limits:</strong> Standard 1,280 kg take-off / 1,216 kg landing. Higher limits require the applicable installed modifications: MÄM 40-662 (1,310 kg T/O) and MÄM 40-574 (1,280 kg landing).</p>
+    <p><strong>Corrections:</strong> Supported AFM wind, grass, wet/soft surface, slope and wheel-fairing cases are encoded. The AFM wind factors already include its stated 50% headwind / 150% tailwind treatment.</p>
+   </article>
 
- <section class="card" id="source-dv20">
-  <div class="kicker">Aircraft 03</div>
-  <h2>DV20 Katana 100 — AFM Revision 1</h2>
-  <p><strong>Source manual:</strong> Diamond DV20 Katana 100 Airplane Flight Manual, Doc. 4.01.20-E, Revision 1, dated 12 November 2001. The performance pages referenced below carry an issue date of 20 August 1999.</p>
-  <table>
-   <thead><tr><th>Performance item</th><th>AFM reference</th><th>Implementation note</th></tr></thead>
-   <tbody>
-    <tr><td>Take-off nomogram</td><td>§5.3.6, Figure 5.6, p. 5-9</td><td>Four-stage sparse digitisation: OAT / pressure altitude, mass, headwind and obstacle height. The printed example (4,000 ft, 9°C, 650 kg, 8 kt headwind; 220 m ground roll and 380 m over 50 ft) is the calibration point, not independent validation across the chart.</td></tr>
-    <tr><td>Landing</td><td>§5.3.12, p. 5-15</td><td>Published 730 kg, MSL / ISA reference: 228 m ground roll and 454 m over 50 ft. The 10% per 2,500 ft altitude increment is applied to total landing distance.</td></tr>
-   </tbody>
-  </table>
-  <h3>Runway corrections represented</h3>
-  <ul>
-   <li>Take-off on dry short-cut grass: +25% ground roll.</li>
-   <li>Soft grass deeper than 10 cm: AFM says take-off roll may increase by up to 40%; calculator offers +40% as an upper-limit scenario, not a fixed or guaranteed correction.</li>
-   <li>The added ground-roll distance is carried into the 50 ft total; the airborne segment is unchanged.</li>
-  </ul>
-  <p class="muted">The dashed tailwind nomogram traces have not been digitised; tailwind inputs are rejected. Landing is limited to the published reference conditions because the cited section does not provide numerical landing mass, wind, OAT, grass or slope corrections. Take-off wet-ground effects are not separately quantified.</p>
- </section>
+   <article class="model" id="source-dv20">
+    <h3>DV20 Katana 100 · Revision 1</h3>
+    <p class="manual">Doc. 4.01.20-E · 12 November 2001; performance pages issued 20 August 1999</p>
+    <p><strong>Model:</strong> Four-stage take-off nomogram digitisation. The printed example (4,000 ft, 9°C, 650 kg, 8 kt headwind) is the calibration point, not independent chart validation. Landing uses the published 730 kg, MSL/ISA reference.</p>
+    <p><strong>Limits:</strong> Tailwind nomogram traces are not digitised and tailwind inputs are rejected. Landing adjustments beyond the published reference conditions are not modelled.</p>
+    <p><strong>Corrections:</strong> Dry short-cut grass +25% take-off roll; soft/deep grass over 10 cm uses the AFM's +40% upper-limit scenario. Wet-ground take-off effects are not separately quantified.</p>
+   </article>
 
- <section class="card" id="source-c150h">
-  <div class="kicker">Aircraft 04</div>
-  <h2>Cessna 150H — 1968 Model 150 Owner’s Manual</h2>
-  <p><strong>Source manual:</strong> 1968 Cessna Model 150 Owner’s Manual, which explicitly states that it covers Model 150H. The calculator’s numerical model is limited to the published 1,600 lb reference mass.</p>
-  <table>
-   <thead><tr><th>Performance item</th><th>Manual reference</th><th>Implemented dry-grass formula</th></tr></thead>
-   <tbody>
-    <tr><td>Take-off</td><td>Figure 5-2, p. 5-3</td><td>Increase both ground run and total distance over 50 ft by 7% of the paved 50 ft total-distance figure.</td></tr>
-    <tr><td>Landing</td><td>Figure 5-3, p. 5-3</td><td>Increase both ground roll and total distance over 50 ft by 20% of the paved 50 ft total-distance figure.</td></tr>
-   </tbody>
-  </table>
-  <p class="muted">This is a single dry-grass option. The 1968 manual does not provide grass-length bands or numerical wet/soft-ground corrections. Do not apply DA40 or DV20 runway categories to the C150H.</p>
+   <article class="model" id="source-c150h">
+    <h3>Cessna 150H · 1968 Owner’s Manual</h3>
+    <p class="manual">1968 Cessna Model 150 Owner’s Manual · 1,600 lb reference mass</p>
+    <p><strong>Model:</strong> Take-off Figure 5-2 and landing Figure 5-3. The calculator is limited to the manual's published reference mass.</p>
+    <p><strong>Correction:</strong> Dry grass adds 7% of the paved 50 ft total to both take-off ground run and total; landing adds 20% of the paved 50 ft total to both landing distances.</p>
+    <p><strong>Limits:</strong> No grass-length bands or numerical wet/soft-ground corrections are published in this manual.</p>
+   </article>
+  </div>
  </section>
 
  <section class="card">
   <div class="kicker">Aerodrome and runway data</div>
-  <h2>Declared distances and aerodrome directory</h2>
+  <h2>Declared distances and runway headings</h2>
   <ul>
-   <li>The aerodrome directory is a provisional Finland-only search index (82 entries); it does not confirm current operational status, permission or availability.</li>
-   <li><span class="code">data/runways.json</span> now contains 291 runway-end / reduced-position records across 84 Finnish ICAO identifiers. It includes runway-distance data for 81 of the 82 aerodromes in the directory; it is still not a complete Finnish AIP dataset.</li>
-   <li>New AIP AD 2.13 runway ends added for Jyväskylä (EFJY), Kemi-Tornio (EFKE), Kittilä (EFKT), Mariehamn (EFMA), Mikkeli (EFMI), Oulu (EFOU), Savonlinna (EFSA), Seinäjoki (EFSI) and Vaasa (EFVA), together with 89 reduced take-off calculation positions across 19 aerodromes (67 additional positions transcribed in this update).</li>
-   <li>Reduced declared distances are take-off-only positions and are excluded from the landing runway selector. The AIP notes that these calculation points may not be marked on the runway.</li>
-   <li>Pudasjärvi (EFPU) and Pyhäsalmi (EFPY) now follow current AIRAC 007/2026: only LDA is published (EFPU 1,990 m each direction; EFPY 1,105 m / 1,022 m). Their TORA/TODA/ASDA fields remain blank. <a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFPU%20-%20PUDASJ%C3%84RVI%201-en-GB.html">EFPU AIP</a> · <a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFPY%20-%20PYH%C3%84SALMI%201-en-GB.html">EFPY AIP</a>.</li>
-   <li>Vaala (EFVL) has an AIP-listed 800 m gravel runway, but AD 2.13 declared distances are NIL; the calculator shows no TORA/TODA/ASDA/LDA values for it.</li>
-   <li>Oripää (EFOP) and Vampula (EFVP) retain clearly labelled physical-runway-length proxies, not verified declared distances. Physical dimensions are never silently substituted for TORA, TODA, ASDA or LDA.</li>
-   <li>Finnish AIP AD 2.13 is the primary source. Lentopaikat.fi is used only as a clearly labelled secondary fallback where appropriate; it is not represented as an AIP declared distance. Where neither source provides a declared distance, the field remains blank.</li>
-   <li>Current source package: <a href="https://www.ais.fi/eaip/currently_effective/EF-Cover%20Page-en-GB.html">Finnish eAIP AIRAC AMDT 007/2026, effective 24 Dec 2026</a>. Individual aerodrome source pages used for the newly added declared-distance data:
-    <ul>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFJY%20-%20JYV%C3%84SKYL%C3%84%201-en-GB.html">Jyväskylä (EFJY)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKE%20-%20KEMI-TORNIO%201-en-GB.html">Kemi-Tornio (EFKE)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKT%20-%20KITTIL%C3%84%201-en-GB.html">Kittilä (EFKT)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFMA%20-%20MARIEHAMN%201-en-GB.html">Mariehamn (EFMA)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFMI%20-%20MIKKELI%201-en-GB.html">Mikkeli (EFMI)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFOU%20-%20OULU%201-en-GB.html">Oulu (EFOU)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFSA%20-%20SAVONLINNA%201-en-GB.html">Savonlinna (EFSA)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFSI%20-%20SEIN%C3%84JOKI%201-en-GB.html">Seinäjoki (EFSI)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFVA%20-%20VAASA%201-en-GB.html">Vaasa (EFVA)</a></li>
-    </ul>
-   </li>
-   <li>Additional AIP AD 2.13 reduced/intersection-position source pages:
-    <ul>
-     <li><a href="https://www.ais.fi/eaip/currently_effective/eAIP/EF-AD%20%202%20EFHA%20-%20HALLI%201-fi-FI.html">Halli (EFHA)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFHK%20-%20HELSINKI-VANTAA%201-en-GB.html">Helsinki-Vantaa (EFHK)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFIV%20-%20IVALO%201-en-GB.html">Ivalo (EFIV)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFJO%20-%20JOENSUU%201-en-GB.html">Joensuu (EFJO)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFKI%20-%20KAJAANI%201-fi-FI.html">Kajaani (EFKI)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKK%20-%20KOKKOLA-PIETARSAARI%201-en-GB.html?amdt=show">Kokkola-Pietarsaari (EFKK)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFKS%20-%20KUUSAMO%201-en-GB.html">Kuusamo (EFKS)</a></li>
-     <li><a href="https://beta.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%202%20EFKU%20-%20KUOPIO%201-en-GB.html">Kuopio (EFKU)</a></li>
-     <li><a href="https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%20%202%20EFPO%20-%20PORI%201-en-GB.html">Pori (EFPO)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFRO%20-%20ROVANIEMI%201-fi-FI.html">Rovaniemi (EFRO)</a></li>
-     <li><a href="https://www.ais.fi/eaip/006-2026_2026_11_26/eAIP/EF-AD%20%202%20EFUT%20-%20UTTI%201-en-GB.html">Utti (EFUT)</a></li>
-    </ul>
-   </li>
-   <li>Where an AIP AD 2.13 field is NIL, the corresponding Lentopaikat.fi record is stored separately as a secondary fallback. These values are not labelled as official declared distances. See the per-record source and verification fields in <a href="data/runways.json">the runway dataset</a>.</li>
+   <li><strong>Aerodrome directory:</strong> 82 provisional Finnish entries; not a guarantee of current operational availability.</li>
+   <li><strong>Runway distances:</strong> <span class="code">data/runways.json</span> contains 291 runway-end / reduced-position records across 84 Finnish ICAO identifiers. Coverage is incomplete; missing values remain blank.</li>
+   <li><strong>Primary source:</strong> Finnish AIP AD 2.13, AIRAC AMDT 007/2026 effective 24 December 2026. AIP AD 2.12 provides the physical runway characteristics and true bearings used for wind components. Per-aerodrome source URLs and effective dates are stored with the data.</li>
+   <li><strong>Secondary source:</strong> Lentopaikat.fi is used only as a clearly labelled fallback where AIP AD 2.13 is NIL; it is not shown as an official AIP declared distance.</li>
+   <li><strong>Reduced positions:</strong> 89 take-off-only positions are stored separately and excluded from landing selection. AIP notes that some calculation points may not be marked on the runway.</li>
+   <li><strong>Important exceptions:</strong> EFPU and EFPY have LDA-only AIP data; EFVL has NIL declared distances; EFOP and EFVP retain explicitly labelled physical-length proxies, not verified declared distances. Physical runway dimensions are never silently substituted for TORA/TODA/ASDA/LDA.</li>
+  </ul>
+  <p class="small">Check the <a href="https://www.ais.fi/eaip/currently_effective/EF-Cover%20Page-en-GB.html">currently effective Finnish eAIP</a>, including amendments and AIP SUP, before use.</p>
+ </section>
+
+ <section class="card">
+  <div class="kicker">Live weather and wind</div>
+  <h2>METAR and runway wind components</h2>
+  <ul>
+   <li><strong>METAR:</strong> decoded observations from the <a href="https://aviationweather.gov/data/api/">AviationWeather.gov Data API</a>. The report is an observation, not a forecast.</li>
+   <li><strong>Automatic inputs:</strong> OAT is read from METAR. Pressure altitude is estimated from station elevation and QNH; check the resulting value.</li>
+   <li><strong>Wind:</strong> METAR true wind is resolved against published AIP true runway bearings to calculate headwind, tailwind and crosswind. Verified bearings currently cover 19 aerodromes (44 runway directions); no heading is guessed where a verified bearing is unavailable.</li>
+   <li><strong>Performance input:</strong> the signed headwind/tailwind component is transferred to the AFM input to the nearest knot unless manually overridden. Crosswind is displayed separately and is not substituted into the AFM wind field.</li>
   </ul>
  </section>
 
  <section class="card">
-  <div class="kicker">Data and validation files</div>
-  <h2>Implementation records</h2>
-  <ul>
-   <li><a href="PERFORMANCE_TESTING.md">Performance testing guide</a> — AFM examples, regression scope, calibration notes and known limitations.</li>
-   <li><a href="THIRD_PARTY_NOTICES.md">Third-party notices</a> — DA40 D chart-data attribution and full MIT License text.</li>
-   <li><a href="data/aircraft/da40d-afm-curves.js">DA40 D digitised chart data</a>.</li>
-   <li><a href="data/aircraft/performance-tests.json">Aircraft performance data and reference vectors</a> — DV20, C150H and DA40 NG model tables and corrections.</li>
-   <li><a href="tests/da40d-flaps-up.test.cjs">DA40 D regression tests</a>, <a href="tests/dv20-katana-100.test.cjs">DV20 regression tests</a>, <a href="tests/c150h-surfaces.test.cjs">C150H regression tests</a> and <a href="tests/da40ng-r4.test.cjs">DA40 NG regression tests</a>.</li>
-   <li><a href="tests/da40d-grass-obstacle.test.cjs">DA40 D grass / 50 ft obstacle correction tests</a> and <a href="tests/finnish-aip-runways.test.cjs">Finnish AIP runway-data tests</a>.</li>
-  </ul>
-  <p class="muted">Automated regression checks verify the data transcription and software behaviour. They are not independent flight-test validation and do not establish an accuracy guarantee for all operating conditions.</p>
+  <div class="kicker">Supporting files</div>
+  <h2>Data, validation and licences</h2>
+  <div class="pills">
+   <span><a href="data/runways.json">Runway data &amp; source links</a></span>
+   <span><a href="data/aircraft/performance-tests.json">Aircraft performance data</a></span>
+   <span><a href="PERFORMANCE_TESTING.md">Performance testing notes</a></span>
+   <span><a href="THIRD_PARTY_NOTICES.md">Third-party notices &amp; licence</a></span>
+  </div>
+  <p class="small">Automated regression tests check selected transcriptions and software behaviour. They are not independent flight-test validation and do not establish an accuracy guarantee for all conditions.</p>
  </section>
 </main>
-<footer>SEP Performance Calculator · References and limitations. Keep the aircraft-specific approved manuals and supplements as the controlling source.</footer>
+<footer>SEP Performance Calculator · Source and limitation summary. The aircraft-specific approved manual remains the controlling document.</footer>
 </body>
 </html>
