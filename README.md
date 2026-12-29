@@ -36,6 +36,7 @@ DA40 NG is modelled from the supplied Rev 4 AFM Chapter 5 take-off and landing t
 - `tests/dv20-katana-100.test.cjs`: DV20 take-off example, landing-altitude and unsupported-condition regression checks.
 - `tests/c150h-surfaces.test.cjs`: C150H POH dry-grass formulas for take-off and landing, plus rejection of unsupported surface choices.
 - `tests/da40ng-r4.test.cjs`: DA40 NG Rev 4 table interpolation, mass/configuration limits and runway correction regression checks.
+- `tests/finland-only-references.test.cjs`: Finland-only aerodrome/runway data and references-page source-register checks.
 - `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
