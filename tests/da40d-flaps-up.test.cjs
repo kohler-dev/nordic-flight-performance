@@ -86,4 +86,87 @@ for (const key of ['landingUp50ft', 'landingUpGroundRoll']) {
   assert.ok(dataset.step3.every((line) => line.xs.length === 5 && line.xs[0] === 0 && line.xs.at(-1) === 20));
 }
 
-console.log('All production Flaps-UP chart, example and range tests passed.');
+/*
+ * Dense-grid integration check. This exercises the production function embedded in
+ * index.html, not a duplicate implementation in this test file.
+ */
+const axes = {
+  pa: [0, 2000, 4000, 6000, 8000, 10000],
+  oat: [-35, -20, -5, 15, 30, 50],
+  mass: [850, 900, 1000, 1100, 1150],
+  wind: [0, 5, 10, 15, 20],
+};
+const grid = new Map();
+let gridValid = 0;
+let gridRejected = 0;
+let gridInvalid = 0;
+const gridKey = (pa, oat, mass, wind) => [pa, oat, mass, wind].join('|');
+
+for (const pa of axes.pa) {
+  for (const oat of axes.oat) {
+    for (const mass of axes.mass) {
+      for (const wind of axes.wind) {
+        const key = gridKey(pa, oat, mass, wind);
+        try {
+          const result = sandbox.da40ChartResult('landing', pa, oat, mass, wind, 'up');
+          grid.set(key, result);
+          gridValid += 1;
+          assert.ok(Number.isFinite(result.groundRollM) && result.groundRollM > 0,
+            `Invalid ground roll at PA=${pa}, OAT=${oat}, mass=${mass}, wind=${wind}`);
+          assert.ok(Number.isFinite(result.obstacleDistanceM) && result.obstacleDistanceM > result.groundRollM,
+            `Invalid 50 ft distance at PA=${pa}, OAT=${oat}, mass=${mass}, wind=${wind}`);
+        } catch (error) {
+          grid.set(key, null);
+          gridRejected += 1;
+          assert.match(error.message, /outside|range|only/i,
+            `Unexpected error at PA=${pa}, OAT=${oat}, mass=${mass}, wind=${wind}: ${error.message}`);
+        }
+      }
+    }
+  }
+}
+assert.equal(gridValid + gridRejected, 900, 'Dense grid should cover all 900 planned condition combinations');
+assert.ok(gridValid > 0 && gridRejected > 0, 'Dense grid should exercise both accepted and safely rejected conditions');
+
+const axesOrder = [
+  ['pa', axes.pa, 1],
+  ['oat', axes.oat, 1],
+  ['mass', axes.mass, 1],
+  ['wind', axes.wind, -1],
+];
+for (const [pa, oat, mass, wind] of (() => {
+  const combos = [];
+  for (const p of axes.pa) for (const o of axes.oat) for (const m of axes.mass) for (const w of axes.wind) combos.push([p, o, m, w]);
+  return combos;
+})()) {
+  const current = grid.get(gridKey(pa, oat, mass, wind));
+  if (!current) continue;
+  for (const [axis, values, direction] of axesOrder) {
+    const index = values.indexOf(({ pa, oat, mass, wind })[axis]);
+    if (index < 0 || index === values.length - 1) continue;
+    const nextValues = { pa, oat, mass, wind };
+    nextValues[axis] = values[index + 1];
+    const next = grid.get(gridKey(nextValues.pa, nextValues.oat, nextValues.mass, nextValues.wind));
+    if (!next) continue;
+    for (const field of ['groundRollM', 'obstacleDistanceM']) {
+      const delta = next[field] - current[field];
+      assert.ok(direction > 0 ? delta >= -1e-6 : delta <= 1e-6,
+        `Non-monotonic ${field} versus ${axis} at PA=${pa}, OAT=${oat}, mass=${mass}, wind=${wind}`);
+    }
+  }
+}
+
+// The LDG-flap chart remains a separate dataset and retains its own AFM reference.
+assert.notStrictEqual(curves.landing50ft, curves.landingUp50ft,
+  'LDG and Flaps-UP obstacle datasets must remain separate');
+assert.notStrictEqual(curves.landingGroundRoll, curves.landingUpGroundRoll,
+  'LDG and Flaps-UP ground-roll datasets must remain separate');
+const ldgReference = sandbox.da40ChartResult('landing', 0, 15, 1150, 0, 'ldg');
+assert.ok(Math.abs(ldgReference.groundRollM - 287) <= 5,
+  `LDG ground-roll reference changed unexpectedly: ${ldgReference.groundRollM.toFixed(1)} m`);
+assert.ok(Math.abs(ldgReference.obstacleDistanceM - 744) <= 10,
+  `LDG 50 ft reference changed unexpectedly: ${ldgReference.obstacleDistanceM.toFixed(1)} m`);
+
+console.log(`Dense-grid check: ${gridValid} accepted, ${gridRejected} rejected, ${gridInvalid} invalid of 900 condition combinations.`);
+console.log('Monotonicity and LDG/Flaps-UP separation checks passed.');
+console.log('All production Flaps-UP chart, example, range and grid checks passed.');
