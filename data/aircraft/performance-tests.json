@@ -3,51 +3,6 @@
   "purpose": "AFM example points for software validation and manual chart-reading practice. These are not a complete performance model.",
   "aircraft": [
     {
-      "id": "dv20-100-r1",
-      "name": "Diamond DV20 Katana 100",
-      "manual": "Doc. 4.01.20-E, Revision 1, 20 Aug 1999",
-      "tests": [
-        {
-          "id": "dv20-to-4000ft",
-          "label": "Take-off · AFM example p5-9",
-          "operation": "takeoff",
-          "pressureAltitudeFt": 4000,
-          "oatC": 9,
-          "massKg": 650,
-          "headwindKt": 8,
-          "groundRollM": 220,
-          "obstacleDistanceM": 380,
-          "approachOrClimbSpeedKias": 57,
-          "conditions": "Maximum take-off power; T/O flaps; level paved runway.",
-          "source": "AFM §5.3.6 / Figure 5.6, page 5-9."
-        },
-        {
-          "id": "dv20-landing-msl",
-          "label": "Landing · AFM example p5-15",
-          "operation": "landing",
-          "pressureAltitudeFt": 0,
-          "oatC": 15,
-          "massKg": 730,
-          "groundRollM": 228,
-          "obstacleDistanceM": 454,
-          "approachOrClimbSpeedKias": 59,
-          "conditions": "Idle; max take-off mass; max RPM; LDG flaps; level paved runway; standard setting, MSL.",
-          "source": "AFM §5.3.12, page 5-15."
-        }
-      ],
-      "corrections": {
-        "takeoffGrass": {
-          "shortCutDryPercent": 25,
-          "softDeepGrassMaximumPercent": 40,
-          "note": "Dry short-cut grass: +25% take-off roll. Soft grass deeper than 10 cm may increase roll by as much as 40%; not treated as a fixed correction."
-        },
-        "landingAltitude": {
-          "percentPer750m": 10,
-          "note": "For each 750 m additional height above MSL add 10% to landing distance. Requires field elevation and careful application from AFM."
-        }
-      }
-    },
-    {
       "id": "da40-d-r8",
       "name": "Diamond DA40 D",
       "manual": "Doc. 6.01.05-E, Revision 8, 29 Nov 2024",
