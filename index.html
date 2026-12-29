@@ -127,14 +127,14 @@ function da40ChartResult(op,pa,oat,mass,wind,flaps){
  if(op==='takeoff'){let q=d.takeoff50ft,x=cs(q.step2,mass,bi(q)),ob=cs(wind>=0?q.step3hw:q.step3tw,Math.abs(wind),x);if(mass<748||mass>1150)throw new Error('Take-off chart mass range: 748–1,150 kg.');const isa=15-1.98*(pa/1000),da=pa+120*(oat-isa),daRef=6000+120*(10-(15-1.98*6)),density=Math.pow((1+da/30000)/(1+daRef/30000),1.2),massFactor=Math.pow(mass/1010,2),windFactor=(1-0.012*wind)/(1-0.012*15),gr=260*density*massFactor*windFactor;return {groundRollM:gr,obstacleDistanceM:ob,source:'AFM Rev 8 §5.3.7, pages 5-12 and 5-13',method:'Take-off 50 ft distance uses digitised chart interpolation. Ground roll uses a provisional nomogram-shaped approximation anchored to the AFM worked example (260 m at PA 6,000 ft, OAT 10°C, 1,010 kg, 15 kt headwind): density-altitude factor × mass-squared factor × linear wind factor. The AFM nomogram curves have not been independently digitised; this estimate is not an AFM chart readout and must not be used for operational flight planning.'};}
  if(flaps==='up'){
   if(mass<850||mass>1150)throw new Error('Flaps-UP landing chart mass range: 850–1,150 kg.');
-  if(wind<0)throw new Error('The Flaps-UP landing charts provide headwind correction only; tailwind inputs are not supported.');
-  const isa=15-1.98*(pa/1000),da=pa+120*(oat-isa),daRef=2000+120*(15-(15-1.98*2));
-  const density=Math.pow((1+da/30000)/(1+daRef/30000),1.15);
-  const massFactor=Math.pow(mass/1000,2);
-  const windFactor=1-0.012*wind;
-  const up50=630*density*massFactor*windFactor;
-  const upRoll=210*density*Math.pow(mass/1000,1.8)*windFactor;
-  return {groundRollM:upRoll,obstacleDistanceM:up50,source:'DA40-D AFM Rev 8 §5.3.12, pages 5-25 and 5-26',method:'Flaps-UP landing estimate anchored to both AFM worked examples (PA 2,000 ft, OAT 15°C, 1,000 kg, 10 kt headwind: 210 m ground roll and 630 m over 50 ft). Altitude/temperature are combined as density altitude; mass and headwind corrections use smooth fitted factors. This is a provisional approximation of the nomograms, not a point-by-point digitisation of all chart curves. Independently verify against the AFM; not approved as the sole basis for operational flight planning.'};
+  if(wind<0||wind>20)throw new Error('Flaps-UP landing chart wind range: 0–20 kt headwind; tailwind correction is not shown.');
+  const q50=d.flapsUpLanding50ft,qr=d.flapsUpLandingGroundRoll;
+  if(!q50||!qr)throw new Error('Flaps-UP chart curves are unavailable.');
+  const raw50=cs(q50.step3,wind,cs(q50.step2,mass,bi(q50)));
+  const rawRoll=cs(qr.step3,wind,cs(qr.step2,mass,bi(qr)));
+  const ref50=cs(q50.step3,10,cs(q50.step2,1000,cv(q50.step1[1],15)));
+  const refRoll=cs(qr.step3,10,cs(qr.step2,1000,cv(qr.step1[1],15)));
+  return {groundRollM:rawRoll*(210/refRoll),obstacleDistanceM:raw50*(630/ref50),source:'DA40-D AFM Rev 8 §5.3.12, pages 5-25 and 5-26',method:'Flaps-UP landing distances use separate three-stage chart interpolation: pressure altitude/OAT, landing mass, then headwind. Digitised curves are calibrated to reproduce the AFM worked examples exactly (PA 2,000 ft, OAT 15°C, 1,000 kg, 10 kt: 210 m ground roll and 630 m over 50 ft). Chart-point digitisation is approximate; independently verify against the AFM. Not approved as the sole basis for operational flight planning.'};
  }
  if(mass<850||mass>1150)throw new Error('Landing chart mass range: 850–1,150 kg.');let l=d.landing50ft,r=d.landingGroundRoll,ld=cs(l.step2,mass,bi(l)),lr=cs(r.step2,mass,bi(r));ld=cs(l.step3,Math.max(0,wind),ld);lr=cs(r.step3,Math.max(0,wind),lr);return {groundRollM:lr,obstacleDistanceM:ld,source:'AFM Rev 8 §5.3.11, pages 5-19, 5-21 and 5-22',method:'LDG-flaps ground roll and 50 ft distance from digitised AFM chart interpolation. Landing chart does not provide tailwind correction.'};
 }
