@@ -123,7 +123,6 @@ function calculate(){
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
 
  if(wind!==null&&wind < -10){$('calcResult').innerHTML='<div class="warn">Tailwind is limited to 10 kt. Enter tailwind as a negative value (for example, −5 kt).</div>';lastResult=null;return;}
- if(op==='takeoff'&&takeoffFlaps!=='to'){$('calcResult').innerHTML='<div class="warn">The supplied AFM performance data supports take-off performance with T/O flaps only. No Flaps-UP take-off result is available.</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
  if(a.id==='da40-d-r8'){
