@@ -155,7 +155,7 @@ function renderRunwayVisualization(ground,over,available,runway){
  '<line x1="'+(runwayX-15)+'" y1="'+top+'" x2="'+(runwayX-15)+'" y2="'+bottom+'" stroke="#b9c5cf" stroke-width="1"/><text x="'+(runwayX-22)+'" y="'+(top+4)+'" text-anchor="end" fill="#8292a0" font-size="10">'+Math.round(available)+' m</text><text x="'+(runwayX-22)+'" y="'+(bottom+4)+'" text-anchor="end" fill="#8292a0" font-size="10">0 m</text>'+
  marginGuide+'<text x="'+(mx+2)+'" y="'+(top-12)+'" fill="'+marginColor+'" font-size="10" font-weight="700">REMAINING DISTANCE</text>'+
  '<rect x="'+mx+'" y="'+(top+4)+'" width="145" height="74" rx="5" fill="'+(bad(marginValue)?'#fff0f0':'#f1faf7')+'" stroke="'+marginColor+'" stroke-width="1.5"/><text x="'+(mx+10)+'" y="'+(top+22)+'" fill="#66798a" font-size="10" font-weight="700">'+marginTitle+'</text><text x="'+(mx+10)+'" y="'+(top+49)+'" fill="'+marginColor+'" font-size="20" font-weight="700">'+fmtm(marginValue)+'</text><text x="'+(mx+10)+'" y="'+(top+64)+'" fill="#778897" font-size="9">'+(op==='takeoff'?'ASDA − ground roll':'LDA − 50 ft')+'</text>'+
- '</svg><div class="rv-side-data"><div class="rv-data-title">DECLARED DISTANCES</div>'+dataRow('TORA',tora,'#4779b8')+dataRow('TODA',toda,'#8a6ab8')+dataRow('ASDA',available,'#20a77e')+dataRow('LDA',lda,'#d28a3c')+'</div></div>'+
+ '</svg></div>'+
  cards+'<div class="resultgrid" style="margin-top:10px">'+(op==='takeoff'?'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>TORA margin</span><b>'+fmtm(margins[0])+'</b></div><div class="metric'+(bad(margins[1])?' negative':'')+'"><span>TODA margin</span><b>'+fmtm(margins[1])+'</b></div>':'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>LDA margin</span><b>'+fmtm(margins[0])+'</b></div>')+'</div>'+
  '<p class="small">Schematic only; not an aerodrome chart. Verify runway data and aircraft performance against current approved sources.</p>';
 }
@@ -214,7 +214,7 @@ function calculate(){
   renderRunwayVisualization(adjRoll,adjObs,asda,$('runwayPicker').value);
  } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
-function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
+function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';updateRunwayVisualizationFromSelection();}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 
