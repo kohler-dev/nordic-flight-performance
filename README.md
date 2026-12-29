@@ -43,7 +43,7 @@ DA40 NG is modelled from the supplied Rev 4 AFM Chapter 5 take-off and landing t
 - `DEPLOYMENT.md`: deployment guidance.
 
 ## Live weather deployment
-The app requests decoded METAR JSON for the selected Finnish ICAO aerodrome through `api/weather.js`. GitHub Pages remains a static fallback and cannot execute this serverless route; deploy the repository to Vercel to enable live METAR. OAT is imported directly, pressure altitude is estimated from station elevation and QNH, and wind component remains manual.
+The app requests decoded METAR JSON for the selected Finnish ICAO aerodrome through `api/weather.js`. GitHub Pages remains a static fallback and cannot execute this serverless route; deploy the repository to Vercel to enable live METAR. OAT is imported directly, pressure altitude is estimated from station elevation and QNH, and headwind/tailwind plus crosswind are calculated where a verified AIP true runway bearing is available. The signed headwind/tailwind value feeds the AFM input unless manually overridden.
 
 ## Remaining work
 1. Extract and verify every AD 2.13 declared-distance table from the currently effective Finnish AIP.
