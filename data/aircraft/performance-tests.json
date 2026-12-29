@@ -85,6 +85,105 @@
         "landingSlope2PercentDownhillDistance": 10,
         "note": "Grass corrections apply to ground roll only. The 2% slope notes apply to total take-off/landing distance; the AFM says the effect on ground roll can be greater. Wet/soft grass may be significantly longer and is not modelled."
       }
+    },
+    {
+      "id": "cessna-150h-1968",
+      "name": "Cessna 150H",
+      "manual": "1968 Cessna Model 150 Owner's Manual (covers Model 150H), Figure 5-3, page 5-3",
+      "tests": [],
+      "performanceModel": {
+        "referenceMassKg": 725.747792,
+        "referenceMassLabel": "1,600 lb (725.75 kg) published gross weight",
+        "altitudeFt": [
+          0,
+          2500,
+          5000,
+          7500
+        ],
+        "takeoff": {
+          "headwindKt": [
+            0,
+            10,
+            20
+          ],
+          "groundRollM": [
+            [
+              224.028,
+              152.4,
+              92.964
+            ],
+            [
+              277.368,
+              192.024,
+              120.396
+            ],
+            [
+              339.852,
+              237.744,
+              153.924
+            ],
+            [
+              414.528,
+              295.656,
+              195.072
+            ]
+          ],
+          "distance50ftM": [
+            [
+              422.148,
+              315.468,
+              222.504
+            ],
+            [
+              505.968,
+              381,
+              271.272
+            ],
+            [
+              605.028,
+              460.248,
+              332.232
+            ],
+            [
+              743.712,
+              571.5,
+              419.1
+            ]
+          ],
+          "temperatureCorrection": "Increase 10% for each 35°F above standard temperature."
+        },
+        "landing": {
+          "groundRollM": [
+            135.636,
+            143.256,
+            150.876,
+            158.496
+          ],
+          "distance50ftM": [
+            327.66,
+            345.948,
+            364.236,
+            382.524
+          ],
+          "approachSpeedKias": 50.4006,
+          "headwindCorrection": "Decrease distances by 10% for each 4 kt headwind.",
+          "temperatureCorrection": "Increase 10% for each 60°F above standard temperature."
+        },
+        "grass": {
+          "takeoffAddFractionOf50ftDistance": 0.07,
+          "landingAddFractionOf50ftDistance": 0.2,
+          "note": "For dry grass, add 7% (take-off) or 20% (landing) of the 50 ft total distance to both ground roll and 50 ft distance."
+        },
+        "limitations": [
+          "All performance reference data is for 1,600 lb (725.75 kg) gross weight only; no weight correction is published in this manual.",
+          "Altitude interpolation is piecewise linear between 0, 2,500, 5,000 and 7,500 ft. No extrapolation outside this range.",
+          "Take-off headwind interpolation is linear between 0, 10 and 20 kt. Tailwind is not supported.",
+          "Landing headwind correction is the manual's 10% per 4 kt rule; calculator limits the correction to 20 kt.",
+          "Temperature corrections are applied only above ISA, as the manual specifies increases above standard temperature; no cold-temperature reduction is assumed.",
+          "Slope and wet/soft runway corrections are not provided by this manual and are not modelled."
+        ],
+        "source": "1968 Cessna Model 150 Owner's Manual, Figure 5-3, page 5-3 (PDF page 41)."
+      }
     }
   ]
 }
