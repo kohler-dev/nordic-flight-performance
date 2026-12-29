@@ -31,3 +31,4 @@ jobs:
           node tests/da40d-flaps-up.test.cjs
           node tests/dv20-katana-100.test.cjs
           node tests/c150h-surfaces.test.cjs
+          node tests/da40ng-r4.test.cjs
