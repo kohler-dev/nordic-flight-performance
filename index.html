@@ -214,6 +214,7 @@ function dv20Result(op,pa,oat,mass,wind,surface,slope){
   const rawRoll=pxToMetres(stage4Roll),rawFifty=pxToMetres(stage4Fifty);
   let gr=rawRoll*cal.groundRollScale;
   let ob=gr+(rawFifty-rawRoll)*cal.obstacleIncrementScale;
+  const pavedGroundRoll=gr;
   const notes=['Four-stage sparse digitisation of AFM Figure 5.6: OAT/pressure altitude → mass → headwind → obstacle height. The printed 4,000 ft / 9°C / 650 kg / 8 kt example is the calibration reference; no other independent worked example is provided in the AFM.'];
   if(surface==='dv20grass25'){
    gr*=1.25;
@@ -222,6 +223,9 @@ function dv20Result(op,pa,oat,mass,wind,surface,slope){
    gr*=1.40;
    notes.push('AFM states soft grass deeper than 10 cm may increase take-off roll by up to 40%. The calculator applies the full +40% as an upper-limit scenario to ground roll only; this is not a fixed or guaranteed AFM correction. Wet-ground effects are not separately quantified.');
   }
+  // Surface corrections apply to ground roll; carry the added ground-roll distance into the 50 ft total.
+  // The airborne segment from lift-off to the obstacle is left unchanged.
+  ob += gr - pavedGroundRoll;
   return {
    groundRollM:gr,
    obstacleDistanceM:ob,
