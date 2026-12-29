@@ -26,6 +26,8 @@ The DA40 D take-off ground roll remains a provisional approximation rather than 
 - Wet ground / wet soft grass can cause significantly longer distances; no numeric correction is implemented.
 
 ## How to test
+Run the code-level Flaps-UP regression suite from the repository root with `node tests/da40d-flaps-up.test.cjs`.
+
 1. Open the deployed app, select **DA40 D · AFM Rev 8**, choose **LANDING**, and select **Flaps 0° (UP)**.
 2. Select a paved surface and level runway. Enter PA 2,000 ft, OAT 15°C, mass 1,000 kg and headwind 10 kt. Calculate: the result should be approximately 630 m over 50 ft and 210 m ground roll (matching the chart example after wind-stage calibration).
 3. For the ISA/MSL reference, enter PA 0 ft, OAT 15°C, mass 1,150 kg and wind 0 kt. Expect approximately 915 m over 50 ft and 306 m ground roll, within 2 m of the AFM table values 916 m and 304 m.
