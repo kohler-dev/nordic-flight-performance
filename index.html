@@ -13,6 +13,7 @@
 <label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
 <label>Take-off / Landing performance<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
 <label>Landing flap configuration<select id="landingFlaps"><option value="ldg">LDG flaps</option><option value="up">Flaps UP</option></select></label>
+<label id="takeoffFlapsLabel" hidden>Take-off flap setting<select id="takeoffFlaps"><option value="to">T/O flaps</option><option value="up">Flaps UP</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
 <label>Aircraft mass (kg)<input id="mass" type="number" step="1"></label>
@@ -127,6 +128,8 @@ function calculate(){
  try {
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
+ const takeoffFlaps=$('takeoffFlaps').value;
+ if(op==='takeoff'&&takeoffFlaps!=='to'){$('calcResult').innerHTML='<div class="warn">The supplied AFM performance data supports take-off performance with T/O flaps only. No Flaps-UP take-off result is available.</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
  if(a.id==='da40-d-r8'){
@@ -149,7 +152,7 @@ function calculate(){
   const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda');
   const met=(v)=>v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';
   const m=(x,y)=>x===null||y===null?null:x-y;
-  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo,approachSpeedKias:approachSpeed},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:op==='takeoff'?takeoffFlaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo,approachSpeedKias:approachSpeed},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
   const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+met(val)+'</b><span>'+sub+'</span></div>';
   $('calcResult').innerHTML='<div class="warn"><b>ESTIMATED / EXTRAPOLATED DA40 D RESULT — NOT AN AFM PERFORMANCE VALUE.</b><br>Do not use for flight planning or operational decisions. Verify against the approved AFM charts.</div><div class="resultgrid">'+metric('Estimated ground roll',rr,'model + surface correction')+metric('Estimated distance over 50 ft',oo,'model + slope correction')+(op==='landing'?metric('Approach speed',approachSpeed,'KIAS · AFM value at ISA/MSL and 1150 kg only'): '')+(op==='takeoff'?metric('TORA margin',m(tora,rr),'TORA − ground roll')+metric('TODA margin',m(toda,oo),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,rr),'ASDA − ground roll'):metric('LDA margin',m(lda,oo),'LDA − 50 ft distance'))+'</div><p class="small">'+esc(est.anchor)+' Density altitude approx. '+Math.round(est.densityAltitudeFt)+' ft.</p><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   return;
@@ -193,5 +196,8 @@ $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirpo
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 $('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 
+function syncFlapControls(){const takeoff=$('operation').value==='takeoff';$('takeoffFlapsLabel').hidden=!takeoff;$('landingFlaps').parentElement.hidden=takeoff;}
+$('operation').addEventListener('change',syncFlapControls);
+syncFlapControls();
 loadDirectory();loadPerformance();loadRunwayData();
 </script></body></html>
