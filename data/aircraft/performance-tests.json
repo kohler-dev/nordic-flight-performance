@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "purpose": "AFM example points for software validation and manual chart-reading practice. These are not a complete performance model.",
+  "aircraft": [
+    {
+      "id": "dv20-100-r1",
+      "name": "Diamond DV20 Katana 100",
+      "manual": "Doc. 4.01.20-E, Revision 1, 20 Aug 1999",
+      "tests": [
+        {
+          "id": "dv20-to-4000ft",
+          "label": "Take-off · AFM example p5-9",
+          "operation": "takeoff",
+          "pressureAltitudeFt": 4000,
+          "oatC": 9,
+          "massKg": 650,
+          "headwindKt": 8,
+          "groundRollM": 220,
+          "obstacleDistanceM": 380,
+          "approachOrClimbSpeedKias": 57,
+          "conditions": "Maximum take-off power; T/O flaps; level paved runway.",
+          "source": "AFM §5.3.6 / Figure 5.6, page 5-9."
+        },
+        {
+          "id": "dv20-landing-msl",
+          "label": "Landing · AFM example p5-15",
+          "operation": "landing",
+          "pressureAltitudeFt": 0,
+          "oatC": 15,
+          "massKg": 730,
+          "groundRollM": 228,
+          "obstacleDistanceM": 454,
+          "approachOrClimbSpeedKias": 59,
+          "conditions": "Idle; max take-off mass; max RPM; LDG flaps; level paved runway; standard setting, MSL.",
+          "source": "AFM §5.3.12, page 5-15."
+        }
+      ],
+      "corrections": {
+        "takeoffGrass": {
+          "shortCutDryPercent": 25,
+          "softDeepGrassMaximumPercent": 40,
+          "note": "Dry short-cut grass: +25% take-off roll. Soft grass deeper than 10 cm may increase roll by as much as 40%; not treated as a fixed correction."
+        },
+        "landingAltitude": {
+          "percentPer750m": 10,
+          "note": "For each 750 m additional height above MSL add 10% to landing distance. Requires field elevation and careful application from AFM."
+        }
+      }
+    },
+    {
+      "id": "da40-d-r8",
+      "name": "Diamond DA40 D",
+      "manual": "Doc. 6.01.05-E, Revision 8, 29 Nov 2024",
+      "tests": [
+        {
+          "id": "da40-to-roll-6000ft",
+          "label": "Take-off ground roll · AFM graph example p5-12",
+          "operation": "takeoff",
+          "pressureAltitudeFt": 6000,
+          "oatC": 10,
+          "massKg": 1010,
+          "headwindKt": 15,
+          "groundRollM": 260,
+          "conditions": "MAX power; T/O flaps; level asphalt runway.",
+          "source": "AFM §5.3.7, graph example, page 5-12. This is ground roll only."
+        },
+        {
+          "id": "da40-to-obstacle-4000ft",
+          "label": "Take-off over 50 ft · AFM graph example p5-13",
+          "operation": "takeoff",
+          "pressureAltitudeFt": 4000,
+          "oatC": 22,
+          "massKg": 1070,
+          "headwindKt": 10,
+          "obstacleDistanceM": 600,
+          "conditions": "MAX power; T/O flaps; level asphalt runway.",
+          "source": "AFM §5.3.7, graph example, page 5-13. This is distance over a 50 ft obstacle only."
+        },
+        {
+          "id": "da40-landing-graph-2000ft",
+          "label": "Landing over 50 ft · AFM graph example p5-21",
+          "operation": "landing",
+          "pressureAltitudeFt": 2000,
+          "oatC": 15,
+          "massKg": 1000,
+          "headwindKt": 10,
+          "obstacleDistanceM": 500,
+          "conditions": "Power idle; LDG flaps; level asphalt runway.",
+          "source": "AFM §5.3.11, graph example, page 5-21. This is distance over a 50 ft obstacle only."
+        },
+        {
+          "id": "da40-landing-ldg-isa",
+          "label": "Landing LDG flaps · ISA/MSL, max mass p5-19",
+          "operation": "landing",
+          "pressureAltitudeFt": 0,
+          "oatC": 15,
+          "massKg": 1150,
+          "groundRollM": 287,
+          "obstacleDistanceM": 744,
+          "approachOrClimbSpeedKias": 71,
+          "conditions": "Power idle; LDG flaps; level asphalt; ISA and MSL.",
+          "source": "AFM §5.3.11, page 5-19."
+        },
+        {
+          "id": "da40-landing-up-isa",
+          "label": "Landing flaps UP · ISA/MSL, max mass p5-23",
+          "operation": "landing",
+          "pressureAltitudeFt": 0,
+          "oatC": 15,
+          "massKg": 1150,
+          "groundRollM": 304,
+          "obstacleDistanceM": 916,
+          "approachOrClimbSpeedKias": 71,
+          "conditions": "Power idle; flaps UP; level asphalt; ISA and MSL.",
+          "source": "AFM §5.3.12, page 5-23."
+        }
+      ],
+      "corrections": {
+        "takeoffGrass": {
+          "upTo5cm": 10,
+          "from5to10cm": 15,
+          "over10cmMinimum": 25
+        },
+        "landingGrass": {
+          "upTo5cm": 5,
+          "from5to10cm": 15,
+          "over10cmMinimum": 25
+        },
+        "takeoffSlope2PercentUphillDistance": 10,
+        "landingSlope2PercentDownhillDistance": 10,
+        "note": "Grass corrections apply to ground roll only. The 2% slope notes apply to total take-off/landing distance; the AFM says the effect on ground roll can be greater. Wet/soft grass may be significantly longer and is not modelled."
+      }
+    }
+  ]
+}
