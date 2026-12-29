@@ -90,24 +90,48 @@ async function loadRunwayData(){
  try{runwayData=await loadJson('data/runways.json');if(airportDirectory)renderAirports();}
  catch(e){runwayData={records:[]};}
 }
-function renderRunways(){
- const all=(runwayData?.records||[]).filter(r=>r.icao===selectedAirport?.icao);
+function renderRunways(preserveSelection=false){
+ const previousSelection=preserveSelection?$('runwayPicker').value:'';
+ const landing=$('operation').value==='landing';
+ const all=(runwayData?.records||[]).filter(r=>r.icao===selectedAirport?.icao&&(!landing||r.distanceType!=='intersection'));
  const rank=r=>r.sourceDocument?.includes('AIP Finland AD 2.13')?0:r.sourceDocument?.includes('AIP')?1:2;
  const byDirection=new Map();
  all.sort((a,b)=>rank(a)-rank(b)).forEach(r=>{if(!byDirection.has(r.runwayDesignator))byDirection.set(r.runwayDesignator,r);});
  const rows=[...byDirection.values()];
  $('runwayPicker').disabled=!rows.length;
- $('runwayPicker').innerHTML=rows.length?'<option value="">Select runway direction…</option>'+rows.map(r=>'<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(r.distanceType==='intersection'?' · take-off intersection':'')+'</option>').join(''):'<option value="">No runway data published for this aerodrome</option>';
- ['tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');
- $('runwayPicker').onchange=()=>{
-  const r=rows.find(x=>x.runwayDesignator===$('runwayPicker').value);
-  $('tora').value=r?.toraM??'';$('toda').value=r?.todaM??'';$('asda').value=r?.asdaM??'';$('lda').value=r?.ldaM??'';
-  const isFallback=r?.verificationStatus==='Lentopaikat-fallback-AIP-NIL';
-  const isAip=r?.sourceDocument?.includes('AIP Finland AD 2.13');
-  $('runwaySource').value=r?(isFallback?'LENTOPAIKAT.FI FALLBACK — AIP AD 2.13 NIL · '+(r.fallbackSourceDocument||'')+' · '+(r.fallbackSourceEffective||''):(isAip?'FINNISH AIP — ':'Lentopaikat.fi — ')+(r.sourceEffective||'')+' · '+r.sourceDocument):'';
-  $('runwaySource').title=isFallback?(r?.fallbackSourceUrl||r?.sourceUrl||''):(r?.sourceUrl||'');
+ $('runwayPicker').innerHTML=rows.length?'<option value="">Select runway direction…</option>'+rows.map(r=>{
+  const reduced=r.distanceType==='intersection';
+  const noDeclared=[r.toraM,r.todaM,r.asdaM,r.ldaM].every(v=>v===null||v===undefined);
+  const physical=r.runwayLengthM?' · '+r.runwayLengthM+' m '+String(r.runwaySurface||'').toUpperCase():'';
+  return '<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(reduced?' · reduced take-off position':noDeclared?' · declared distances NIL':'')+esc(physical)+'</option>';
+ }).join(''):'<option value="">No runway data published for this aerodrome</option>';
+ const clearSelection=()=>{
+  ['tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');
+  $('runwaySource').title='';
   updateRunwayVisualizationFromSelection();
  };
+ $('runwayPicker').onchange=()=>{
+  const r=rows.find(x=>x.runwayDesignator===$('runwayPicker').value);
+  if(!r){clearSelection();return;}
+  $('tora').value=r.toraM??'';$('toda').value=r.todaM??'';$('asda').value=r.asdaM??'';$('lda').value=r.ldaM??'';
+  const isFallback=r.verificationStatus==='Lentopaikat-fallback-AIP-NIL';
+  const isAip=r.sourceDocument?.includes('AIP Finland');
+  const label=isFallback?'LENTOPAIKAT.FI FALLBACK — AIP AD 2.13 NIL':isAip?'FINNISH AIP — ':'Lentopaikat.fi — ';
+  const physical=r.runwayLengthM?' · AD 2.12 physical runway '+r.runwayLengthM+' m'+(r.runwayWidthM?' × '+r.runwayWidthM+' m':'')+' '+String(r.runwaySurface||'').toUpperCase():'';
+  const basis=r.distanceBasis?' · '+r.distanceBasis:'';
+  const note=r.operationalNote?' · '+r.operationalNote:'';
+  const noDeclared=[r.toraM,r.todaM,r.asdaM,r.ldaM].every(v=>v===null||v===undefined);
+  $('runwaySource').value=label+(r.sourceEffective||'')+' · '+r.sourceDocument+(noDeclared?' · NO DECLARED DISTANCES PUBLISHED':'')+physical+basis+note;
+  $('runwaySource').title=(isFallback?(r.fallbackSourceUrl||r.sourceUrl):r.sourceUrl)||'';
+  updateRunwayVisualizationFromSelection();
+ };
+ if(previousSelection&&rows.some(r=>r.runwayDesignator===previousSelection)){
+  $('runwayPicker').value=previousSelection;
+  $('runwayPicker').onchange();
+ }else{
+  $('runwayPicker').value='';
+  clearSelection();
+ }
 }
 function updateRunwayVisualizationFromSelection(){
  const runway=$('runwayPicker').value,asda=n('asda'),v=lastResult?.calculated;
@@ -122,7 +146,7 @@ async function loadPerformance(){
  }
 }
 function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
-function setOperation(op){const previous=$('operation').value;if($('aircraft').value==='da40-ng-r4'){const takeoffDefault=Number($('ngTakeoffMassLimit').value),landingDefault=Number($('ngLandingMassLimit').value),currentMass=Number($('mass').value);if(previous==='takeoff'&&op==='landing'&&currentMass===takeoffDefault)$('mass').value=String(landingDefault);else if(previous==='landing'&&op==='takeoff'&&currentMass===landingDefault)$('mass').value=String(takeoffDefault);}$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();updateRunwayVisualizationFromSelection();}
+function setOperation(op){const previous=$('operation').value;if($('aircraft').value==='da40-ng-r4'){const takeoffDefault=Number($('ngTakeoffMassLimit').value),landingDefault=Number($('ngLandingMassLimit').value),currentMass=Number($('mass').value);if(previous==='takeoff'&&op==='landing'&&currentMass===takeoffDefault)$('mass').value=String(landingDefault);else if(previous==='landing'&&op==='takeoff'&&currentMass===landingDefault)$('mass').value=String(takeoffDefault);}$('operation').value=op;$('takeoffButton').setAttribute('aria-pressed',String(op==='takeoff'));$('landingButton').setAttribute('aria-pressed',String(op==='landing'));syncFlapControls();syncSurfaceControls();if(selectedAirport)renderRunways(true);else updateRunwayVisualizationFromSelection();}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';}
 function da40dRunwayAdjustments(op,groundRollM,obstacleDistanceM,surface,slope){
