@@ -2028,11 +2028,11 @@
       "sourceEffective": "AIP Finland AIRAC AMDT 007/2026 effective 24 Dec 2026; AD 2.13 table reviewed in published eAIP aerodrome page",
       "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%20%202%20EFPI%20-%20PIIKAJ%C3%84RVI%201-en-GB.html",
       "verificationStatus": "Lentopaikat-fallback-AIP-NIL",
-      "distanceBasis": "AIP AD 2.13 NIL for unavailable declared-distance fields; Lentopaikat.fi values shown as explicitly labelled fallback, not AIP declared distances",
+      "distanceBasis": "AIP AD 2.13 explicitly NIL; Lentopaikat chart values shown as fallback, not AIP declared distances. TORA/TODA/ASDA use published runway dimensions as requested proxies.",
       "estimated": false,
-      "fallbackSourceUrl": "https://lentopaikat.fi/piikajarvi-efpi/",
-      "fallbackSourceDocument": "Lentopaikat.fi section 5 runway length and LDA where separately published; TORA/TODA/ASDA set to runway length per user specification",
-      "fallbackSourceEffective": "Accessed 29 Dec 2026; page last-updated date varies"
+      "fallbackSourceUrl": "https://lentopaikat.fi/wp-content/uploads/EFPI_LDG.pdf",
+      "fallbackSourceDocument": "Lentopaikat.fi Piikajärvi landing chart dated 22 Sep 2025; directional LDA transcribed from chart",
+      "fallbackSourceEffective": "Chart dated 22 Sep 2025; accessed 29 Dec 2026"
     },
     {
       "icao": "EFPI",
@@ -2045,11 +2045,11 @@
       "sourceEffective": "AIP Finland AIRAC AMDT 007/2026 effective 24 Dec 2026; AD 2.13 table reviewed in published eAIP aerodrome page",
       "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%20%202%20EFPI%20-%20PIIKAJ%C3%84RVI%201-en-GB.html",
       "verificationStatus": "Lentopaikat-fallback-AIP-NIL",
-      "distanceBasis": "AIP AD 2.13 NIL for unavailable declared-distance fields; Lentopaikat.fi values shown as explicitly labelled fallback, not AIP declared distances",
+      "distanceBasis": "AIP AD 2.13 explicitly NIL; Lentopaikat chart values shown as fallback, not AIP declared distances. TORA/TODA/ASDA use published runway dimensions as requested proxies.",
       "estimated": false,
-      "fallbackSourceUrl": "https://lentopaikat.fi/piikajarvi-efpi/",
-      "fallbackSourceDocument": "Lentopaikat.fi section 5 runway length and LDA where separately published; TORA/TODA/ASDA set to runway length per user specification",
-      "fallbackSourceEffective": "Accessed 29 Dec 2026; page last-updated date varies"
+      "fallbackSourceUrl": "https://lentopaikat.fi/wp-content/uploads/EFPI_LDG.pdf",
+      "fallbackSourceDocument": "Lentopaikat.fi Piikajärvi landing chart dated 22 Sep 2025; directional LDA transcribed from chart",
+      "fallbackSourceEffective": "Chart dated 22 Sep 2025; accessed 29 Dec 2026"
     },
     {
       "icao": "EFPI",
@@ -2062,11 +2062,11 @@
       "sourceEffective": "AIP Finland AIRAC AMDT 007/2026 effective 24 Dec 2026; AD 2.13 table reviewed in published eAIP aerodrome page",
       "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%20%202%20EFPI%20-%20PIIKAJ%C3%84RVI%201-en-GB.html",
       "verificationStatus": "Lentopaikat-fallback-AIP-NIL",
-      "distanceBasis": "AIP AD 2.13 NIL for unavailable declared-distance fields; Lentopaikat.fi values shown as explicitly labelled fallback, not AIP declared distances",
+      "distanceBasis": "AIP AD 2.13 explicitly NIL; Lentopaikat chart values shown as fallback, not AIP declared distances. TORA/TODA/ASDA use published runway dimensions as requested proxies.",
       "estimated": false,
-      "fallbackSourceUrl": "https://lentopaikat.fi/piikajarvi-efpi/",
-      "fallbackSourceDocument": "Lentopaikat.fi section 5 runway length and LDA where separately published; TORA/TODA/ASDA set to runway length per user specification",
-      "fallbackSourceEffective": "Accessed 29 Dec 2026; page last-updated date varies"
+      "fallbackSourceUrl": "https://lentopaikat.fi/wp-content/uploads/EFPI_LDG.pdf",
+      "fallbackSourceDocument": "Lentopaikat.fi Piikajärvi landing chart dated 22 Sep 2025; directional LDA transcribed from chart",
+      "fallbackSourceEffective": "Chart dated 22 Sep 2025; accessed 29 Dec 2026"
     },
     {
       "icao": "EFPI",
@@ -2079,11 +2079,11 @@
       "sourceEffective": "AIP Finland AIRAC AMDT 007/2026 effective 24 Dec 2026; AD 2.13 table reviewed in published eAIP aerodrome page",
       "sourceUrl": "https://www.ais.fi/eaip/01%20OCT%202026_2026_10_01/eAIP/EF-AD%20%202%20EFPI%20-%20PIIKAJ%C3%84RVI%201-en-GB.html",
       "verificationStatus": "Lentopaikat-fallback-AIP-NIL",
-      "distanceBasis": "AIP AD 2.13 NIL for unavailable declared-distance fields; Lentopaikat.fi values shown as explicitly labelled fallback, not AIP declared distances",
+      "distanceBasis": "AIP AD 2.13 explicitly NIL; Lentopaikat chart values shown as fallback, not AIP declared distances. TORA/TODA/ASDA use published runway dimensions as requested proxies.",
       "estimated": false,
-      "fallbackSourceUrl": "https://lentopaikat.fi/piikajarvi-efpi/",
-      "fallbackSourceDocument": "Lentopaikat.fi section 5 runway length and LDA where separately published; TORA/TODA/ASDA set to runway length per user specification",
-      "fallbackSourceEffective": "Accessed 29 Dec 2026; page last-updated date varies"
+      "fallbackSourceUrl": "https://lentopaikat.fi/wp-content/uploads/EFPI_LDG.pdf",
+      "fallbackSourceDocument": "Lentopaikat.fi Piikajärvi landing chart dated 22 Sep 2025; directional LDA transcribed from chart",
+      "fallbackSourceEffective": "Chart dated 22 Sep 2025; accessed 29 Dec 2026"
     },
     {
       "icao": "EFPU",
