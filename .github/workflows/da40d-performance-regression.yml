@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Run DA40 D and DV20 performance regression suites
+      - name: Run DA40 D, DV20 and C150H performance regression suites
         run: |
           node tests/da40d-flaps-up.test.cjs
           node tests/dv20-katana-100.test.cjs
