@@ -62,14 +62,19 @@ async function loadRunwayData(){
  catch(e){runwayData={records:[]};}
 }
 function renderRunways(){
- const rows=(runwayData?.records||[]).filter(r=>r.icao===selectedAirport?.icao);
+ const all=(runwayData?.records||[]).filter(r=>r.icao===selectedAirport?.icao);
+ const rank=r=>r.sourceDocument?.includes('AIP Finland AD 2.13')?0:r.sourceDocument?.includes('AIP')?1:2;
+ const byDirection=new Map();
+ all.sort((a,b)=>rank(a)-rank(b)).forEach(r=>{if(!byDirection.has(r.runwayDesignator))byDirection.set(r.runwayDesignator,r);});
+ const rows=[...byDirection.values()];
  $('runwayPicker').disabled=!rows.length;
- $('runwayPicker').innerHTML=rows.length?'<option value="">Select runway direction…</option>'+rows.map(r=>'<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(r.distanceType==='intersection'?' · take-off intersection':'')+'</option>').join(''):'<option value="">No verified AIP runway data for this aerodrome</option>';
+ $('runwayPicker').innerHTML=rows.length?'<option value="">Select runway direction…</option>'+rows.map(r=>'<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(r.distanceType==='intersection'?' · take-off intersection':'')+'</option>').join(''):'<option value="">No runway data published for this aerodrome</option>';
  ['tora','toda','asda','lda','runwaySource'].forEach(id=>$(id).value='');
  $('runwayPicker').onchange=()=>{
   const r=rows.find(x=>x.runwayDesignator===$('runwayPicker').value);
   $('tora').value=r?.toraM??'';$('toda').value=r?.todaM??'';$('asda').value=r?.asdaM??'';$('lda').value=r?.ldaM??'';
-  $('runwaySource').value=r?(r.estimated?'ESTIMATE — physical runway length proxy, NOT declared distance · ':'AIP '+r.sourceEffective+' · ')+r.sourceDocument:''; $('runwaySource').title=r?.sourceUrl||'';
+  const isAip=r?.sourceDocument?.includes('AIP Finland AD 2.13');
+  $('runwaySource').value=r?((isAip?'FINNISH AIP — ':'Lentopaikat.fi — ')+(r.sourceEffective||'')+' · '+r.sourceDocument):''; $('runwaySource').title=r?.sourceUrl||'';
  };
 }
 async function loadPerformance(){
