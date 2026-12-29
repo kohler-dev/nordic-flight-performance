@@ -12,6 +12,16 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.ok(runways.trueBearings, 'AIP runway true-bearing data is missing');
 assert.equal(runways.trueBearings.directionReference, 'true');
 assert.ok(runways.trueBearings.sourceDocument.includes('AD 2.12'));
+assert.ok(runways.anpChartTrueBearings, 'ANP chart bearing fallback data is missing');
+assert.equal(runways.anpChartTrueBearings.directionReference, 'true');
+assert.equal(Object.keys(runways.anpChartTrueBearings.runways).length, 18);
+assert.equal(Object.values(runways.anpChartTrueBearings.runways).reduce((n, entry) => n + Object.keys(entry.bearings).length, 0), 48);
+assert.equal(runways.anpChartTrueBearings.runways.EFAA.bearings['14'], 137.85);
+assert.equal(runways.anpChartTrueBearings.runways.EFFO.bearings['04'], 42.8);
+assert.equal(runways.anpChartTrueBearings.runways.EFRY.bearings['12R'], 129.25);
+assert.equal(runways.anpChartTrueBearings.unavailable.EFOP.runways.join(','), '06,24,14,32');
+assert.equal(runways.anpChartTrueBearings.runways.EFOP, undefined, 'EFOP must remain without a bearing');
+
 
 const expected = {
   EFHK: { '04L': 47.47, '22R': 227.51, '04R': 47.50, '22L': 227.54, '15': 153.04, '33': 333.06 },
@@ -87,6 +97,50 @@ assert.ok(index.includes('function selectedRunwayTrueBearing()'), 'AIP true-bear
 assert.ok(index.includes('updateWindComponents();'), 'Wind components are not refreshed after UI changes');
 assert.ok(index.includes('Use calculated headwind'), 'Manual wind override recovery control is missing');
 assert.ok(index.includes('metarManualOverrides.headwind'), 'Manual headwind override protection is missing');
+
+const lookupStart = index.indexOf('function selectedRunwayTrueBearing()');
+const lookupEnd = index.indexOf('\nfunction calculateWindComponents(', lookupStart + 10);
+assert.ok(lookupStart >= 0 && lookupEnd > lookupStart, 'Runway bearing source lookup is missing');
+const lookupSandbox = {
+  selectedAirport: {icao:'EFAA'},
+  runwayData: runways,
+  $: () => ({value:'14'})
+};
+vm.runInNewContext(index.slice(lookupStart, lookupEnd) + '\nthis.selectedRunwayTrueBearing = selectedRunwayTrueBearing;', lookupSandbox, {filename:'index.html'});
+const anpLookup = lookupSandbox.selectedRunwayTrueBearing();
+assert.equal(anpLookup.source, 'ANP');
+assert.equal(anpLookup.bearingDeg, 137.85);
+assert.equal(anpLookup.sourceFile, 'EFAA/EFAA_LDG.pdf');
+
+const aipPreferredData = {
+  ...runways,
+  anpChartTrueBearings: {
+    ...runways.anpChartTrueBearings,
+    runways: {
+      ...runways.anpChartTrueBearings.runways,
+      EFHK: {bearings:{'04L':1.23},sourceFile:'should-not-be-selected.pdf'}
+    }
+  }
+};
+const aipLookupSandbox = {
+  selectedAirport: {icao:'EFHK'},
+  runwayData: aipPreferredData,
+  $: () => ({value:'04L'})
+};
+vm.runInNewContext(index.slice(lookupStart, lookupEnd) + '\nthis.selectedRunwayTrueBearing = selectedRunwayTrueBearing;', aipLookupSandbox, {filename:'index.html'});
+const aipLookup = aipLookupSandbox.selectedRunwayTrueBearing();
+assert.equal(aipLookup.source, 'AIP', 'AIP bearing must always take priority over ANP fallback');
+assert.equal(aipLookup.bearingDeg, 47.47);
+
+const efopLookupSandbox = {
+  selectedAirport: {icao:'EFOP'},
+  runwayData: runways,
+  $: () => ({value:'06'})
+};
+vm.runInNewContext(index.slice(lookupStart, lookupEnd) + '\nthis.selectedRunwayTrueBearing = selectedRunwayTrueBearing;', efopLookupSandbox, {filename:'index.html'});
+assert.equal(efopLookupSandbox.selectedRunwayTrueBearing(), null, 'EFOP must not return an inferred bearing');
+
+
 assert.ok(index.includes('id="manualWindDirection"'), 'Manual wind-direction input is missing');
 assert.ok(index.includes('id="manualWindSpeed"'), 'Manual wind-speed input is missing');
 assert.ok(index.includes('No METAR available. Enter both wind direction and speed'), 'No-METAR instructions are missing');

@@ -114,8 +114,9 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 22px;color:#718293;font-size
   <ul>
    <li><strong>Aerodrome directory:</strong> 82 provisional Finnish entries; not a guarantee of current operational availability.</li>
    <li><strong>Runway distances:</strong> <span class="code">data/runways.json</span> contains 291 runway-end / reduced-position records across 84 Finnish ICAO identifiers. Coverage is incomplete; missing values remain blank.</li>
-   <li><strong>Primary source:</strong> Finnish AIP AD 2.13, AIRAC AMDT 007/2026 effective 24 December 2026. AIP AD 2.12 provides the physical runway characteristics and true bearings used for wind components. Per-aerodrome source URLs and effective dates are stored with the data.</li>
-   <li><strong>Secondary source:</strong> Lentopaikat.fi is used only as a clearly labelled fallback where AIP AD 2.13 is NIL; it is not shown as an official AIP declared distance.</li>
+   <li><strong>Primary runway-heading source:</strong> Finnish AIP AD 2.12 true bearings take priority wherever published. Per-aerodrome source URLs and effective dates are stored with the data.</li>
+   <li><strong>Secondary runway-heading source:</strong> for 18 additional aerodromes (48 runway directions), true axes are derived from paired THR COORD values in the supplied unofficial ANP landing charts using the WGS84 inverse geodesic; one chart explicitly labels its bearing GEO. These data are clearly tagged as ANP-derived, not AIP-verified. Unqualified or magnetic-only headings are not treated as true.</li>
+   <li><strong>Declared-distance fallback:</strong> Lentopaikat.fi is used only as a clearly labelled fallback where AIP AD 2.13 is NIL; it is not shown as an official AIP declared distance.</li>
    <li><strong>Reduced positions:</strong> 89 take-off-only positions are stored separately and excluded from landing selection. AIP notes that some calculation points may not be marked on the runway.</li>
    <li><strong>Important exceptions:</strong> EFPU and EFPY have LDA-only AIP data; EFVL has NIL declared distances; EFOP and EFVP retain explicitly labelled physical-length proxies, not verified declared distances. Physical runway dimensions are never silently substituted for TORA/TODA/ASDA/LDA.</li>
   </ul>
@@ -128,7 +129,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 22px;color:#718293;font-size
   <ul>
    <li><strong>METAR:</strong> decoded observations from the <a href="https://aviationweather.gov/data/api/">AviationWeather.gov Data API</a>. The report is an observation, not a forecast.</li>
    <li><strong>Automatic inputs:</strong> OAT is read from METAR. Pressure altitude is estimated from station elevation and QNH; check the resulting value.</li>
-   <li><strong>Wind:</strong> METAR true wind is resolved against published AIP true runway bearings to calculate headwind, tailwind and crosswind. Verified bearings currently cover 19 aerodromes (44 runway directions); no heading is guessed where a verified bearing is unavailable.</li>
+   <li><strong>Wind:</strong> METAR or manual true wind is resolved against AIP true runway bearings first, then the clearly identified ANP chart-derived fallback. Together these sources currently cover 37 aerodromes (92 runway directions). No heading is guessed where source bearings or reliable threshold coordinates are unavailable; EFOP is one such example.</li>
    <li><strong>Performance input:</strong> the signed headwind/tailwind component is transferred to the AFM input to the nearest knot unless manually overridden. Crosswind is displayed separately and is not substituted into the AFM wind field.</li>
   </ul>
  </section>
