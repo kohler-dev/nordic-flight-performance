@@ -34,7 +34,7 @@ near(takeoff.groundRollM, 405, 'take-off ground roll');
 near(takeoff.obstacleDistanceM, 600, 'take-off distance over 50 ft');
 assert.equal(takeoff.rotationSpeedKias, 67);
 assert.equal(takeoff.obstacleSpeedKias, 72);
-assert.match(takeoff.source, /6\\.01\\.15-E.*5-11 through 5-37/);
+assert.ok(takeoff.source.includes('6.01.15-E') && takeoff.source.includes('5-11 through 5-37'));
 
 // AFM take-off max-mass modification is distinct from standard 1280 kg MTOM.
 assert.throws(() => call('takeoff', 0, 20, 1310), /maximum take-off mass.*1280 kg/);
