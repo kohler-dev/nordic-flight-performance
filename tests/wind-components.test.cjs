@@ -61,16 +61,16 @@ const near = (actual, expectedValue, label) =>
 const efhk22L = calc(230, 4, 227.54);
 near(efhk22L.headwindKt, 4.0, 'EFHK 22L headwind');
 near(efhk22L.tailwindKt, 0, 'EFHK 22L tailwind');
-near(efhk22L.crosswindKt, 0.2, 'EFHK 22L crosswind');
+near(efhk22L.crosswindKt, 0.17, 'EFHK 22L crosswind');
 assert.equal(efhk22L.crosswindFrom, 'right');
 
 const efhk04L = calc(230, 4, 47.47);
 near(efhk04L.headwindKt, 0, 'EFHK 04L headwind');
 near(efhk04L.tailwindKt, 4.0, 'EFHK 04L tailwind');
-near(efhk04L.crosswindKt, 0.2, 'EFHK 04L crosswind');
+near(efhk04L.crosswindKt, 0.18, 'EFHK 04L crosswind');
 assert.equal(efhk04L.crosswindFrom, 'left');
 
-const aligned = calc(047, 12, 47.47);
+const aligned = calc(047, 12, 47.0);
 near(aligned.headwindKt, 12, 'aligned headwind');
 near(aligned.crosswindKt, 0, 'aligned crosswind');
 const crosswindFromRight = calc(077, 20, 47);
