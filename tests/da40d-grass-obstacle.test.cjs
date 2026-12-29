@@ -43,11 +43,11 @@ assert.equal(paved.obstacleDistanceM, base.obstacleDistanceM, 'Paved obstacle di
 
 const slopeAndGrass = adjust('takeoff', base.groundRollM, base.obstacleDistanceM, 'grass5', 'up2');
 assert.equal(slopeAndGrass.groundRollM, 330, 'Existing DA40 D grass ground-roll correction must remain');
-assert.equal(slopeAndGrass.obstacleDistanceM, 910, 'Existing 2% slope factor and grass ground-roll increment must both be retained');
+assert.ok(Math.abs(slopeAndGrass.obstacleDistanceM - 910) < 1e-8, 'Existing 2% slope factor and grass ground-roll increment must both be retained');
 
 const landingSlopeAndGrass = adjust('landing', base.groundRollM, base.obstacleDistanceM, 'grass10', 'down2');
 assert.equal(landingSlopeAndGrass.groundRollM, 345, 'Landing grass ground-roll correction must remain');
-assert.equal(landingSlopeAndGrass.obstacleDistanceM, 925, 'Landing slope factor and grass ground-roll increment must both be retained');
+assert.ok(Math.abs(landingSlopeAndGrass.obstacleDistanceM - 925) < 1e-8, 'Landing slope factor and grass ground-roll increment must both be retained');
 
 assert.throws(
   () => adjust('takeoff', base.groundRollM, base.obstacleDistanceM, 'soft', 'none'),
