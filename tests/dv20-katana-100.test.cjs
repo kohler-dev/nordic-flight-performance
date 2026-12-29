@@ -74,6 +74,8 @@ assert.ok(indexSource.includes('value="grass5"'));
 assert.ok(indexSource.includes('value="grass10"'));
 assert.ok(indexSource.includes('value="grassLong"'));
 assert.ok(indexSource.includes("aircraft==='dv20-katana-100'"));
+assert.ok(indexSource.includes("if($('operation').value==='landing')"), 'DV20 landing surface menu must remain limited to paved reference');
+assert.ok(indexSource.includes("$('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();})"));
 
 // No extrapolation or unsupported dashed-tailwind curves.
 assert.throws(() => result('takeoff', 4000, 9, 650, -5, 'paved', 'none'), /headwind only/);
