@@ -8,7 +8,7 @@ To enable live METAR:
 
 1. Sign in to [Vercel](https://vercel.com/) and import `kohler-dev/nordic-flight-performance` from GitHub.
 2. Select the repository root as the project root and the **Other** framework preset.
-3. Leave the build command, install command and output directory empty; this is a static site plus a serverless function.
+3. Select the **Other** framework preset. Keep the output directory at the repository root (`.`); no frontend build command is needed. The small `package.json` only marks the API function as a native JavaScript module.
 4. Deploy the project.
 5. Open the Vercel deployment URL and select a Finnish aerodrome. The calculator will request its latest METAR from `/api/weather?icao=EFHK`.
 
