@@ -17,7 +17,8 @@ It is not a full automated performance calculator. For each flight, read the cor
 - Take-off distance over 50 ft obstacle chart example, §5.3.7 / page 5-13: pressure altitude 4,000 ft, OAT 22°C, mass 1,070 kg, headwind 10 kt; distance 600 m.
 - Landing distance over 50 ft obstacle chart example, §5.3.11 / page 5-21: pressure altitude 2,000 ft, OAT 15°C, mass 1,000 kg, headwind 10 kt; distance 500 m.
 - Landing LDG-flaps baseline, §5.3.11 / page 5-19: ISA/MSL, 1,150 kg, level asphalt; 287 m ground roll and 744 m over 50 ft obstacle; approach speed 71 KIAS.
-- Landing flaps-UP baseline, §5.3.12 / page 5-23: ISA/MSL, 1,150 kg, level asphalt; 304 m ground roll and 916 m over 50 ft obstacle.
+- Landing flaps-UP chart example, §5.3.12 / pages 5-25 and 5-26: pressure altitude 2,000 ft, OAT 15°C, mass 1,000 kg, headwind 10 kt; 630 m over a 50 ft obstacle and 210 m ground roll.
+- Landing flaps-UP baseline, §5.3.12 / page 5-23: ISA/MSL, 1,150 kg, level asphalt; 304 m ground roll and 916 m over 50 ft obstacle. The digitised calculator returns approximately 306 m and 915 m, respectively (within 2 m of the table values).
 - Dry short-cut grass take-off roll: +10% up to 5 cm, +15% from 5 to 10 cm, at least +25% longer than 10 cm.
 - Dry short-cut grass landing roll: +5% up to 5 cm, +15% from 5 to 10 cm, at least +25% longer than 10 cm.
 - A 2% uphill slope: approximately +10% take-off distance; effect on ground roll can be greater.
@@ -25,13 +26,13 @@ It is not a full automated performance calculator. For each flight, read the cor
 - Wet ground / wet soft grass can cause significantly longer distances; no numeric correction is implemented.
 
 ## How to test
-1. Open the deployed app.
-2. Select the aircraft and choose one of the AFM example test vectors.
-3. Confirm that pressure altitude, OAT, mass, headwind and the AFM base distance(s) match the manual example.
-4. With paved surface and level runway selected, press **Calculate corrections & margins**. The output should reproduce the AFM chart distance(s) exactly (no correction applied).
-5. Select a dry-grass condition or the exact 2% slope case and calculate again. Confirm only the distance category for which the AFM gives a correction changes.
-6. Enter declared TORA, TODA and LDA from the current official AIP / aerodrome source, plus source/effective date. Review the numeric margins; these are not a pass/fail runway decision.
-7. Copy the calculation to the flight log. Enter actual measured values after the flight, save, and export JSON to review planned-versus-actual differences.
+1. Open the deployed app, select **DA40 D · AFM Rev 8**, choose **LANDING**, and select **Flaps 0° (UP)**.
+2. Select a paved surface and level runway. Enter PA 2,000 ft, OAT 15°C, mass 1,000 kg and headwind 10 kt. Calculate: the result should be approximately 630 m over 50 ft and 210 m ground roll (within 10 m of the chart example).
+3. For the ISA/MSL reference, enter PA 0 ft, OAT 15°C, mass 1,150 kg and wind 0 kt. Expect approximately 915 m over 50 ft and 306 m ground roll, within 10 m of the AFM table values 916 m and 304 m.
+4. Change the flap setting to **Full flaps (LDG)** and verify that the calculator uses the separate LDG dataset, not either Flaps-UP array.
+5. Try a tailwind, a mass outside 850–1,150 kg, or an input outside the digitised transfer coverage. The calculator should reject the condition rather than substitute another flap dataset or extrapolate.
+6. Select a dry-grass condition or the exact 2% slope case and calculate again. Confirm only the distance category for which the AFM gives a correction changes.
+7. Enter declared TORA, TODA and LDA from the current official AIP / aerodrome source, plus source/effective date. Review the numeric margins; these are not a pass/fail runway decision.
 
 ## Interpretation boundaries
 - A ground roll is not the same quantity as distance over a 50 ft obstacle.
