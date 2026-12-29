@@ -87,6 +87,26 @@ assert.ok(index.includes('function selectedRunwayTrueBearing()'), 'AIP true-bear
 assert.ok(index.includes('updateWindComponents();'), 'Wind components are not refreshed after UI changes');
 assert.ok(index.includes('Use calculated headwind'), 'Manual wind override recovery control is missing');
 assert.ok(index.includes('metarManualOverrides.headwind'), 'Manual headwind override protection is missing');
+assert.ok(index.includes('id="manualWindDirection"'), 'Manual wind-direction input is missing');
+assert.ok(index.includes('id="manualWindSpeed"'), 'Manual wind-speed input is missing');
+assert.ok(index.includes('No METAR available. Enter both wind direction and speed'), 'No-METAR instructions are missing');
+
+const manualStart = index.indexOf('function parseManualWindInput(');
+const manualEnd = index.indexOf('\nfunction updateWindComponents(', manualStart + 10);
+assert.ok(manualStart >= 0 && manualEnd > manualStart, 'Manual wind parser is missing');
+const manualSandbox = {};
+vm.runInNewContext(index.slice(manualStart, manualEnd) + '\nthis.parseManualWindInput = parseManualWindInput;', manualSandbox, { filename: 'index.html' });
+const parseManual = manualSandbox.parseManualWindInput;
+assert.equal(parseManual('', '').active, false, 'Empty manual fields should leave METAR as the selected source');
+assert.equal(parseManual('240', '').valid, false, 'A partial manual wind entry must not be used');
+assert.equal(parseManual('', '12').valid, false, 'Wind speed without direction must be rejected');
+assert.equal(parseManual('361', '12').valid, false, 'Wind direction above 360 must be rejected');
+assert.equal(parseManual('240', '-1').valid, false, 'Negative wind speed must be rejected');
+const manualNorth = parseManual('360', '12.5');
+assert.equal(manualNorth.active, true);
+assert.equal(manualNorth.valid, true);
+assert.equal(manualNorth.directionDeg, 0, '360 degrees should normalize to 000 degrees');
+near(manualNorth.speedKt, 12.5, 'manual decimal wind speed');
 
 console.log('AIP runway true-bearing data: 19 Finnish aerodromes verified.');
 console.log('Wind component calculations: headwind, tailwind, right/left crosswind, angle wrap and calm/variable cases passed.');
