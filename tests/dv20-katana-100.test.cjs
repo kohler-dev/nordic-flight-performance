@@ -53,15 +53,19 @@ assert.ok(moreHeadwind.groundRollM < example.groundRollM && moreHeadwind.obstacl
 assert.ok(noHeadwind.groundRollM > example.groundRollM && noHeadwind.obstacleDistanceM > example.obstacleDistanceM,
   'Removing headwind should increase take-off distances');
 
-// DV20-specific surface choices: both surface factors affect take-off roll only.
+// DV20 surface factors increase ground roll; the same additional distance carries into the 50 ft total.
 const grass25 = result('takeoff', 4000, 9, 650, 8, 'dv20grass25', 'none');
 assert.ok(Math.abs(grass25.groundRollM - example.groundRollM * 1.25) < 0.1);
-assert.ok(Math.abs(grass25.obstacleDistanceM - example.obstacleDistanceM) < 0.1);
+assert.ok(Math.abs(grass25.obstacleDistanceM - (example.obstacleDistanceM + grass25.groundRollM - example.groundRollM)) < 0.1);
+assert.ok(grass25.obstacleDistanceM > example.obstacleDistanceM);
+assert.ok(Math.abs(grass25.obstacleDistanceM - 435) < 0.1);
 assert.match(grass25.notes.join(' '), /\+25%.*ground roll only/i);
 
 const grass40 = result('takeoff', 4000, 9, 650, 8, 'dv20grass40', 'none');
 assert.ok(Math.abs(grass40.groundRollM - example.groundRollM * 1.40) < 0.1);
-assert.ok(Math.abs(grass40.obstacleDistanceM - example.obstacleDistanceM) < 0.1);
+assert.ok(Math.abs(grass40.obstacleDistanceM - (example.obstacleDistanceM + grass40.groundRollM - example.groundRollM)) < 0.1);
+assert.ok(grass40.obstacleDistanceM > grass25.obstacleDistanceM);
+assert.ok(Math.abs(grass40.obstacleDistanceM - 468) < 0.1);
 assert.match(grass40.notes.join(' '), /up to 40%.*upper-limit scenario/i);
 assert.match(grass40.notes.join(' '), /not a fixed or guaranteed/i);
 assert.throws(() => result('takeoff', 4000, 9, 650, 8, 'grass5', 'none'), /Unsupported DV20 take-off surface/);
