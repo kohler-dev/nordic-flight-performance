@@ -3,6 +3,87 @@
   "purpose": "AFM example points for software validation and manual chart-reading practice. These are not a complete performance model.",
   "aircraft": [
     {
+      "id": "dv20-katana-100",
+      "name": "Diamond DV20 Katana 100",
+      "manual": "Doc. 4.01.20-E, Revision 1 (12 Nov 2001); performance pages issued 20 Aug 1999",
+      "tests": [
+        {
+          "id": "dv20-takeoff-example-p5-9",
+          "label": "Take-off chart example · AFM page 5-9",
+          "operation": "takeoff",
+          "pressureAltitudeFt": 4000,
+          "oatC": 9,
+          "massKg": 650,
+          "headwindKt": 8,
+          "groundRollM": 220,
+          "obstacleDistanceM": 380,
+          "approachOrClimbSpeedKias": 57,
+          "conditions": "Maximum take-off power; 57 KIAS liftoff / obstacle climb speed; level paved runway; T/O flaps.",
+          "source": "DV20 AFM Doc. 4.01.20-E, Figure 5.6, page 5-9. This worked example is enabled as an exact reference lookup; other take-off conditions await chart digitisation."
+        },
+        {
+          "id": "dv20-landing-reference-p5-15",
+          "label": "Landing baseline · MSL / ISA / maximum mass",
+          "operation": "landing",
+          "pressureAltitudeFt": 0,
+          "oatC": 15,
+          "massKg": 730,
+          "headwindKt": 0,
+          "groundRollM": 228,
+          "obstacleDistanceM": 454,
+          "approachOrClimbSpeedKias": 59,
+          "conditions": "Power idle; maximum T/O mass 730 kg; max RPM; 59 KIAS approach; level paved runway; landing flaps; standard setting at MSL.",
+          "source": "DV20 AFM Doc. 4.01.20-E, §5.3.12, page 5-15."
+        },
+        {
+          "id": "dv20-landing-altitude-correction-p5-15",
+          "label": "Landing altitude correction · 2,500 ft above MSL",
+          "operation": "landing",
+          "pressureAltitudeFt": 2500,
+          "oatC": 10,
+          "massKg": 730,
+          "headwindKt": 0,
+          "groundRollM": 228,
+          "obstacleDistanceM": 499.4,
+          "approachOrClimbSpeedKias": 59,
+          "conditions": "Derived from the AFM baseline at standard temperature; 10% altitude increment for 2,500 ft above MSL.",
+          "source": "DV20 AFM Doc. 4.01.20-E, §5.3.12, page 5-15. Calculated application of the published 10% per 2,500 ft note; not a separate printed table value."
+        }
+      ],
+      "performanceModel": {
+        "takeoff": {
+          "exactWorkedExampleOnly": {
+            "pressureAltitudeFt": 4000,
+            "oatC": 9,
+            "massKg": 650,
+            "headwindKt": 8,
+            "groundRollM": 220,
+            "obstacleDistanceM": 380
+          },
+          "chart": "Figure 5.6, page 5-9",
+          "limitations": [
+            "Full Figure 5.6 nomogram interpolation is not yet implemented; no values are returned away from the printed worked example.",
+            "The chart supports a mass range of 600–730 kg, OAT −20 to +40°C, pressure altitude 0–10,000 ft, and headwind / tailwind graphical corrections; these axes alone are not a digitised dataset."
+          ]
+        },
+        "landing": {
+          "referenceMassKg": 730,
+          "referenceOatC": 15,
+          "referencePressureAltitudeFt": 0,
+          "groundRollM": 228,
+          "obstacleDistanceM": 454,
+          "approachSpeedKias": 59,
+          "altitudeIncreasePer2500Ft": 0.1,
+          "maxPressureAltitudeFt": 10000,
+          "limitations": [
+            "Published landing values are only at maximum mass, standard conditions at MSL, level paved runway, idle and max RPM.",
+            "The AFM adds 10% to landing distance for each additional 2,500 ft above MSL; this calculator applies that increment linearly to the 50 ft / 15 m total distance only.",
+            "No numerical OAT, wind, mass, grass or slope correction is published for this landing section. The calculator requires standard OAT, zero wind, 730 kg, paved surface and level runway."
+          ]
+        }
+      }
+    },
+    {
       "id": "da40-d-r8",
       "name": "Diamond DA40 D",
       "manual": "Doc. 6.01.05-E, Revision 8, 29 Nov 2024",
