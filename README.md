@@ -15,7 +15,7 @@ The AFM / POH source register, aircraft-manual section/page citations, runway-co
 - Finnish AIP declared-distance lookup includes 89 reduced/intersection take-off positions across 19 aerodromes. Reduced positions are separate from full runway ends and unavailable for landing.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
-- Live AviationWeather.gov METAR panel with automatic OAT and estimated pressure-altitude import; live retrieval requires the Vercel serverless deployment described in `DEPLOYMENT.md`.
+- Live AviationWeather.gov METAR panel with automatic OAT and estimated pressure-altitude import; published AIP AD 2.12 true runway bearings calculate headwind, tailwind and crosswind components where verified bearings are available. Live retrieval requires the Vercel serverless deployment described in `DEPLOYMENT.md`.
 
 - DA40 NG Rev 4 has separate three-axis take-off, normal LDG landing, and abnormal T/O/UP landing table interpolation from its own AFM. It enforces the standard 1,280 kg take-off / 1,216 kg landing limits unless the corresponding AFM MÄM is selected, and applies NG-specific runway corrections. The AFM wind percentages already incorporate the stated 50% headwind / 150% tailwind effects, so no additional wind-component multiplier is applied.
 
