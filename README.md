@@ -1,35 +1,33 @@
 # Nordic Flight Performance
 
-iPad-first aircraft performance planning and planned-vs-actual flight log for Finnish and Swedish aerodromes.
+iPad-first aircraft performance test bench and planned-vs-actual flight log for Finnish and Swedish aerodromes.
 
-## Current prototype
-The initial standalone HTML prototype is available in this repository as `nordic_flight_performance_v2.html` once uploaded. It includes a searchable Finland/Sweden aerodrome directory seed, METAR/TAF lookup links, flight-record fields, local browser storage and JSON export.
+## Current build
+- Searchable provisional Finland/Sweden aerodrome index (224 entries, including smaller fields).
+- AFM test bench for the exact supplied DV20 Katana 100 Rev 1 and DA40 D Rev 8 manuals.
+- Built-in exact AFM example points for validating chart-reading and correction workflows.
+- Manual AFM chart-output entry; no unapproved interpolation or extrapolation.
+- AFM-specified dry-grass and exact 2% slope corrections where supported.
+- Numeric TORA/TODA/LDA margins, without a pass/fail or dispatch decision.
+- Planned-versus-actual flight log, local browser storage and JSON export.
+- Weather integration is intentionally not exposed in the current UI; the proxy is retained for a later phase.
 
-## Safety boundary
-Development prototype only. Not approved operational flight-planning or dispatch software. Always verify current AFM/POH and supplements, AIP, NOTAM, runway condition, declared distances, aerodrome status/access and weather from official sources. The performance engine is not validated for arbitrary flight conditions.
+## Important limits
+This is a performance-testing prototype, not approved operational flight-planning or dispatch software. It does not derive distances from arbitrary pressure altitude, temperature, mass and wind. Users must read the appropriate output from the current approved AFM chart and enter it. Runway declared distances must be entered from current official sources. The app does not infer TORA/TODA/ASDA/LDA from physical runway dimensions.
 
-## Planned data layout
-- `data/airports.json`: airport identity and directory provenance.
-- `data/runways.json`: runway ends, TORA, TODA, ASDA, LDA, surface, source, effective date and verification status. Keep empty until reconciled against official sources.
-- `data/aircraft/`: independent performance data for each exact aircraft variant and AFM revision.
-- `src/`: interface and calculation modules.
-- `api/`: server-side weather proxy with observation timestamps and stale-data handling.
+DA40 NG and Cessna 150H are placeholders only; no performance model is enabled for those variants.
 
-## Data priorities
-1. Reconcile Finnish and Swedish aerodrome lists against current national AIPs.
-2. Populate runway declared distances from official AIP AD 2 / aerodrome operator sources.
-3. Add a server-side METAR/TAF integration; do not expose credentials in client code.
-4. Digitise AFM chart data with page references, valid ranges and test cases.
-5. Add planned-vs-actual comparisons and exportable flight records.
+## Data layout
+- `data/airports.json.zlib.b64`: provisional aerodrome directory seed.
+- `data/runways.json`: runway-data schema, no verified runway records yet.
+- `data/aircraft/performance-tests.json`: AFM example vectors and explicitly supported corrections.
+- `api/weather.js`: dormant server-side weather proxy reserved for later integration.
+- `PERFORMANCE_TESTING.md`: exact test vectors, workflow and interpretation boundaries.
+- `DEPLOYMENT.md`: deployment guidance.
 
-OurAirports may be used for discovery/cross-checking, not as authoritative declared runway distances. AviationWeather.gov is the intended METAR/TAF data source.
-
-
-## Integration status (29 Dec 2026)
-
-- Live METAR/TAF proxy: implemented in `api/weather.js`; deploy on Vercel (or another host with an equivalent serverless route) before the UI can call it. AviationWeather.gov documents worldwide METAR/TAF products and disallows cross-origin browser requests, so the app uses a same-origin server-side proxy.
-- Aerodrome directory: 224-entry provisional seed (82 Finland, 142 Sweden), loaded from `data/airports.json.zlib.b64`. It includes smaller fields such as EFOP and EFVP. This seed is not yet reconciled with the currently effective AIPs.
-- Current official AIP portals: Finland currently effective issue 24 Dec 2026; Sweden currently effective issue 26 Nov 2026. Reconcile all directory entries and runway data against those editions and NOTAM before treating the dataset as current.
-- Runway data: schema only; no runway records are populated. Never infer TORA/TODA/ASDA/LDA from physical runway dimensions.
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment steps and interpretation limits.
+## Next validation work
+1. Test the built-in vectors against the same AFM revisions.
+2. Reconcile airport and runway data against currently effective national AIPs.
+3. Add official runway-end declared distances with source and effective date.
+4. Only after chart digitisation and independent validation, consider automated chart interpolation.
+5. Add live METAR/TAF later.
