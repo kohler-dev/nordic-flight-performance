@@ -8,7 +8,7 @@ Airport directory and runway data are Finland-only in this build and must carry 
 - Store source document, source effective date, checked-at date and verification status.
 - Never fill a missing declared distance by copying physical runway length.
 - Finnish AIP AD 2.13 is primary. Lentopaikat.fi may supplement only where explicitly marked as a secondary fallback. Preserve the AIP NIL indication separately from fallback provenance.
-- Reduced declared distances / runway calculation points are take-off-only. Store them as separate runway-position records and do not offer them for landing. The current transcription contains 89 AIP reduced/intersection positions across 20 aerodromes, sourced from Finnish AIP AD 2.13.
+- Reduced declared distances / runway calculation points are take-off-only. Store them as separate runway-position records and do not offer them for landing. The current transcription contains 89 AIP reduced/intersection positions across 19 aerodromes, sourced from Finnish AIP AD 2.13.
 - The current expanded source set is aligned to AIP AIRAC AMDT 007/2026, effective 24 Dec 2026. Re-check the current AIP, AIP SUP and NOTAM before operational use.
 - No runway data is considered verified until reconciled with the currently effective national AIP or official aerodrome publication.
 
