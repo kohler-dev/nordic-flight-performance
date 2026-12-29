@@ -9,7 +9,25 @@
 @media(max-width:820px){.flight-setup-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.flight-setup-grid{grid-template-columns:1fr}.airport-fields{grid-template-columns:1fr}.metar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wind-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.runway-select-panel{gap:4px;padding:7px}.runway-select-label{font-size:11px;gap:3px}.runway-select-label select{font-size:13px;font-weight:650;padding:6px 8px;border:1px solid #9aafc1}.wind-component-grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:600px){.wind-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style></head><body>
+.runway-select-panel{gap:4px;padding:7px}.runway-select-label{font-size:11px;gap:3px}.runway-select-label select{font-size:13px;font-weight:650;padding:6px 8px;border:1px solid #9aafc1}.wind-component-grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:600px){.wind-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n
+/* Live METAR is part of the upper setup card; editable conditions stay in the runway workspace. */
+.setup-weather-row{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,2.2fr) auto;align-items:center;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid #e1e8ee}
+.setup-weather-heading{min-width:0}
+.setup-weather-heading .panel-kicker{margin:0 0 4px}
+.setup-weather-heading .small{font-size:11px}
+.setup-weather-row .metar-panel{margin:0;padding:0;background:transparent;border:0}
+.setup-weather-row .metar-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.setup-weather-row .metar-item{padding:7px 8px}
+.setup-weather-row .metar-item span{font-size:9px}
+.setup-weather-row .metar-item b{font-size:13px}
+.setup-weather-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.setup-weather-actions button{width:auto;white-space:nowrap;padding:8px 11px;font-size:11px}
+.setup-weather-actions #applyMetar{background:#1b527d;color:#fff}
+.setup-weather-actions #applyMetar:disabled{background:#dce5ec;color:#8292a1;cursor:not-allowed}
+@media(max-width:820px){.setup-weather-row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.setup-weather-actions{grid-column:2;justify-content:flex-start}}
+@media(max-width:600px){.setup-weather-row{grid-template-columns:1fr;gap:8px}.setup-weather-row .metar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-weather-actions{grid-column:auto;justify-content:flex-start}}
+
+</style></head><body>
 <header><div><h1>SEP Performance Calculator</h1><div style="color:#c6d7e5;font-size:13px">SINGLE-ENGINE PISTON AIRCRAFT · FINLAND</div></div><nav aria-label="Main navigation"><a href="references.html">References &amp; sources</a></nav></header>
 <main>
 <section class="card flight-setup-card">
@@ -28,6 +46,17 @@
    <label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="da40-ng-r4">DA40 NG · AFM Rev 4</option><option value="dv20-katana-100">DV20 Katana 100 · AFM Rev 1</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label>
    <div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div>
    <input id="operation" type="hidden" value="takeoff">
+  </div>
+ </div>
+ <div class="setup-weather-row">
+  <div class="setup-weather-heading">
+   <div class="panel-kicker">LIVE WEATHER</div>
+   <div id="metarStatus" class="small" role="status">Select an aerodrome to request its latest observation.</div>
+  </div>
+  <div id="metarPanel" class="metar-panel" aria-live="polite"><div class="small">METAR data will appear here. Weather inputs remain editable until you import the observation.</div></div>
+  <div class="setup-weather-actions">
+   <button id="refreshMetar" type="button" class="secondary" disabled>Refresh</button>
+   <button id="applyMetar" type="button" disabled>Import weather</button>
   </div>
  </div>
 </section>
@@ -51,11 +80,8 @@
    </details>
   </div>
   <div class="runway-weather-panel">
-   <div class="panel-kicker conditions-kicker">AIRCRAFT & WEATHER</div>
-   <div class="metar-toolbar"><div><strong>LIVE METAR</strong><div id="metarStatus" class="small" role="status">Select an aerodrome to request its latest observation.</div></div><div class="metar-actions"><button id="refreshMetar" type="button" class="secondary" disabled>Refresh</button><button id="applyMetar" type="button" class="secondary" disabled>Apply METAR</button></div></div>
-   <div id="metarPanel" class="metar-panel" aria-live="polite"><div class="small">METAR data will appear here. Weather inputs remain editable.</div></div>
+   <div class="panel-kicker conditions-kicker">AIRCRAFT CONDITIONS</div>
    <div id="windComponentPanel" class="metar-panel" aria-live="polite"><div class="small">Select a runway and load a METAR to calculate wind components.</div></div>
-   <p class="small metar-help">METAR can fill OAT, estimated pressure altitude and the selected-runway wind component. Manual edits are preserved; confirm all values against current conditions.</p>
    <div class="grid core-conditions-grid">
     <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
     <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
@@ -198,13 +224,15 @@ function updateWindComponents(force=false) {
  const gust=obs.wgst===null||obs.wgst===undefined?null:calculateWindComponents(direction,Number(obs.wgst),heading.bearingDeg);
  const signedHeadwind=components.signedHeadwindKt;
  const appliedHeadwind=Math.round(signedHeadwind);
- if(force||!metarManualOverrides.headwind) {
+ if(force) {
   $('headwind').value=String(appliedHeadwind);
   metarManualOverrides.headwind=false;
  }
  const appliedText=metarManualOverrides.headwind
   ?'Manual AFM wind input retained: '+(n('headwind')===null?'blank':(n('headwind')>0?'+':'')+n('headwind')+' kt.')
-  :'AFM wind input updated to '+(appliedHeadwind>0?'+':'')+appliedHeadwind+' kt (nearest whole knot).';
+  :force
+   ?'AFM wind input updated to '+(appliedHeadwind>0?'+':'')+appliedHeadwind+' kt (nearest whole knot).'
+   :'Calculated components shown above. Select Import weather to copy the headwind into the AFM input.';
  const item=(label,value)=>'<div class="wind-component-item"><span>'+label+'</span><b>'+esc(value)+'</b></div>';
  const crossLabel=components.crosswindFrom==='none'?'Nil':components.crosswindFrom==='right'?'from right':'from left';
  let gustLine='';
@@ -227,7 +255,7 @@ function updateWindComponents(force=false) {
  $('useCalculatedWind').addEventListener('click',()=>{
   $('headwind').value=String(appliedHeadwind);
   metarManualOverrides.headwind=false;
-  updateWindComponents();
+  updateWindComponents(true);
  });
 }
 
@@ -300,7 +328,6 @@ async function fetchMetar() {
   metarObservation=payload.observation;
   metarIcao=icao;
   renderMetar(metarObservation);
-  applyMetarToInputs(metarObservation);
   updateWindComponents();
  } catch(error) {
   if(requestId!==metarRequestId)return;
