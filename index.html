@@ -117,7 +117,7 @@ function calculate(){
  const tora=n('tora'),toda=n('toda'),lda=n('lda');
  const m=(avail,req)=>avail===null||req===null?null:avail-req;
  const margins={tora:m(tora,adjRoll),toda:m(toda,adjObs),ldaRoll:m(lda,adjRoll),ldaObstacle:m(lda,adjObs)};
- lastResult={aircraft:a.name,manual:a.manual,operation:op,inputs:{pressureAltitudeFt:n('pa'),oatC:n('oat'),massKg:n('mass'),headwindKt:n('headwind'),surface,slope,baseGroundRollM:roll,baseObstacleDistanceM:obs},corrections:{groundRollFactor:rollFactor,obstacleDistanceFactor:obsFactor,lowerBound,unsupported},results:{adjustedGroundRollM:adjRoll,adjustedObstacleDistanceM:adjObs,marginsM:margins},notes,calculatedAt:new Date().toISOString()};
+ lastResult={aircraft:a.name,aircraftId:a.id,manual:a.manual,operation:op,inputs:{pressureAltitudeFt:n('pa'),oatC:n('oat'),massKg:n('mass'),headwindKt:n('headwind'),surface,slope,baseGroundRollM:roll,baseObstacleDistanceM:obs},corrections:{groundRollFactor:rollFactor,obstacleDistanceFactor:obsFactor,lowerBound,unsupported},results:{adjustedGroundRollM:adjRoll,adjustedObstacleDistanceM:adjObs,marginsM:margins},notes,calculatedAt:new Date().toISOString()};
  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
  let out='<div class="resultgrid">'+metric('Adjusted ground roll',adjRoll,'AFM base × applicable roll correction')+metric('Adjusted distance over 50 ft',adjObs,'AFM base × applicable distance correction')+metric('TORA margin',margins.tora,'TORA minus adjusted ground roll')+metric('TODA margin',margins.toda,'TODA minus adjusted 50 ft distance')+metric('LDA margin — ground roll',margins.ldaRoll,'LDA minus adjusted ground roll')+metric('LDA margin — 50 ft distance',margins.ldaObstacle,'LDA minus adjusted 50 ft distance')+'</div>';
  out+='<p class="small">'+(lowerBound?'Minimum correction only. ':'')+(unsupported?'Some selected conditions are not numerically modelled. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
@@ -129,7 +129,7 @@ function clearCalculator(){['pa','oat','mass','headwind','baseRoll','baseObstacl
 function copyToFlight(){
  if(!lastResult){alert('Calculate a result first.');return;}
  const r=lastResult,op=r.operation;
- $('flight').elements.aircraft.value=r.aircraft;
+ $('flight').elements.aircraft.value=(r.aircraftId==='dv20-100-r1'?'DV20 Katana 100':'DA40 D');
  if(selectedAirport)$('flightIcao').value=selectedAirport.icao;
  if(op==='takeoff'){$('flight').elements.pto.value=r.results.adjustedGroundRollM??'';$('flight').elements.pto50.value=r.results.adjustedObstacleDistanceM??'';}
  else{$('flight').elements.pl.value=r.results.adjustedGroundRollM??'';$('flight').elements.pl50.value=r.results.adjustedObstacleDistanceM??'';}
