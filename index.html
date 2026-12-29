@@ -261,6 +261,106 @@ function dv20Result(op,pa,oat,mass,wind,surface,slope){
  };
 }
 
+function da40NgResult(op,pa,oat,mass,wind,surface,options={}){
+ const d=performanceData.aircraft.find(a=>a.id==='da40-ng-r4').performanceModel;
+ const isTakeoff=op==='takeoff';
+ if(!isTakeoff&&op!=='landing')throw new Error('Unsupported DA40 NG operation.');
+ if(!Number.isFinite(pa)||pa<0||pa>10000)throw new Error('DA40 NG AFM chart pressure-altitude range is 0–10,000 ft.');
+ if(!Number.isFinite(oat)||oat>50)throw new Error('DA40 NG OAT must be 50°C or lower. The AFM directs using the 0°C column for lower temperatures; diagonal/blank high-temperature areas are not supported.');
+ if(!Number.isFinite(mass)||mass<d.limits.minimumFlightMassKg)throw new Error('DA40 NG mass must be at least the AFM minimum flight mass of 940 kg.');
+ const maxMass=isTakeoff?Number(options.maxTakeoffKg||d.limits.takeoffStandardKg):Number(options.maxLandingKg||d.limits.landingStandardKg);
+ if(mass>maxMass)throw new Error('DA40 NG '+(isTakeoff?'maximum take-off':'maximum landing')+' mass for the selected AFM configuration is '+maxMass+' kg. Select the applicable installed modification only if it is fitted to this aircraft.');
+ const axis=d.axes.outsideAirTemperatureC,usedOat=Math.max(0,oat);
+ const tableSet=isTakeoff?d.takeoff.tables:(options.flaps==='ldg'?d.landing.ldgTables:d.landing.abnormalFlapTables);
+ const lerp=(f,a,b)=>a+(b-a)*f;
+ const bracket=(values,x,label)=>{
+  if(x<values[0]||x>values[values.length-1])throw new Error('DA40 NG '+label+' is outside the AFM table range.');
+  for(let i=0;i<values.length;i++)if(Math.abs(x-values[i])<1e-8)return {lo:i,hi:i,f:0};
+  for(let i=0;i<values.length-1;i++)if(x>values[i]&&x<values[i+1])return {lo:i,hi:i+1,f:(x-values[i])/(values[i+1]-values[i])};
+  throw new Error('Could not interpolate DA40 NG '+label+'.');
+ };
+ const massValues=tableSet.map(t=>t.massKg);
+ const usedMass=Math.max(1100,mass);
+ const mb=bracket(massValues,usedMass,'mass');
+ const paB=bracket(d.axes.pressureAltitudeFt,pa,'pressure altitude');
+ const oatB=bracket(axis,usedOat,'outside-air temperature');
+ const interpolateTableValue=(table,field)=>{
+  const atRow=row=>{
+   const values=row[field],a=values[oatB.lo],b=values[oatB.hi];
+   if(a===null||b===null||a===undefined||b===undefined)throw new Error('DA40 NG AFM table has no published value for PA '+row.pressureAltitudeFt+' ft at '+usedOat+'°C (diagonal/blank chart area). No extrapolation is applied.');
+   return oatB.lo===oatB.hi?a:lerp(oatB.f,a,b);
+  };
+  const lower=atRow(table.rows[paB.lo]);
+  if(paB.lo===paB.hi)return lower;
+  const upper=atRow(table.rows[paB.hi]);
+  return lerp(paB.f,lower,upper);
+ };
+ const interpField=field=>{
+  const low=interpolateTableValue(tableSet[mb.lo],field);
+  if(mb.lo===mb.hi)return low;
+  const high=interpolateTableValue(tableSet[mb.hi],field);
+  return lerp(mb.f,low,high);
+ };
+ const massProperty=prop=>{
+  const low=tableSet[mb.lo][prop],high=tableSet[mb.hi][prop];
+  if(low===undefined||high===undefined)return null;
+  return mb.lo===mb.hi?low:lerp(mb.f,low,high);
+ };
+ let gr=interpField('groundRollM'),ob=interpField('distance50ftM'),vR=null,v50=null,vRef=null,notes=[];
+ if(isTakeoff){vR=massProperty('vRKias');v50=massProperty('v50Kias');}
+ else if(options.flaps==='ldg')vRef=massProperty('vRefKias');
+ else vRef=massProperty(options.flaps==='to'?'vRefTakeoffKias':'vRefUpKias');
+ const windFactor=isTakeoff
+  ?(wind>=0?1-0.10*((wind*0.5)/12):1+0.10*((-wind*1.5)/2))
+  :(wind>=0?1-0.10*((wind*0.5)/20):1+0.10*((-wind*1.5)/3));
+ if(!Number.isFinite(windFactor)||windFactor<=0)throw new Error('Wind component produces an invalid AFM correction factor.');
+ gr*=windFactor;ob*=windFactor;
+ if(Math.abs(wind)>0.001)notes.push('AFM wind correction applied using 50% of headwind component or 150% of tailwind component.');
+ if(oat<0)notes.push('OAT below 0°C: AFM instruction to use the lowest temperature column (0°C) applied.');
+ if(mass<1100)notes.push('Mass below 1,100 kg: AFM instruction to use the 1,100 kg table applied.');
+ if(isTakeoff){
+  const grassFactors={grass5:0.10,grass10:0.30,grass25:0.45};
+  if(surface==='grassLong')throw new Error('The DA40 NG AFM states that take-off should not be attempted on grass longer than 25 cm.');
+  if(surface==='grassOther')throw new Error('The DA40 NG AFM does not publish a numerical take-off correction for this grass length (between the stated 10 cm and 25 cm cases).');
+  if(!['paved','grass5','grass10','grass25'].includes(surface))throw new Error('Unsupported DA40 NG take-off runway surface.');
+  if(grassFactors[surface]){
+   const before=gr;gr*=1+grassFactors[surface];ob+=gr-before;
+   notes.push('AFM dry-grass correction: +'+Math.round(grassFactors[surface]*100)+'% ground roll; the added ground-roll distance is carried into the 50 ft total.');
+  }
+  if(options.wetGrass==='yes'){
+   if(surface==='paved')throw new Error('Select a grass-length category before applying the AFM wet-grass correction.');
+   gr*=1.20;ob*=1.20;
+   notes.push('AFM wet-grass correction: +20% applied to the dry-grass runway distance calculation.');
+  }
+  if(options.softGround==='yes'){
+   const before=gr;gr*=1.50;ob+=gr-before;
+   notes.push('AFM soft-ground correction: +50% ground roll, in addition to the grass runway correction if applicable.');
+  }
+  const slope=Number(options.slopePct||0);
+  if(!Number.isFinite(slope)||slope<0)throw new Error('Enter a non-negative uphill runway slope percentage for take-off.');
+  if(slope>0){const before=gr;gr*=1+0.15*slope;ob+=gr-before;notes.push('AFM uphill-slope correction: +15% ground roll per 1% uphill slope.');}
+  if(options.wheelFairings==='no'){gr+=20;ob+=30;notes.push('AFM without-wheel-fairings correction: +20 m ground roll and +30 m distance over 50 ft.');}
+ }else{
+  if(!['ldg','to','up'].includes(options.flaps))throw new Error('Select LDG, T/O or UP landing flap position for the DA40 NG.');
+  if(!['paved','pavedWet','grass5','grassLong','wetGrass','soft'].includes(surface))throw new Error('Unsupported DA40 NG landing runway surface.');
+  if(surface==='pavedWet'){gr*=1.15;ob*=1.15;notes.push('AFM wet-paved-runway correction: +15% to landing distance.');}
+  if(['grass5','grassLong','wetGrass','soft'].includes(surface)){
+   const factor=surface==='grass5'?1.30:surface==='grassLong'?1.45:1.15;
+   const before=gr;gr*=factor;ob+=gr-before;
+   notes.push(surface==='grass5'?'AFM dry-grass correction: +30% ground roll.':surface==='grassLong'?'AFM dry grass longer than 5 cm: at least +45% ground roll; calculator uses the +45% minimum.':surface==='wetGrass'?'AFM wet-grass correction: +15% ground roll.':'AFM soft-runway correction: +15% ground roll.');
+  }
+  const slope=Number(options.slopePct||0);
+  if(!Number.isFinite(slope)||slope<0)throw new Error('Enter a non-negative downhill runway slope percentage for landing.');
+  if(slope>0){const before=gr;gr*=1+0.10*slope;ob+=gr-before;notes.push('AFM downhill-slope correction: +10% ground roll per 1% downhill slope.');}
+ }
+ return {
+  groundRollM:gr,obstacleDistanceM:ob,approachSpeedKias:vRef,rotationSpeedKias:vR,obstacleSpeedKias:v50,
+  source:d.source,manual:'DA40 NG AFM Doc. 6.01.15-E, Revision 4',
+  method:'Three-axis piecewise-linear interpolation of the published AFM tables: pressure altitude, OAT and mass. Blank/diagonal high-temperature chart areas are rejected. The AFM instruction to use the 1,100 kg table below 1,100 kg and the 0°C column below 0°C is applied. Wind and runway corrections are then applied as published.',
+  notes
+ };
+}
+
 function c150hResult(op,pa,oat,mass,wind,surface,slope){
  const d=performanceData.aircraft.find(a=>a.id==='cessna-150h-1968').performanceModel;
  if(pa<0||pa>7500)throw new Error('C150H performance data covers pressure altitudes from 0 to 7,500 ft only.');
@@ -310,6 +410,24 @@ function calculate(){
   const metric=(title,val,sub)=>'<div class="metric'+(val!==null&&Number.isFinite(val)&&val<0?' negative':'')+'"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
   $('calcResult').innerHTML='<div class="warn"><b>DV20 KATANA 100 · AFM CHART ASSESSMENT.</b><br>Take-off now uses four-stage interpolation from Figure 5.6, with the printed example used as its calibration point. Only the solid headwind traces are digitised. DV20 take-off surface choices are paved, dry short-cut grass (+25% roll), and soft/deep grass over 10 cm (up to +40% roll; calculated using the upper-limit case). Wet-ground effects are not separately quantified; slope and tailwind remain unsupported. The sparse scan trace has not been independently validated across the full chart. Verify every value against the aircraft’s current approved AFM.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,op==='takeoff'?'AFM worked-example reference':'AFM reference; no separate altitude correction')+metric('Distance over 50 ft',c.obstacleDistanceM,op==='takeoff'?'AFM worked-example reference':'AFM reference plus altitude correction')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>59 KIAS</b><span>AFM landing reference</span></div>':'<div class="metric"><span>Take-off speed</span><b>57 KIAS</b><span>Liftoff speed used for chart</span></div>')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<div id="runwayViz" class="runway-viz"></div>';
   renderRunwayVisualization(c.groundRollM,c.obstacleDistanceM,asda,$('runwayPicker').value);return;
+ }
+ if(a.id==='da40-ng-r4'){
+  if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter pressure altitude, OAT, aircraft mass and wind component.');
+  const config={
+   maxTakeoffKg:n('ngTakeoffMassLimit')||1280,
+   maxLandingKg:n('ngLandingMassLimit')||1216,
+   wheelFairings:$('ngWheelFairings').value,
+   wetGrass:$('ngWetGrass').value,
+   softGround:$('ngSoftGround').value,
+   slopePct:n('ngSlopePct')||0,
+   flaps:$('ngLandingFlaps').value
+  };
+  const c=da40NgResult(op,pa,oat,mass,wind,surface,config),tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
+  const margins={tora:margin(tora,c.groundRollM),toda:margin(toda,c.obstacleDistanceM),asda:margin(asda,c.groundRollM),lda:margin(lda,c.obstacleDistanceM)};
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind,surface,flaps:op==='landing'?config.flaps:null},calculated:{groundRollM:c.groundRollM,obstacleDistanceM:c.obstacleDistanceM,approachSpeedKias:c.approachSpeedKias},margins,notes:c.notes};
+  const metric=(title,val,sub)=>'<div class="metric'+(val!==null&&Number.isFinite(val)&&val<0?' negative':'')+'"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>DA40 NG · AFM REV 4 TABLE INTERPOLATION.</b><br>Three-axis interpolation from the aircraft-specific Chapter 5 tables. Mass/configuration limits and the selected landing flap position are applied. Blank/diagonal high-temperature areas are rejected; AFM runway corrections are shown below. This is an assessment aid, not approved operational performance software; verify the aircraft’s installed modifications, equipment state and current approved AFM.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,'Calculated')+metric('Distance over 50 ft',c.obstacleDistanceM,'Calculated')+(op==='takeoff'?metric('Rotation speed',c.rotationSpeedKias,'vR · AFM table')+metric('Initial climb speed',c.obstacleSpeedKias,'v50 · AFM table'):'<div class="metric"><span>Reference speed</span><b>'+Math.round(c.approachSpeedKias)+' KIAS</b><span>AFM vREF for selected flap setting</span></div>')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<p class="small">AFM tables: take-off §5.3.7, normal landing §5.3.12 and abnormal flap landing §5.3.13. Weight limits follow §2.7. Check the aircraft-specific MÄM status before selecting an increased mass limit.</p><div id="runwayViz" class="runway-viz"></div>';
+  renderRunwayVisualization(c.groundRollM,c.obstacleDistanceM,op==='takeoff'?asda:lda,$('runwayPicker').value);return;
  }
  if(a.id==='cessna-150h-1968'){
   if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter pressure altitude, OAT, aircraft mass and headwind.');
