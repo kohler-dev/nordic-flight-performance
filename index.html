@@ -249,8 +249,7 @@ function renderMetar(obs) {
   item('OAT',metarValue(obs.temp,' °C'))+
   item('QNH',metarValue(obs.altim,' hPa'))+
   item('AGE',(ageMinutes===null?'—':ageMinutes+' min')+(stale?' · STALE':''),'metar-age-value')+
-  '</div>'+
-
+  '</div>';
  $('metarStatus').textContent=stale?'Observation is over 90 minutes old':'Latest observation';
  const ageBadge=$('metarPanel').querySelector('.metar-age-value');
  ageBadge?.classList.add('metar-age');
