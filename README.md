@@ -1,18 +1,18 @@
 # SEP Performance Calculator
 
-iPad-first single-engine piston aircraft performance calculator for Finnish and Swedish aerodromes.
+iPad-first single-engine piston aircraft performance calculator for Finnish aerodromes.
 
-The app’s aircraft manuals, section/page citations, runway-correction references, data provenance and limitations are collected on the [References & sources page](references.html).
+The AFM / POH source register, aircraft-manual section/page citations, runway-correction references, data provenance and limitations are collected on the [References & sources page](references.html).
 
 ## Current build
-- Searchable provisional aerodrome directory (224 entries; not a guarantee of current operational availability).
+- Searchable provisional aerodrome directory (82 Finnish entries; not a guarantee of current operational availability).
 - AFM calibration cases for the supplied DV20 Katana 100 Rev 1 and DA40 D Rev 8 manuals.
 - DA40 D take-off 50 ft chart interpolation and separate LDG-flaps / Flaps-UP landing interpolation using digitised AFM datasets.
 - DV20 Katana 100 has a sparse four-stage Figure 5.6 take-off nomogram digitisation and an independent landing reference/altitude-increment model. Its take-off output is calibrated to the single printed AFM worked example; tailwind traces are not digitised. DV20 surface choices are paved, dry short-cut grass (+25% take-off roll), and soft/deep grass over 10 cm (up to +40%; calculator uses the AFM upper-limit case on ground roll. The resulting ground-roll increase is also carried into the 50 ft total distance, with the airborne segment unchanged.
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - DA40 D dry-grass corrections add the extra ground-roll metres to the 50 ft obstacle distance for both take-off and landing; the airborne segment is unchanged.
 - Supported aircraft-specific runway-surface corrections only where explicitly encoded. C150H dry grass follows the 1968 Model 150 manual: +7% of the 50 ft total distance added to both take-off ground run and total, and +20% of the 50 ft total added to both landing ground roll and total.
-- AIP declared-distance lookup for a verified subset of Swedish aerodromes, including selected published take-off intersection positions.
+- AIP declared-distance lookup for a subset of Finnish aerodromes, including selected published take-off intersection positions.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
 - No flight-record/log functionality and no live weather in the current UI.
@@ -41,7 +41,7 @@ DA40 NG is modelled from the supplied Rev 4 AFM Chapter 5 take-off and landing t
 - `DEPLOYMENT.md`: deployment guidance.
 
 ## Remaining work
-1. Extract and verify every AD 2.13 declared-distance table from the currently effective Finnish and Swedish AIPs.
+1. Extract and verify every AD 2.13 declared-distance table from the currently effective Finnish AIP.
 2. Add all published reduced/intersection take-off distances and keep them distinct from full-runway distances.
 3. Add a repeatable AIP update/import process and validate the dataset against amendments and NOTAM.
 4. Independently audit the inherited take-off and LDG-flaps curve digitisation against the exact Rev 8 charts and retain chart-specific regression tests.
