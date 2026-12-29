@@ -170,19 +170,24 @@ function chooseAirport(icao){
 function selectedRunwayTrueBearing() {
  const icao=selectedAirport?.icao;
  const selection=$('runwayPicker').value;
- if(!icao||!selection||!runwayData?.trueBearings?.runways?.[icao])return null;
+ if(!icao||!selection||!runwayData)return null;
  const match=selection.match(/^(\d{2}[LRC]?)/i);
  if(!match)return null;
  const runwayId=match[1].toUpperCase();
- const bearings=runwayData.trueBearings.runways[icao].bearings;
- const bearing=bearings[runwayId];
- if(!Number.isFinite(Number(bearing)))return null;
- return {
-  runwayId,
-  bearingDeg:Number(bearing),
-  
-  
- };
+ const aipEntry=runwayData.trueBearings?.runways?.[icao];
+ const anpEntry=runwayData.anpChartTrueBearings?.runways?.[icao];
+ let bearing=aipEntry?.bearings?.[runwayId];
+ let source='AIP';
+ let sourceFile=aipEntry?.sourceUrl||null;
+ let method=aipEntry?.sourceDocument||runwayData.trueBearings?.sourceDocument||null;
+ if(bearing===undefined||bearing===null||!Number.isFinite(Number(bearing))) {
+  bearing=anpEntry?.bearings?.[runwayId];
+  source='ANP';
+  sourceFile=anpEntry?.sourceFile||null;
+  method=anpEntry?.method||null;
+ }
+ if(bearing===undefined||bearing===null||!Number.isFinite(Number(bearing)))return null;
+ return {runwayId,bearingDeg:Number(bearing),source,sourceFile,method};
 }
 function calculateWindComponents(windDirectionTrueDeg,windSpeedKt,runwayTrueBearingDeg) {
  if(windSpeedKt===null||windSpeedKt===undefined||windSpeedKt==='')return null;
@@ -236,7 +241,13 @@ function updateWindComponents(force=false) {
  const heading=selectedRunwayTrueBearing();
  if(!heading) {
   if(!metarManualOverrides.headwind)$('headwind').value='';
-  panel.innerHTML='<div class="small">No verified runway bearing is available for '+esc(selectedAirport?.icao||'this aerodrome')+' runway '+esc(runway)+'. Wind components are not estimated; enter the AFM wind component manually.</div>';
+  const runwayId=String(runway).match(/^(\d{2}[LRC]?)/i)?.[1]?.toUpperCase();
+  const unavailable=runwayData?.anpChartTrueBearings?.unavailable?.[selectedAirport?.icao];
+  const explicitlyUnavailable=unavailable?.runways?.includes(runwayId);
+  const message=explicitlyUnavailable
+   ?'No runway true bearing is published for '+esc(selectedAirport?.icao)+' runway '+esc(runwayId)+'. The supplied ANP chart lists RWY BRG and threshold coordinates as N/A, and the current AIP lists them as NIL. No wind components are calculated.'
+   :'No runway true bearing is available for '+esc(selectedAirport?.icao||'this aerodrome')+' runway '+esc(runway)+'. No heading is inferred; enter the AFM wind component manually.';
+  panel.innerHTML='<div class="small">'+message+'</div>';
   return;
  }
  let direction,speed,source,gust=null;
@@ -294,6 +305,7 @@ function updateWindComponents(force=false) {
   '</div>'+
   '<div class="wind-component-footer"><span class="small">'+esc(appliedText)+'</span><button id="useCalculatedWind" type="button" class="secondary">Use calculated headwind</button></div>'+
   gustLine+
+  (heading.source==='ANP'?'<div class="wind-component-note"><b>ANP chart-derived runway axis:</b> calculated from threshold coordinates or a chart GEO bearing in an unofficial chart. Confirm against current aerodrome data before operational use.</div>':'')+
   '<div class="wind-component-note">Positive crosswind is from the right; negative crosswind is from the left. Wind components use runway true bearing and wind direction in true degrees.</div>';
  $('useCalculatedWind').addEventListener('click',()=>{
   $('headwind').value=String(appliedHeadwind);
