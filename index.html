@@ -176,15 +176,13 @@ function dv20Result(op,pa,oat,mass,wind,surface,slope){
  const d=performanceData.aircraft.find(a=>a.id==='dv20-katana-100').performanceModel;
  if(!Number.isFinite(pa)||!Number.isFinite(oat)||!Number.isFinite(mass)||!Number.isFinite(wind))throw new Error('Enter pressure altitude, OAT, aircraft mass and wind component.');
  if(slope!=='none')throw new Error('The supplied DV20 AFM take-off chart is for a level runway; no numerical slope correction is provided.');
- if(surface==='soft')throw new Error('Wet/soft grass is not numerically modelled by the supplied DV20 AFM.');
  if(op==='takeoff'){
   const q=d.takeoff;
   if(pa<0||pa>10000)throw new Error('DV20 Figure 5.6 pressure-altitude range: 0–10,000 ft.');
   if(oat< -20||oat>40)throw new Error('DV20 Figure 5.6 OAT range: −20°C to +40°C.');
   if(mass<600||mass>730)throw new Error('DV20 Figure 5.6 mass range: 600–730 kg.');
   if(wind<0||wind>20)throw new Error('DV20 take-off chart currently supports headwind only, from 0 to 20 kt. Dashed tailwind traces have not been digitised.');
-  if(surface==='grassLong')throw new Error('The DV20 AFM says soft grass deeper than 10 cm may increase take-off roll by as much as 40%; it does not provide a fixed correction for this surface.');
-  if(!['paved','grass5','grass10'].includes(surface))throw new Error('Unsupported DV20 take-off surface.');
+  if(!['paved','dv20grass25','dv20grass40'].includes(surface))throw new Error('Unsupported DV20 take-off surface. Select paved, dry short-cut grass (+25%), or soft/deep grass over 10 cm (up to +40%).');
   const lerp=(x,xs,ys,label)=>{
    const asc=xs[xs.length-1]>xs[0],min=Math.min(xs[0],xs[xs.length-1]),max=Math.max(xs[0],xs[xs.length-1]);
    if(x<min-1e-8||x>max+1e-8)throw new Error('Input outside digitised DV20 '+label+' axis ('+min+' to '+max+').');
@@ -217,9 +215,12 @@ function dv20Result(op,pa,oat,mass,wind,surface,slope){
   let gr=rawRoll*cal.groundRollScale;
   let ob=gr+(rawFifty-rawRoll)*cal.obstacleIncrementScale;
   const notes=['Four-stage sparse digitisation of AFM Figure 5.6: OAT/pressure altitude → mass → headwind → obstacle height. The printed 4,000 ft / 9°C / 650 kg / 8 kt example is the calibration reference; no other independent worked example is provided in the AFM.'];
-  if(surface==='grass5'||surface==='grass10'){
+  if(surface==='dv20grass25'){
    gr*=1.25;
-   notes.push('AFM dry short-cut grass correction applied: +25% to take-off ground roll only.');
+   notes.push('AFM dry short-cut grass allowance applied: +25% to take-off ground roll only.');
+  }else if(surface==='dv20grass40'){
+   gr*=1.40;
+   notes.push('AFM states soft grass deeper than 10 cm may increase take-off roll by up to 40%. The calculator applies the full +40% as an upper-limit scenario to ground roll only; this is not a fixed or guaranteed AFM correction. Wet-ground effects are not separately quantified.');
   }
   return {
    groundRollM:gr,
@@ -296,7 +297,7 @@ function calculate(){
   const margins={tora:margin(tora,c.groundRollM),toda:margin(toda,c.obstacleDistanceM),asda:margin(asda,c.groundRollM),lda:margin(lda,c.obstacleDistanceM)};
   lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind},calculated:{groundRollM:c.groundRollM,obstacleDistanceM:c.obstacleDistanceM,approachSpeedKias:c.approachSpeedKias},margins,notes:c.notes};
   const metric=(title,val,sub)=>'<div class="metric'+(val!==null&&Number.isFinite(val)&&val<0?' negative':'')+'"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
-  $('calcResult').innerHTML='<div class="warn"><b>DV20 KATANA 100 · AFM CHART ASSESSMENT.</b><br>Take-off now uses four-stage interpolation from Figure 5.6, with the printed example used as its calibration point. Only the solid headwind traces are digitised; tailwind, wet/soft grass and slope are unsupported. The sparse scan trace has not been independently validated across the full chart. Verify every value against the aircraft’s current approved AFM.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,op==='takeoff'?'AFM worked-example reference':'AFM reference; no separate altitude correction')+metric('Distance over 50 ft',c.obstacleDistanceM,op==='takeoff'?'AFM worked-example reference':'AFM reference plus altitude correction')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>59 KIAS</b><span>AFM landing reference</span></div>':'<div class="metric"><span>Take-off speed</span><b>57 KIAS</b><span>Liftoff speed used for chart</span></div>')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<div id="runwayViz" class="runway-viz"></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>DV20 KATANA 100 · AFM CHART ASSESSMENT.</b><br>Take-off now uses four-stage interpolation from Figure 5.6, with the printed example used as its calibration point. Only the solid headwind traces are digitised. DV20 take-off surface choices are paved, dry short-cut grass (+25% roll), and soft/deep grass over 10 cm (up to +40% roll; calculated using the upper-limit case). Wet-ground effects are not separately quantified; slope and tailwind remain unsupported. The sparse scan trace has not been independently validated across the full chart. Verify every value against the aircraft’s current approved AFM.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,op==='takeoff'?'AFM worked-example reference':'AFM reference; no separate altitude correction')+metric('Distance over 50 ft',c.obstacleDistanceM,op==='takeoff'?'AFM worked-example reference':'AFM reference plus altitude correction')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>59 KIAS</b><span>AFM landing reference</span></div>':'<div class="metric"><span>Take-off speed</span><b>57 KIAS</b><span>Liftoff speed used for chart</span></div>')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<div id="runwayViz" class="runway-viz"></div>';
   renderRunwayVisualization(c.groundRollM,c.obstacleDistanceM,asda,$('runwayPicker').value);return;
  }
  if(a.id==='cessna-150h-1968'){
@@ -361,9 +362,19 @@ $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').
 
 
 function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value!=='da40-d-r8';}
-$('aircraft').addEventListener('change',()=>{syncFlapControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':'1150';lastResult=null;$('calcResult').innerHTML='';});
+function syncSurfaceControls(){
+ const select=$('surface'),aircraft=$('aircraft').value,current=select.value;
+ if(aircraft==='dv20-katana-100'){
+  select.innerHTML='<option value="paved">Paved / dry</option><option value="dv20grass25">Dry short-cut grass (+25% take-off roll)</option><option value="dv20grass40">Soft/deep grass over 10 cm (up to +40% take-off roll)</option>';
+  if(!['paved','dv20grass25','dv20grass40'].includes(current))select.value='paved';
+ }else{
+  select.innerHTML='<option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option>';
+  if(!['paved','grass5','grass10','grassLong','soft'].includes(current))select.value='paved';
+ }
+}
+$('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();const id=$('aircraft').value;$('mass').value=id==='cessna-150h-1968'?'726':id==='dv20-katana-100'?'730':'1150';lastResult=null;$('calcResult').innerHTML='';});
 $('operation').addEventListener('change',syncFlapControls);
-syncFlapControls();
+syncFlapControls();syncSurfaceControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
 loadDirectory();loadPerformance();loadRunwayData();
 </script></body></html>
