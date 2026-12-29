@@ -23,3 +23,13 @@ Development prototype only. Not approved operational flight-planning or dispatch
 5. Add planned-vs-actual comparisons and exportable flight records.
 
 OurAirports may be used for discovery/cross-checking, not as authoritative declared runway distances. AviationWeather.gov is the intended METAR/TAF data source.
+
+
+## Integration status (29 Dec 2026)
+
+- Live METAR/TAF proxy: implemented in `api/weather.js`; deploy on Vercel (or another host with an equivalent serverless route) before the UI can call it. AviationWeather.gov documents worldwide METAR/TAF products and disallows cross-origin browser requests, so the app uses a same-origin server-side proxy.
+- Aerodrome directory: 224-entry provisional seed (82 Finland, 142 Sweden), loaded from `data/airports.json.zlib.b64`. It includes smaller fields such as EFOP and EFVP. This seed is not yet reconciled with the currently effective AIPs.
+- Current official AIP portals: Finland currently effective issue 24 Dec 2026; Sweden currently effective issue 26 Nov 2026. Reconcile all directory entries and runway data against those editions and NOTAM before treating the dataset as current.
+- Runway data: schema only; no runway records are populated. Never infer TORA/TODA/ASDA/LDA from physical runway dimensions.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment steps and interpretation limits.
