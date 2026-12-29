@@ -113,7 +113,7 @@ function calculate(){
   if(op==='landing'&&surface!=='paved'){unsupported=true;notes.push('No numeric grass correction is encoded for DV20 landing in the supplied AFM extract.');}
   if(surface==='soft'){unsupported=true;notes.push('Soft/wet/deep grass is not numerically modelled.');}
  }
- const adjRoll=roll===null?null:roll*rollFactor,adjObs=obs===null?null:obs*obsFactor;
+ const adjRoll=unsupported||roll===null?null:roll*rollFactor,adjObs=unsupported||obs===null?null:obs*obsFactor;
  const tora=n('tora'),toda=n('toda'),lda=n('lda');
  const m=(avail,req)=>avail===null||req===null?null:avail-req;
  const margins={tora:m(tora,adjRoll),toda:m(toda,adjObs),ldaRoll:m(lda,adjRoll),ldaObstacle:m(lda,adjObs)};
