@@ -12,6 +12,13 @@ The DA40 D take-off ground roll remains a provisional approximation rather than 
 - Landing, §5.3.12 / page 5-15: maximum take-off mass, 59 kt approach, idle, max RPM, LDG flaps, level paved runway, standard setting/MSL; landing roll approx. 228 m; distance over 15 m / 50 ft obstacle approx. 454 m.
 - Dry short-cut grass take-off roll correction: +25%. Soft grass deeper than 10 cm may increase take-off roll by as much as 40%; that is not treated as a fixed numeric correction in the app.
 
+### DV20 Katana 100 — AFM Doc. 4.01.20-E, Revision 1 (12 Nov 2001)
+- Take-off Figure 5.6 / page 5-9: the printed example is PA 4,000 ft, OAT 9°C, mass 650 kg, 8 kt headwind; 220 m ground roll and 380 m to clear a 15 m / 50 ft obstacle. The app enables this exact example only. The four-stage nomogram has not been digitised, so other take-off conditions are rejected.
+- The AFM gives a +25% correction to take-off roll for dry short-cut grass. Soft grass deeper than 10 cm may increase roll by as much as 40%; no fixed adjustment is applied for that case.
+- Landing §5.3.12 / page 5-15: idle, max RPM, maximum take-off mass (730 kg), 59 KIAS approach, landing flaps, level paved runway, standard setting at MSL; 228 m landing roll and approximately 454 m over a 15 m / 50 ft obstacle.
+- The AFM adds 10% to landing distance for each additional 750 m (2,500 ft) above MSL. The calculator applies that increment linearly to the over-50-ft distance, uses pressure altitude as the available altitude input, and leaves ground roll at its published baseline because the AFM does not separately specify a roll correction.
+- No numerical landing mass, wind, OAT, grass or slope corrections are published in this section. The calculator therefore restricts landing to 730 kg, standard-atmosphere OAT, zero wind, paved surface and level runway. The implemented altitude range is conservatively limited to 0–10,000 ft.
+
 ### DA40 D — AFM Doc. 6.01.05-E, Revision 8 (29 Nov 2024)
 - Take-off ground-roll chart example, §5.3.7 / page 5-12: pressure altitude 6,000 ft, OAT 10°C, mass 1,010 kg, headwind 15 kt; ground roll 260 m.
 - Take-off distance over 50 ft obstacle chart example, §5.3.7 / page 5-13: pressure altitude 4,000 ft, OAT 22°C, mass 1,070 kg, headwind 10 kt; distance 600 m.
@@ -26,7 +33,7 @@ The DA40 D take-off ground roll remains a provisional approximation rather than 
 - Wet ground / wet soft grass can cause significantly longer distances; no numeric correction is implemented.
 
 ## How to test
-Run the code-level Flaps-UP regression suite from the repository root with `node tests/da40d-flaps-up.test.cjs`.
+Run the DV20 and DA40 regression suites from the repository root with `node tests/dv20-katana-100.test.cjs` and `node tests/da40d-flaps-up.test.cjs`.
 The suite exercises the production function embedded in `index.html` across 900 combinations (six pressure altitudes, six OAT values, five masses and five headwind values). It asserts positive, correctly ordered distances and monotonic response to altitude, temperature, mass and headwind. Out-of-transfer-range combinations must be rejected. GitHub Actions runs the same test automatically on relevant pushes and pull requests.
 
 1. Open the deployed app, select **DA40 D · AFM Rev 8**, choose **LANDING**, and select **Flaps 0° (UP)**.
