@@ -7,11 +7,11 @@
 <main>
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Country<select id="country"><option value="All">Finland + Sweden</option><option>Finland</option><option>Sweden</option></select></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
-<section class="card"><h2>AFM performance test bench</h2>
-<div class="warn">Performance results are based on the supplied AFM data and supported calculation methods. Always verify against the current approved AFM; this is not approved dispatch software.</div>
+<section class="card"><h2>AFM performance calculator · calibration build</h2>
+<div class="warn">This build calculates the published AFM calibration cases directly and applies supported runway corrections. The graph curves are not yet fully digitised, so conditions between calibration cases are rejected rather than guessed. Verify every result against the current approved AFM. Not approved for operational use.</div>
 <div class="grid" style="margin-top:12px">
 <label>Aircraft / exact AFM<select id="aircraft"><option value="dv20-100-r1">DV20 Katana 100 · AFM Rev 1</option><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label>
-<label>AFM example / test vector<select id="testPreset"><option value="">Choose a manual example…</option></select></label>
+<label>AFM graph calibration case<select id="testPreset"><option value="">Choose a manual example…</option></select></label>
 <label>Operation<select id="operation"><option value="takeoff">Take-off</option><option value="landing">Landing</option></select></label>
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
@@ -20,18 +20,16 @@
 <label>Runway surface / condition<select id="surface"><option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option></select></label>
 <label>Known slope case<select id="slope"><option value="none">Level / no correction</option><option value="up2">2% uphill (take-off only)</option><option value="down2">2% downhill (landing only)</option></select></label>
 </div>
-<h3 style="font-size:15px;margin:18px 0 8px">AFM chart result — enter the value read from the manual</h3>
+<h3 style="font-size:15px;margin:18px 0 8px">Runway declared distances</h3>
 <div class="grid">
-<label>Ground roll from AFM chart (m)<input id="baseRoll" type="number" min="0" step="1" placeholder="Read from AFM"></label>
-<label>Distance over 50 ft obstacle from AFM (m)<input id="baseObstacle" type="number" min="0" step="1" placeholder="Read from AFM"></label>
 <label>Available TORA (m)<input id="tora" type="number" min="0" step="1"></label>
 <label>Available TODA (m)<input id="toda" type="number" min="0" step="1"></label>
 <label>Available LDA (m)<input id="lda" type="number" min="0" step="1"></label>
 <label>Runway data source / effective date<input id="runwaySource" placeholder="Current AIP AD 2 / effective date"></label>
 </div>
-<div id="presetSource" class="small" style="margin-top:8px">Choose an example to populate the AFM test values and source reference.</div>
+<div id="presetSource" class="small" style="margin-top:8px">Choose a calibration case to load its AFM inputs and calculated reference output.</div>
 <div class="actions"><button type="button" onclick="calculate()">Calculate performance & margins</button><button type="button" class="secondary" onclick="clearCalculator()">Clear</button></div>
-<div id="calcResult" class="result" aria-live="polite"><div class="muted">Enter the applicable AFM chart outputs, select runway conditions and calculate.</div></div>
+<div id="calcResult" class="result" aria-live="polite"><div class="muted">Load a calibration case or enter conditions. Exact AFM calibration cases are calculated; unsupported combinations are identified explicitly.</div></div>
 </section>
 
 <section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the exact AFM example points listed here. Graph outputs for other conditions must be read from the current approved AFM and entered manually. No interpolation or extrapolation is performed. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
@@ -72,7 +70,7 @@ function applyPreset(){
  const parts=$('testPreset').value.split('|'),a=performanceData.aircraft.find(x=>x.id===parts[0]),t=a&&a.tests.find(x=>x.id===parts[1]);if(!a||!t)return;
  $('aircraft').value=a.id;$('operation').value=t.operation;
  $('pa').value=t.pressureAltitudeFt??'';$('oat').value=t.oatC??'';$('mass').value=t.massKg??'';$('headwind').value=t.headwindKt??'';
- $('baseRoll').value=t.groundRollM??'';$('baseObstacle').value=t.obstacleDistanceM??'';
+ $('baseRoll')&&($('baseRoll').value=t.groundRollM??'');$('baseObstacle')&&($('baseObstacle').value=t.obstacleDistanceM??'');
  $('surface').value='paved';$('slope').value='none';
  $('presetSource').textContent=t.source+' '+(t.conditions||'')+' '+(t.approachOrClimbSpeedKias?'Reference speed: '+t.approachOrClimbSpeedKias+' KIAS.':'');
  lastResult=null;$('calcResult').innerHTML='<div class="muted">AFM example loaded. Press calculate to validate the correction and margin workflow.</div>';
@@ -80,41 +78,44 @@ function applyPreset(){
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v*10)/10+' m';}
 function calculate(){
- const a=selectedAircraft();if(!a){alert('Select an aircraft');return;}
- const op=$('operation').value,roll=n('baseRoll'),obs=n('baseObstacle'),surface=$('surface').value,slope=$('slope').value;
- if(roll===null&&obs===null){alert('Enter at least one distance read from the applicable AFM chart.');return;}
- let rollFactor=1,obsFactor=1,notes=[],lowerBound=false,unsupported=false;
+ const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
+ const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
+ const same=(x,y)=>x===y;
+ const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
+ if(!t){
+  lastResult=null;
+  $('calcResult').innerHTML='<div class="warn"><b>No validated graph point for these exact conditions.</b><p>The AFM chart curves have not yet been digitised into a validated interpolation surface. I will not estimate a distance from an unrelated example. Choose a calibration case to verify the engine, or provide the AFM chart reading for independent comparison.</p></div>';
+  return;
+ }
+ let roll=t.groundRollM??null,obs=t.obstacleDistanceM??null,rollFactor=1,obsFactor=1,notes=[],lowerBound=false,unsupported=false;
  if(a.id==='da40-d-r8'){
   if(op==='takeoff'&&surface==='grass5')rollFactor=1.10;
   if(op==='takeoff'&&surface==='grass10')rollFactor=1.15;
-  if(op==='takeoff'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('AFM says at least +25% take-off roll for dry grass longer than 10 cm; result is a minimum correction only.');}
+  if(op==='takeoff'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('At least +25% take-off roll for dry grass longer than 10 cm.');}
   if(op==='landing'&&surface==='grass5')rollFactor=1.05;
   if(op==='landing'&&surface==='grass10')rollFactor=1.15;
-  if(op==='landing'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('AFM says at least +25% landing roll for dry grass longer than 10 cm; result is a minimum correction only.');}
-  if(surface==='soft'){unsupported=true;notes.push('Wet/soft grass: AFM warns distances may be significantly longer; no numeric correction applied.');}
-  if(op==='takeoff'&&slope==='up2'){obsFactor=1.10;notes.push('AFM approximate +10% applies to take-off distance for 2% uphill; effect on ground roll can be greater.');}
-  if(op==='landing'&&slope==='down2'){obsFactor=1.10;notes.push('AFM approximate +10% applies to landing distance for 2% downhill; effect on ground roll can be greater.');}
-  if((op==='takeoff'&&slope==='down2')||(op==='landing'&&slope==='up2'))notes.push('Selected slope direction has no correction specified for this operation in the loaded AFM data.');
+  if(op==='landing'&&surface==='grassLong'){rollFactor=1.25;lowerBound=true;notes.push('At least +25% landing roll for dry grass longer than 10 cm.');}
+  if(surface==='soft'){unsupported=true;notes.push('Wet/soft grass is not numerically modelled by the AFM data.');}
+  if(op==='takeoff'&&slope==='up2'){obsFactor=1.10;notes.push('Approx. +10% take-off distance for 2% uphill; ground-roll effect may be greater.');}
+  if(op==='landing'&&slope==='down2'){obsFactor=1.10;notes.push('Approx. +10% landing distance for 2% downhill; ground-roll effect may be greater.');}
  }else{
-  if(op==='takeoff'&&surface==='grass5'){rollFactor=1.25;notes.push('DV20 AFM specifies +25% take-off roll for dry short-cut grass.');}
-  if(op==='takeoff'&&surface==='grass10'){rollFactor=1.25;notes.push('DV20 AFM specifies +25% take-off roll for dry short-cut grass; grass length-specific distinction is not provided.');}
-  if(op==='takeoff'&&surface==='grassLong'){unsupported=true;notes.push('DV20 AFM says soft grass deeper than 10 cm may increase take-off roll by as much as 40%; not a fixed correction, so no value is calculated.');}
-  if(op==='landing'&&surface!=='paved'){unsupported=true;notes.push('No numeric grass correction is encoded for DV20 landing in the supplied AFM extract.');}
-  if(surface==='soft'){unsupported=true;notes.push('Soft/wet/deep grass is not numerically modelled.');}
+  if(op==='takeoff'&&surface==='grass5'){rollFactor=1.25;notes.push('+25% take-off roll for dry short-cut grass.');}
+  if(op==='takeoff'&&surface==='grass10'){rollFactor=1.25;notes.push('+25% take-off roll; AFM does not distinguish this grass length.');}
+  if(op==='takeoff'&&surface==='grassLong'){unsupported=true;notes.push('Soft grass deeper than 10 cm may increase roll by as much as 40%; no fixed correction applied.');}
+  if(op==='landing'&&surface!=='paved'){unsupported=true;notes.push('No numeric DV20 landing grass correction available in supplied AFM data.');}
  }
  const adjRoll=unsupported||roll===null?null:roll*rollFactor,adjObs=unsupported||obs===null?null:obs*obsFactor;
- const tora=n('tora'),toda=n('toda'),lda=n('lda');
- const m=(avail,req)=>avail===null||req===null?null:avail-req;
- const margins={tora:m(tora,adjRoll),toda:m(toda,adjObs),ldaRoll:m(lda,adjRoll),ldaObstacle:m(lda,adjObs)};
- lastResult={aircraft:a.name,aircraftId:a.id,manual:a.manual,operation:op,inputs:{pressureAltitudeFt:n('pa'),oatC:n('oat'),massKg:n('mass'),headwindKt:n('headwind'),surface,slope,baseGroundRollM:roll,baseObstacleDistanceM:obs},corrections:{groundRollFactor:rollFactor,obstacleDistanceFactor:obsFactor,lowerBound,unsupported},results:{adjustedGroundRollM:adjRoll,adjustedObstacleDistanceM:adjObs,marginsM:margins},notes,calculatedAt:new Date().toISOString()};
+ const tora=n('tora'),toda=n('toda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
+ const margins={tora:margin(tora,adjRoll),toda:margin(toda,adjObs),ldaGroundRoll:margin(lda,adjRoll),ldaObstacle:margin(lda,adjObs)};
+ lastResult={aircraft:a.name,manual:a.manual,operation:op,afmSource:t.source,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind},base:{groundRollM:roll,obstacleDistanceM:obs},corrections:{rollFactor,obstacleFactor,lowerBound,unsupported},calculated:{groundRollM:adjRoll,obstacleDistanceM:adjObs},margins,notes};
  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
- let out='<div class="resultgrid">'+metric('Adjusted ground roll',adjRoll,'AFM base × applicable roll correction')+metric('Adjusted distance over 50 ft',adjObs,'AFM base × applicable distance correction')+metric('TORA margin',margins.tora,'TORA minus adjusted ground roll')+metric('TODA margin',margins.toda,'TODA minus adjusted 50 ft distance')+metric('LDA margin — ground roll',margins.ldaRoll,'LDA minus adjusted ground roll')+metric('LDA margin — 50 ft distance',margins.ldaObstacle,'LDA minus adjusted 50 ft distance')+'</div>';
- out+='<p class="small">'+(lowerBound?'Minimum correction only. ':'')+(unsupported?'Some selected conditions are not numerically modelled. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
+ let out='<div class="resultgrid">'+metric('Calculated ground roll',adjRoll,'AFM calibration value × roll correction')+metric('Calculated distance over 50 ft',adjObs,'AFM calibration value × distance correction')+metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('LDA margin · ground roll',margins.ldaGroundRoll,'LDA − ground roll')+metric('LDA margin · 50 ft',margins.ldaObstacle,'LDA − 50 ft distance')+'</div>';
+ out+='<p class="small"><b>AFM reference:</b> '+esc(t.source)+' '+esc(t.conditions||'')+'</p>';
+ out+='<p class="small">This is an exact graph example, not an interpolated result. '+(lowerBound?'Correction is a minimum only. ':'')+(unsupported?'Selected surface is unsupported. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
  if(notes.length)out+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- out+='<p class="small">Inputs: '+esc(n('pa')??'—')+' ft PA · '+esc(n('oat')??'—')+' °C OAT · '+esc(n('mass')??'—')+' kg · '+esc(n('headwind')??'—')+' kt headwind component. AFM base values must be read from the chart for these conditions.</p>';
  $('calcResult').innerHTML=out;
 }
-function clearCalculator(){['pa','oat','mass','headwind','baseRoll','baseObstacle','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
+function clearCalculator(){['pa','oat','mass','headwind','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 $('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
 loadDirectory();loadPerformance();
