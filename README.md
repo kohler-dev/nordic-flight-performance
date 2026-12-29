@@ -6,6 +6,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - Searchable provisional aerodrome directory (224 entries; not a guarantee of current operational availability).
 - AFM calibration cases for the supplied DV20 Katana 100 Rev 1 and DA40 D Rev 8 manuals.
 - DA40 D take-off 50 ft chart interpolation and separate LDG-flaps / Flaps-UP landing interpolation using digitised AFM datasets.
+- DV20 Katana 100 has a limited AFM implementation: landing reference plus altitude increment and the exact printed take-off chart example only; its full take-off nomogram is not yet digitised.
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - Supported AFM runway-surface and slope corrections only where explicitly encoded.
 - AIP declared-distance lookup for a verified subset of Swedish aerodromes, including selected published take-off intersection positions.
@@ -27,6 +28,7 @@ DA40 NG and Cessna 150H are not modelled; do not transfer data between aircraft 
 - `data/airports.json.zlib.b64`: provisional aerodrome directory.
 - `data/runways.json`: sourced declared-distance subset.
 - `data/aircraft/performance-tests.json`: AFM example vectors and explicitly supported corrections.
+- `tests/dv20-katana-100.test.cjs`: DV20 take-off example, landing-altitude and unsupported-condition regression checks.
 - `data/aircraft/da40d-afm-curves.js`: DA40 D digitised chart curves, including the independent Rev 8 Flaps-UP landing datasets.
 - `PERFORMANCE_TESTING.md`: exact test vectors and validation boundaries.
 - `DEPLOYMENT.md`: deployment guidance.
