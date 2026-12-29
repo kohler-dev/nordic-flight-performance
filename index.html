@@ -27,6 +27,16 @@
 @media(max-width:820px){.setup-weather-row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.setup-weather-actions{grid-column:2;justify-content:flex-start}}
 @media(max-width:600px){.setup-weather-row{grid-template-columns:1fr;gap:8px}.setup-weather-row .metar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-weather-actions{grid-column:auto;justify-content:flex-start}}
 
+ 
+.manual-wind-entry{margin:4px 0 8px;padding:8px 9px;border:1px solid #dfe7ed;border-radius:7px;background:#f7fafc}
+.manual-wind-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.manual-wind-heading .panel-kicker{margin:0}
+.manual-wind-heading button{width:auto;padding:5px 8px;font-size:10px}
+.manual-wind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.manual-wind-grid label{font-size:10px}
+.manual-wind-grid input{padding:7px 8px;font-size:12px}
+.manual-wind-help{margin:6px 0 0;font-size:10px}
+
 </style></head><body>
 <header><div><h1>SEP Performance Calculator</h1><div style="color:#c6d7e5;font-size:13px">SINGLE-ENGINE PISTON AIRCRAFT · FINLAND</div></div><nav aria-label="Main navigation"><a href="references.html">References &amp; sources</a></nav></header>
 <main>
@@ -81,7 +91,15 @@
   </div>
   <div class="runway-weather-panel">
    <div class="panel-kicker conditions-kicker">AIRCRAFT CONDITIONS</div>
-   <div id="windComponentPanel" class="metar-panel" aria-live="polite"><div class="small">Select a runway and load a METAR to calculate wind components.</div></div>
+   <div class="manual-wind-entry">
+    <div class="manual-wind-heading"><div class="panel-kicker">MANUAL WIND INPUT</div><button id="clearManualWind" type="button" class="secondary">Clear</button></div>
+    <div class="manual-wind-grid">
+     <label>Wind direction (°T)<input id="manualWindDirection" type="number" min="0" max="360" step="0.1" inputmode="decimal" placeholder="e.g. 240"></label>
+     <label>Wind speed (kt)<input id="manualWindSpeed" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 12"></label>
+    </div>
+    <p class="small manual-wind-help">Enter true wind direction and speed. When both are filled, these values are used instead of METAR to calculate runway wind components.</p>
+   </div>
+   <div id="windComponentPanel" class="metar-panel" aria-live="polite"><div class="small">Select a runway and load a METAR, or enter manual wind above, to calculate headwind, tailwind and crosswind.</div></div>
    <div class="grid core-conditions-grid">
     <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
     <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
@@ -193,15 +211,23 @@ function calculateWindComponents(windDirectionTrueDeg,windSpeedKt,runwayTrueBear
 function windKt(value) {
  return Number.isFinite(value)?value.toFixed(1)+' kt':'—';
 }
+function parseManualWindInput(directionValue,speedValue) {
+ const directionText=String(directionValue??'').trim();
+ const speedText=String(speedValue??'').trim();
+ const active=directionText!==''||speedText!=='';
+ if(!active)return {active:false,valid:false,directionDeg:null,speedKt:null,error:null};
+ if(directionText===''||speedText==='')return {active:true,valid:false,directionDeg:null,speedKt:null,error:'Enter both wind direction and wind speed.'};
+ const direction=Number(directionText),speed=Number(speedText);
+ if(!Number.isFinite(direction)||direction<0||direction>360)return {active:true,valid:false,directionDeg:null,speedKt:null,error:'Wind direction must be between 0°T and 360°T.'};
+ if(!Number.isFinite(speed)||speed<0)return {active:true,valid:false,directionDeg:null,speedKt:null,error:'Wind speed must be zero or greater.'};
+ return {active:true,valid:true,directionDeg:direction===360?0:direction,speedKt:speed,error:null};
+}
+
 function updateWindComponents(force=false) {
  const panel=$('windComponentPanel');
  const obs=metarObservation;
  const runway=$('runwayPicker').value;
- if(!obs) {
-  if(!metarManualOverrides.headwind)$('headwind').value='';
-  panel.innerHTML='<div class="small">Select an aerodrome and load a METAR to calculate runway wind components.</div>';
-  return;
- }
+ const manual=parseManualWindInput($('manualWindDirection')?.value,$('manualWindSpeed')?.value);
  if(!runway) {
   if(!metarManualOverrides.headwind)$('headwind').value='';
   panel.innerHTML='<div class="small">Select a runway direction to calculate headwind and crosswind components.</div>';
@@ -213,15 +239,32 @@ function updateWindComponents(force=false) {
   panel.innerHTML='<div class="small">No verified runway bearing is available for '+esc(selectedAirport?.icao||'this aerodrome')+' runway '+esc(runway)+'. Wind components are not estimated; enter the AFM wind component manually.</div>';
   return;
  }
- const direction=obs.wdir===null||obs.wdir===undefined?NaN:Number(obs.wdir);
- const speed=Number(obs.wspd);
+ let direction,speed,source,gust=null;
+ if(manual.active) {
+  if(!manual.valid) {
+   if(!metarManualOverrides.headwind)$('headwind').value='';
+   panel.innerHTML='<div class="small">'+esc(manual.error)+'</div>';
+   return;
+  }
+  direction=manual.directionDeg;
+  speed=manual.speedKt;
+  source='MANUAL WIND';
+ } else if(obs) {
+  direction=obs.wdir===null||obs.wdir===undefined?NaN:Number(obs.wdir);
+  speed=Number(obs.wspd);
+  source='METAR WIND';
+  gust=obs.wgst===null||obs.wgst===undefined?null:calculateWindComponents(direction,Number(obs.wgst),heading.bearingDeg);
+ } else {
+  if(!metarManualOverrides.headwind)$('headwind').value='';
+  panel.innerHTML='<div class="small">No METAR available. Enter both wind direction and speed above to calculate runway components.</div>';
+  return;
+ }
  const components=calculateWindComponents(direction,speed,heading.bearingDeg);
  if(!components) {
   if(!metarManualOverrides.headwind)$('headwind').value='';
-  panel.innerHTML='<div class="small">METAR wind direction or speed is unavailable/variable. Runway components cannot be calculated from this report.</div>';
+  panel.innerHTML='<div class="small">'+(source==='METAR WIND'?'METAR wind direction or speed is unavailable/variable.':'Manual wind values could not be calculated.')+' Runway components cannot be calculated from this input.</div>';
   return;
  }
- const gust=obs.wgst===null||obs.wgst===undefined?null:calculateWindComponents(direction,Number(obs.wgst),heading.bearingDeg);
  const signedHeadwind=components.signedHeadwindKt;
  const appliedHeadwind=Math.round(signedHeadwind);
  if(force) {
@@ -232,7 +275,7 @@ function updateWindComponents(force=false) {
   ?'Manual AFM wind input retained: '+(n('headwind')===null?'blank':(n('headwind')>0?'+':'')+n('headwind')+' kt.')
   :force
    ?'AFM wind input updated to '+(appliedHeadwind>0?'+':'')+appliedHeadwind+' kt (nearest whole knot).'
-   :'Calculated components shown above. Select Import weather to copy the headwind into the AFM input.';
+   :'Calculated components shown above. Use calculated headwind to copy it into the AFM input.';
  const item=(label,value)=>'<div class="wind-component-item"><span>'+label+'</span><b>'+esc(value)+'</b></div>';
  const crossLabel=components.crosswindFrom==='none'?'Nil':components.crosswindFrom==='right'?'from right':'from left';
  let gustLine='';
@@ -242,23 +285,22 @@ function updateWindComponents(force=false) {
   gustLine='<div class="wind-component-note">At reported gust speed ('+esc(windKt(Number(obs.wgst)))+'): '+esc(gustHead)+' · crosswind '+esc(gustCross)+'. Direction assumed unchanged from the reported mean wind.</div>';
  }
  panel.innerHTML=
-  '<div class="wind-component-heading">WIND COMPONENTS · RUNWAY '+esc(runway)+'</div>'+
+  '<div class="wind-component-heading">'+source+' · RUNWAY '+esc(runway)+'</div>'+
   '<div class="wind-component-grid">'+
-  item('METAR WIND',String(Math.round(direction)).padStart(3,'0')+'°T / '+windKt(speed))+
+  item(source,String(Math.round(direction)).padStart(3,'0')+'°T / '+windKt(speed))+
   item('HEADWIND',windKt(components.headwindKt))+
   item('TAILWIND',windKt(components.tailwindKt))+
   item('CROSSWIND',windKt(components.crosswindKt)+' '+crossLabel)+
   '</div>'+
   '<div class="wind-component-footer"><span class="small">'+esc(appliedText)+'</span><button id="useCalculatedWind" type="button" class="secondary">Use calculated headwind</button></div>'+
   gustLine+
-  '<div class="wind-component-note">Positive crosswind is from the right; negative crosswind is from the left. Gust values use the reported mean wind direction.</div>';
+  '<div class="wind-component-note">Positive crosswind is from the right; negative crosswind is from the left. Wind components use runway true bearing and wind direction in true degrees.</div>';
  $('useCalculatedWind').addEventListener('click',()=>{
   $('headwind').value=String(appliedHeadwind);
   metarManualOverrides.headwind=false;
   updateWindComponents(true);
  });
 }
-
 function metarValue(value, suffix) {
  return value===null||value===undefined||value===''||!Number.isFinite(Number(value))?'—':String(value)+suffix;
 }
@@ -300,7 +342,8 @@ function applyMetarToInputs(obs, force=false) {
    metarManualOverrides.pa=false;
   }
  } finally { applyingMetar=false; }
- updateWindComponents(force);
+ const manualWind=parseManualWindInput($('manualWindDirection')?.value,$('manualWindSpeed')?.value);
+ updateWindComponents(force&&!manualWind.active);
 }
 async function fetchMetar() {
  if(!selectedAirport)return;
@@ -796,7 +839,7 @@ function calculate(){
   renderRunwayVisualization(adjRoll,adjObs,asda,$('runwayPicker').value);
  } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
-function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda'].forEach(id=>$(id).value='');metarManualOverrides={pa:false,oat:false,headwind:false};$('surface').value='paved';$('slope').value='none';$('ngTakeoffMassLimit').value='1280';$('ngLandingMassLimit').value='1216';$('ngLandingFlaps').value='ldg';$('ngWheelFairings').value='yes';$('ngWetGrass').value='no';$('ngSoftGround').value='no';$('ngSlopePct').value='0';syncSurfaceControls();lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';updateRunwayVisualizationFromSelection();updateWindComponents();}
+function clearCalculator(){['pa','oat','mass','headwind','tora','toda','asda','lda','manualWindDirection','manualWindSpeed'].forEach(id=>$(id).value='');metarManualOverrides={pa:false,oat:false,headwind:false};$('surface').value='paved';$('slope').value='none';$('ngTakeoffMassLimit').value='1280';$('ngLandingMassLimit').value='1216';$('ngLandingFlaps').value='ldg';$('ngWheelFairings').value='yes';$('ngWetGrass').value='no';$('ngSoftGround').value='no';$('ngSlopePct').value='0';syncSurfaceControls();lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';updateRunwayVisualizationFromSelection();updateWindComponents();}
 $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 
@@ -840,6 +883,8 @@ $('aircraft').addEventListener('change',()=>{syncFlapControls();syncSurfaceContr
 $('operation').addEventListener('change',()=>{syncFlapControls();syncSurfaceControls();});
 $('refreshMetar').addEventListener('click',fetchMetar);
 $('applyMetar').addEventListener('click',()=>applyMetarToInputs(metarObservation,true));
+['manualWindDirection','manualWindSpeed'].forEach(id=>$(id).addEventListener('input',updateWindComponents));
+$('clearManualWind').addEventListener('click',()=>{ $('manualWindDirection').value=''; $('manualWindSpeed').value=''; updateWindComponents(); });
 ['pa','oat','headwind'].forEach(id=>$(id).addEventListener('input',()=>{if(!applyingMetar)metarManualOverrides[id]=true;if(id==='headwind')updateWindComponents();}));
 syncFlapControls();syncSurfaceControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
