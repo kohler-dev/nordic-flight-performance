@@ -50,7 +50,7 @@ The suite exercises the production function embedded in `index.html` across 900 
 - No ASDA comparison is shown because this build does not calculate accelerate-stop distance.
 - If a selected surface condition is unsupported, the calculator suppresses adjusted outputs rather than silently treating it as paved.
 - The DA40 D and DV20 data are independent. Do not transfer a correction or performance figure between variants.
-- DA40 NG remains unavailable. C150H is limited to the 1,600 lb reference-mass model from the 1968 Cessna Model 150 Owner's Manual, which explicitly covers Model 150H.
+- DA40 NG is now modelled from the supplied Rev 4 AFM Chapter 5 take-off and landing tables; confirm the aircraft-specific MÄM status before selecting an increased mass limit. The model does not include every performance section or every aircraft-specific configuration. C150H is limited to the 1,600 lb reference-mass model from the 1968 Cessna Model 150 Owner's Manual, which explicitly covers Model 150H.
 - Use the aircraft-specific, currently effective approved AFM and supplements for actual operations. This test bench is not approved operational flight-planning software.
 
 
