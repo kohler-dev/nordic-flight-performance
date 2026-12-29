@@ -28,6 +28,7 @@ The DA40 D take-off ground roll remains a provisional approximation rather than 
 - Landing flaps-UP baseline, §5.3.12 / page 5-23: ISA/MSL, 1,150 kg, level asphalt; 304 m ground roll and 916 m over 50 ft obstacle. The digitised calculator returns approximately 306 m and 915 m, respectively (within 2 m of the table values).
 - Dry short-cut grass take-off roll: +10% up to 5 cm, +15% from 5 to 10 cm, at least +25% longer than 10 cm.
 - Dry short-cut grass landing roll: +5% up to 5 cm, +15% from 5 to 10 cm, at least +25% longer than 10 cm.
+- For both DA40 D operations, the additional grass ground-roll metres are added to the 50 ft obstacle distance as well. This increases the ground segment only; the airborne segment is unchanged.
 - A 2% uphill slope: approximately +10% take-off distance; effect on ground roll can be greater.
 - A 2% downhill slope: approximately +10% landing distance; effect on ground roll can be greater.
 - Wet ground / wet soft grass can cause significantly longer distances; no numeric correction is implemented.
