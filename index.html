@@ -353,7 +353,7 @@ function renderRunways(preserveSelection=false){
   const reduced=r.distanceType==='intersection';
   const noDeclared=[r.toraM,r.todaM,r.asdaM,r.ldaM].every(v=>v===null||v===undefined);
   const physical=r.runwayLengthM?' · '+r.runwayLengthM+' m '+String(r.runwaySurface||'').toUpperCase():'';
-  return '<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(reduced?' · reduced take-off position':noDeclared?' · declared distances NIL':'')+esc(physical)+'</option>';
+  return '<option value="'+esc(r.runwayDesignator)+'">'+esc(r.runwayDesignator)+(reduced?' · reduced take-off position':noDeclared?' · NO DECLARED DISTANCES PUBLISHED':'')+esc(physical)+'</option>';
  }).join(''):'<option value="">No runway data published for this aerodrome</option>';
  const clearSelection=()=>{
   ['tora','toda','asda','lda'].forEach(id=>$(id).value='');
