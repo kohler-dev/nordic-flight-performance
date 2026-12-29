@@ -99,7 +99,6 @@ const axes = {
 const grid = new Map();
 let gridValid = 0;
 let gridRejected = 0;
-let gridInvalid = 0;
 const gridKey = (pa, oat, mass, wind) => [pa, oat, mass, wind].join('|');
 
 for (const pa of axes.pa) {
@@ -167,6 +166,6 @@ assert.ok(Math.abs(ldgReference.groundRollM - 287) <= 5,
 assert.ok(Math.abs(ldgReference.obstacleDistanceM - 744) <= 10,
   `LDG 50 ft reference changed unexpectedly: ${ldgReference.obstacleDistanceM.toFixed(1)} m`);
 
-console.log(`Dense-grid check: ${gridValid} accepted, ${gridRejected} rejected, ${gridInvalid} invalid of 900 condition combinations.`);
+console.log(`Dense-grid check: ${gridValid} accepted and ${gridRejected} safely rejected out of 900 condition combinations; invalid results fail the test.`);
 console.log('Monotonicity and LDG/Flaps-UP separation checks passed.');
 console.log('All production Flaps-UP chart, example, range and grid checks passed.');
