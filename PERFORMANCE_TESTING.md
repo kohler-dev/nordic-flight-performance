@@ -50,10 +50,15 @@ The suite exercises the production function embedded in `index.html` across 900 
 - No ASDA comparison is shown because this build does not calculate accelerate-stop distance.
 - If a selected surface condition is unsupported, the calculator suppresses adjusted outputs rather than silently treating it as paved.
 - The DA40 D and DV20 data are independent. Do not transfer a correction or performance figure between variants.
-- DA40 NG and Cessna 150H remain unavailable until their exact approved manuals and applicable supplements are supplied.
+- DA40 NG remains unavailable. C150H is limited to the 1,600 lb reference-mass model from the 1968 Cessna Model 150 Owner's Manual, which explicitly covers Model 150H.
 - Use the aircraft-specific, currently effective approved AFM and supplements for actual operations. This test bench is not approved operational flight-planning software.
 
 
 ## DV20 runway surfaces
 
 The AFM surface notes are implemented for DV20 take-off only: dry short-cut grass adds 25% to ground roll; soft grass deeper than 10 cm may increase ground roll by up to 40%. The calculator applies +40% as an upper-limit scenario (not a fixed or guaranteed correction). Wet-ground effects are not separately quantified. Because the published factors increase take-off roll, the calculator carries the added ground-roll distance into the 50 ft total distance as well. It leaves the airborne segment from lift-off to the 50 ft obstacle unchanged; it does not multiply the entire obstacle distance by the surface factor.
+
+
+## Cessna 150H runway surfaces
+
+The 1968 Cessna Model 150 Owner's Manual states that it covers Model 150H. Figure 5-2 (take-off) gives a dry-grass correction of 7% of the 50 ft total-distance figure, added to BOTH ground run and total distance over the 50 ft obstacle. Figure 5-3 (landing) gives 20% of the 50 ft total-distance figure, also added to BOTH ground roll and total distance. The calculator applies the applicable percentage to the corrected 50 ft total after altitude, temperature and wind adjustments, then adds the same distance increment to both displayed values. This is a single dry-grass option; the manual does not provide grass-length bands or numerical wet/soft-ground corrections. Do not select the DA40 or DV20 surface options for the C150H.
