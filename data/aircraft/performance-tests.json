@@ -328,8 +328,8 @@
             "distanceAxisBottomYPx": 674,
             "distanceAxisTopM": 1000,
             "distanceAxisBottomM": 0,
-            "groundRollScale": 1.0679,
-            "obstacleIncrementScale": 0.6601,
+            "groundRollScale": 1.067914650861903,
+            "obstacleIncrementScale": 0.6601118090506973,
             "reference": {
               "pressureAltitudeFt": 4000,
               "oatC": 9,
