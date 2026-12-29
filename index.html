@@ -73,8 +73,10 @@ function renderRunways(){
  $('runwayPicker').onchange=()=>{
   const r=rows.find(x=>x.runwayDesignator===$('runwayPicker').value);
   $('tora').value=r?.toraM??'';$('toda').value=r?.todaM??'';$('asda').value=r?.asdaM??'';$('lda').value=r?.ldaM??'';
+  const isFallback=r?.verificationStatus==='Lentopaikat-fallback-AIP-NIL';
   const isAip=r?.sourceDocument?.includes('AIP Finland AD 2.13');
-  $('runwaySource').value=r?((isAip?'FINNISH AIP — ':'Lentopaikat.fi — ')+(r.sourceEffective||'')+' · '+r.sourceDocument):''; $('runwaySource').title=r?.sourceUrl||'';
+  $('runwaySource').value=r?(isFallback?'LENTOPAIKAT.FI FALLBACK — AIP AD 2.13 NIL · '+(r.fallbackSourceDocument||'')+' · '+(r.fallbackSourceEffective||''):(isAip?'FINNISH AIP — ':'Lentopaikat.fi — ')+(r.sourceEffective||'')+' · '+r.sourceDocument):'';
+  $('runwaySource').title=isFallback?(r?.fallbackSourceUrl||r?.sourceUrl||''):(r?.sourceUrl||'');
  };
 }
 async function loadPerformance(){
