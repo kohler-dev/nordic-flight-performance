@@ -93,7 +93,7 @@ const reducedAip = (icao, designation, tora, toda = tora, asda = tora) => {
   assert.equal(r.sourceDocument, 'AIP Finland AD 2.13 REDUCED DECLARED DISTANCES');
   assert.equal(r.verificationStatus, 'published-AIP-reduced-declared-distances');
   assert.equal(r.estimated, false);
-  assert.ok(r.sourceUrl && /ais\\.fi\\/eaip\\//.test(r.sourceUrl));
+  assert.ok(r.sourceUrl && r.sourceUrl.includes('ais.fi/eaip/'));
   assert.ok(r.sourceEffective.includes('007/2026'));
 };
 const additionalIntersections = [
