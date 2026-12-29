@@ -8,9 +8,9 @@
 <main>
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
 
-<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
+<section class="card"><h2>Aircraft performance calculation</h2><div class="grid"><label>Aircraft / exact AFM<select id="aircraft"><option value="da40-d-r8">DA40 D · AFM Rev 8</option><option value="cessna-150h-1968">Cessna 150H · 1968 Owner’s Manual</option></select></label></div><div class="op-toggle" role="group" aria-label="Calculation type"><button id="takeoffButton" class="takeoff" type="button" aria-pressed="true" onclick="setOperation('takeoff')">TAKE-OFF</button><button id="landingButton" class="landing" type="button" aria-pressed="false" onclick="setOperation('landing')">LANDING</button></div><input id="operation" type="hidden" value="takeoff"></section>
 <section class="card"><h2>Runway & performance conditions</h2>
-<div class="warn">DA40 D take-off ground roll is a provisional estimate anchored to one AFM example. Other chart results have the interpolation limitations described below. Verify every value against the approved AFM. Not approved for operational use.</div>
+<div class="warn">Aircraft-specific source limitations and calculation methods are shown with each result. Verify all performance values against the applicable approved aircraft manual; this calculator is an assessment aid, not an approved operational performance source.</div>
 <div class="runway-workspace">
  <div class="runway-controls">
   <div class="runway-select-panel"><div class="panel-kicker">SELECTED AERODROME RUNWAY</div><label class="runway-select-label">Runway direction<select id="runwayPicker" disabled><option value="">Select aerodrome first</option></select></label><div class="runway-select-hint">Select a runway and adjust its declared distances below.</div><div class="runway-select-source"><span>Data source</span><input id="runwaySource" readonly placeholder="No verified AIP record"></div></div>
@@ -163,6 +163,38 @@ function renderRunwayVisualization(ground,over,available,runway){
  cards+'<div class="resultgrid" style="margin-top:10px">'+(op==='takeoff'?'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>TORA margin</span><b>'+fmtm(margins[0])+'</b></div><div class="metric'+(bad(margins[1])?' negative':'')+'"><span>TODA margin</span><b>'+fmtm(margins[1])+'</b></div>':'<div class="metric'+(bad(margins[0])?' negative':'')+'"><span>LDA margin</span><b>'+fmtm(margins[0])+'</b></div>')+'</div>'+
  '<p class="small">Schematic only; not an aerodrome chart. Verify runway data and aircraft performance against current approved sources.</p>';
 }
+function c150hResult(op,pa,oat,mass,wind,surface,slope){
+ const d=performanceData.aircraft.find(a=>a.id==='cessna-150h-1968').performanceModel;
+ if(pa<0||pa>7500)throw new Error('C150H performance data covers pressure altitudes from 0 to 7,500 ft only.');
+ if(!Number.isFinite(oat)||oat< -40||oat>50)throw new Error('Enter an OAT between −40°C and +50°C.');
+ if(Math.abs(mass-d.referenceMassKg)>1)throw new Error('The 1968 manual publishes these distances only at 1,600 lb (725.75 kg). Set aircraft mass to 726 kg; no weight correction is published.');
+ if(wind<0)throw new Error('The C150H manual provides headwind data only. Tailwind is not supported.');
+ if(wind>20)throw new Error('C150H take-off wind data is limited to 20 kt headwind; landing correction is conservatively limited to 20 kt.');
+ if(slope!=='none')throw new Error('The 1968 C150H manual does not provide a numerical runway-slope correction.');
+ if(surface==='soft')throw new Error('Wet/soft/deep grass is not numerically modelled by the 1968 manual.');
+ const lerp=(x,x0,x1,y0,y1)=>y0+(y1-y0)*(x-x0)/(x1-x0);
+ const atAltitude=(values)=>{const a=d.altitudeFt;if(pa<=a[0])return values[0];for(let i=0;i<a.length-1;i++)if(pa<=a[i+1])return lerp(pa,a[i],a[i+1],values[i],values[i+1]);return values.at(-1);};
+ const atWind=(row)=>{const w=d.takeoff.headwindKt;if(wind<=w[0])return row[0];for(let i=0;i<w.length-1;i++)if(wind<=w[i+1])return lerp(wind,w[i],w[i+1],row[i],row[i+1]);return row.at(-1);};
+ const isaC=15-1.98*(pa/1000),deltaF=Math.max(0,(oat-isaC)*9/5);
+ let gr,ob,tempFactor,windFactor=1,notes=[];
+ if(op==='takeoff'){
+  gr=atAltitude(d.takeoff.groundRollM.map(atWind));
+  ob=atAltitude(d.takeoff.distance50ftM.map(atWind));
+  tempFactor=1+0.10*(deltaF/35);
+  gr*=tempFactor;ob*=tempFactor;
+ }else{
+  gr=atAltitude(d.landing.groundRollM);
+  ob=atAltitude(d.landing.distance50ftM);
+  tempFactor=1+0.10*(deltaF/60);
+  windFactor=1-0.10*(wind/4);
+  gr*=tempFactor*windFactor;ob*=tempFactor*windFactor;
+ }
+ const grass=surface!=='paved';
+ if(grass){const add=(op==='takeoff'?d.grass.takeoffAddFractionOf50ftDistance:d.grass.landingAddFractionOf50ftDistance)*ob;gr+=add;ob+=add;notes.push(op==='takeoff'?'Dry grass correction: added 7% of the corrected 50 ft distance to both ground roll and total distance.':'Dry grass correction: added 20% of the corrected 50 ft distance to both ground roll and total distance.');}
+ if(deltaF>0)notes.push('Temperature correction applied above ISA: '+(op==='takeoff'?'10% per 35°F':'10% per 60°F')+' above standard.');
+ if(op==='landing'&&wind>0)notes.push('Landing headwind correction: −10% per 4 kt.');
+ return {groundRollM:gr,obstacleDistanceM:ob,approachSpeedKias:op==='landing'?d.landing.approachSpeedKias:null,source:d.source,method:'Piecewise-linear interpolation between the four published pressure-altitude rows. Take-off also interpolates the 0/10/20 kt headwind columns. POH temperature and headwind corrections are then applied. Reference mass is fixed at 1,600 lb (725.75 kg). This is a formula-based assessment model, not a manufacturer chart interpolation.',notes};
+}
 function calculate(){
  try {
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
@@ -171,6 +203,15 @@ function calculate(){
  if(wind!==null&&wind < -10){$('calcResult').innerHTML='<div class="warn">Tailwind is limited to 10 kt. Enter tailwind as a negative value (for example, −5 kt).</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
+ if(a.id==='cessna-150h-1968'){
+  if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter pressure altitude, OAT, aircraft mass and headwind.');
+  const c=c150hResult(op,pa,oat,mass,wind,surface,slope),tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
+  const margins={tora:margin(tora,c.groundRollM),toda:margin(toda,c.obstacleDistanceM),asda:margin(asda,c.groundRollM),lda:margin(lda,c.obstacleDistanceM)};
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind},calculated:{groundRollM:c.groundRollM,obstacleDistanceM:c.obstacleDistanceM,approachSpeedKias:c.approachSpeedKias},margins,notes:c.notes};
+  const metric=(title,val,sub)=>'<div class="metric'+(val!==null&&Number.isFinite(val)&&val<0?' negative':'')+'"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>Cessna 150H · FORMULA-BASED ASSESSMENT.</b><br>Values are based on the 1968 Model 150 manual at its published 1,600 lb gross weight. The model interpolates the published table and applies the manual corrections; it does not provide a weight correction. Verify against the applicable aircraft POH and approved data before use.</div><div class="resultgrid">'+metric('Ground roll',c.groundRollM,'Calculated')+metric('Distance over 50 ft',c.obstacleDistanceM,'Calculated')+(op==='landing'?'<div class="metric"><span>Approach speed</span><b>'+Math.round(c.approachSpeedKias)+' KIAS</b><span>58 mph IAS converted to knots</span></div>':'')+(op==='takeoff'?metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll'):metric('LDA margin',margins.lda,'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p>'+c.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+'<p class="small">Published source values: Figure 5-3, page 5-3. Altitude interpolation is restricted to 0–7,500 ft and mass to the published 1,600 lb condition. Tailwind, slope and wet/soft runway corrections are not modelled.</p><div id="runwayViz" class="runway-viz"></div>';
+  renderRunwayVisualization(c.groundRollM,c.obstacleDistanceM,asda,$('runwayPicker').value);return;
+ }
  if(a.id==='da40-d-r8'){
   if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter PA, OAT, mass and wind component.');
   if(op==='landing'&&wind<0)throw new Error('The AFM landing charts provide headwind correction only. Tailwind is not corrected by this calculator; no landing result is shown.');const c=da40ChartResult(op,pa,oat,mass,wind,$('landingFlaps').value);let rf=1,df=1,notes=[];const approachSpeed=op==='landing'?(mass<=1000?58+(mass-850)*(5/150):63+(mass-1000)*(8/150)):null;
@@ -223,7 +264,7 @@ $('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirpo
 $('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
 
 
-function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing;}
+function syncFlapControls(){const landing=$('operation').value==='landing';$('landingFlaps').parentElement.hidden=!landing||$('aircraft').value==='cessna-150h-1968';}
 $('operation').addEventListener('change',syncFlapControls);
 syncFlapControls();
 ['tora','toda','asda','lda'].forEach(id=>$(id).addEventListener('input',updateRunwayVisualizationFromSelection));
