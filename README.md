@@ -14,7 +14,7 @@ iPad-first aircraft performance calibration prototype for Finnish and Swedish ae
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
 - No flight-record/log functionality and no live weather in the current UI.
 
-- DA40 NG Rev 4 has separate three-axis take-off, normal LDG landing, and abnormal T/O/UP landing table interpolation from its own AFM. It enforces the standard 1,280 kg take-off / 1,216 kg landing limits unless the corresponding AFM MÄM is selected, and applies NG-specific runway corrections.
+- DA40 NG Rev 4 has separate three-axis take-off, normal LDG landing, and abnormal T/O/UP landing table interpolation from its own AFM. It enforces the standard 1,280 kg take-off / 1,216 kg landing limits unless the corresponding AFM MÄM is selected, and applies NG-specific runway corrections. The AFM wind percentages already incorporate the stated 50% headwind / 150% tailwind effects, so no additional wind-component multiplier is applied.
 
 ## Runway data coverage
 `data/runways.json` is **not a complete Finland/Sweden AIP dataset**. It contains verified AIP declared-distance records for a subset of Swedish aerodromes, plus clearly labelled physical-runway-length proxies for Oripää (EFOP) and Vampula (EFVP). The aerodrome directory is broader than runway-data coverage. Finland and the remaining Swedish aerodromes still require extraction and verification from their currently effective national AIPs. Intersection distances are available only where explicitly included in the data; they are take-off-only and do not provide LDA.
