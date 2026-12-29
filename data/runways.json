@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "sourcePriority": [
+    "Current national AIP AD 2 runway data and declared distances",
+    "Official aerodrome operator publication where permitted",
+    "Licensed runway data provider with documented provenance"
+  ],
+  "records": [],
+  "fieldDefinitions": {
+    "icao": "Four-letter ICAO location indicator",
+    "runwayDesignator": "Runway end designator",
+    "physicalLengthM": "Physical runway length in metres; never substitute for declared distances",
+    "physicalWidthM": "Physical runway width in metres",
+    "toraM": "Take-off run available in metres",
+    "todaM": "Take-off distance available in metres",
+    "asdaM": "Accelerate-stop distance available in metres",
+    "ldaM": "Landing distance available in metres",
+    "surface": "Published runway surface",
+    "sourceDocument": "Exact AIP AD 2 section/page or official source URL",
+    "effectiveDate": "Source effective date",
+    "checkedAt": "Date this record was verified",
+    "verificationStatus": "must be verified, provisional, or withdrawn"
+  },
+  "notice": "No runway records are populated in this initial schema. Do not infer declared distances from physical length or generic map datasets."
+}
