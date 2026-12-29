@@ -749,7 +749,8 @@
         "grass": {
           "takeoffAddFractionOf50ftDistance": 0.07,
           "landingAddFractionOf50ftDistance": 0.2,
-          "note": "For dry grass, add 7% (take-off) or 20% (landing) of the 50 ft total distance to both ground roll and 50 ft distance."
+          "note": "1968 Cessna Model 150 Owner's Manual (covers Model 150H), Figure 5-3, page 5-3: for a dry grass runway, increase BOTH ground run/ground roll and total distance over a 50 ft obstacle by 7% (take-off) or 20% (landing) of the 50 ft total-distance figure. This is one dry-grass condition; the manual does not give grass-length bands or numerical wet/soft-ground corrections.",
+          "source": "1968 Cessna Model 150 Owner's Manual, Figure 5-2 (take-off) and Figure 5-3 (landing), page 5-3; the manual states it covers Model 150H."
         },
         "limitations": [
           "All performance reference data is for 1,600 lb (725.75 kg) gross weight only; no weight correction is published in this manual.",
