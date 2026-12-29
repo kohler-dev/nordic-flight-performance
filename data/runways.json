@@ -317,12 +317,10 @@
       "todaM": 2000,
       "asdaM": 2000,
       "ldaM": 2000,
-      "sourceDocument": "AD 2.12 runway physical characteristics; length proxy (declared distances not verified)",
-      "sourceEffective": "Swedish AIP AIRAC AMDT 7/2026, effective 26 Nov 2026",
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "Swedish AIP AIRAC AIP AMDT 7/2026, effective 26 Nov 2026",
       "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/documents/PDF/ES-AD%202%20ESSV%20VISBY%201.pdf",
-      "verificationStatus": "provisional-physical-length-proxy",
-      "distanceBasis": "physical-runway-length-not-declared-distance",
-      "estimated": true
+      "verificationStatus": "published-AIP"
     },
     {
       "icao": "ESSV",
@@ -331,12 +329,10 @@
       "todaM": 2000,
       "asdaM": 2000,
       "ldaM": 2000,
-      "sourceDocument": "AD 2.12 runway physical characteristics; length proxy (declared distances not verified)",
-      "sourceEffective": "Swedish AIP AIRAC AMDT 7/2026, effective 26 Nov 2026",
+      "sourceDocument": "AD 2.13 DECLARED DISTANCES",
+      "sourceEffective": "Swedish AIP AIRAC AIP AMDT 7/2026, effective 26 Nov 2026",
       "sourceUrl": "https://aro.lfv.se/content/eaip/AIRAC%20AIP%20AMDT%207-2026_2026_11_26/documents/PDF/ES-AD%202%20ESSV%20VISBY%201.pdf",
-      "verificationStatus": "provisional-physical-length-proxy",
-      "distanceBasis": "physical-runway-length-not-declared-distance",
-      "estimated": true
+      "verificationStatus": "published-AIP"
     },
     {
       "icao": "ESSV",
