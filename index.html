@@ -17,7 +17,7 @@
 <label>Pressure altitude (ft)<input id="pa" type="number" step="100"></label>
 <label>Outside air temperature (°C)<input id="oat" type="number" step="1"></label>
 <label>Aircraft mass (kg)<input id="mass" type="number" step="1"></label>
-<label>Headwind component (kt)<input id="headwind" type="number" step="1"></label>
+<label>Headwind (+) / tailwind (−) component (kt)<input id="headwind" type="number" step="1" min="-10" placeholder="e.g. 8 or -5"></label>
 <label>Runway surface / condition<select id="surface"><option value="paved">Paved / dry</option><option value="grass5">Dry short grass up to 5 cm</option><option value="grass10">Dry short grass 5–10 cm</option><option value="grassLong">Dry grass longer than 10 cm</option><option value="soft">Wet / soft / deep grass (not modelled)</option></select></label>
 <label>Known slope case<select id="slope"><option value="none">Level / no correction</option><option value="up2">2% uphill (take-off only)</option><option value="down2">2% downhill (landing only)</option></select></label>
 </div>
@@ -129,6 +129,7 @@ function calculate(){
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
  const takeoffFlaps=$('takeoffFlaps').value;
+ if(wind!==null&&wind < -10){$('calcResult').innerHTML='<div class="warn">Tailwind is limited to 10 kt. Enter tailwind as a negative value (for example, −5 kt).</div>';lastResult=null;return;}
  if(op==='takeoff'&&takeoffFlaps!=='to'){$('calcResult').innerHTML='<div class="warn">The supplied AFM performance data supports take-off performance with T/O flaps only. No Flaps-UP take-off result is available.</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
