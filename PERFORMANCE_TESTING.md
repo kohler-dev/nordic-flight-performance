@@ -52,3 +52,8 @@ The suite exercises the production function embedded in `index.html` across 900 
 - The DA40 D and DV20 data are independent. Do not transfer a correction or performance figure between variants.
 - DA40 NG and Cessna 150H remain unavailable until their exact approved manuals and applicable supplements are supplied.
 - Use the aircraft-specific, currently effective approved AFM and supplements for actual operations. This test bench is not approved operational flight-planning software.
+
+
+## DV20 runway surfaces
+
+The AFM surface notes are implemented for DV20 take-off only: dry short-cut grass adds 25% to ground roll; soft grass deeper than 10 cm may increase ground roll by up to 40%. The calculator applies +40% as an upper-limit scenario (not a fixed or guaranteed correction). Wet-ground effects are not separately quantified. Neither surface factor is added to the 50 ft obstacle distance.
