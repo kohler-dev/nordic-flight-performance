@@ -8,6 +8,7 @@ on:
       - "data/aircraft/performance-tests.json"
       - "tests/**"
       - ".github/workflows/da40d-performance-regression.yml"
+      - ".github/workflows/da40d-performance-regression.yml"
   pull_request:
     paths:
       - "index.html"
