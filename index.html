@@ -51,14 +51,29 @@ async function loadDirectory(){
   renderAirports();
  }catch(e){$('directoryStatus').textContent='Airport directory unavailable: '+e.message+'. Manual ICAO entry remains available.';}
 }
+function chooseAirport(icao){
+ const code=String(icao||'').trim().toUpperCase();
+ const a=airportDirectory?.airports?.find(x=>String(x.icao||'').toUpperCase()===code);
+ if(!a){$('directoryStatus').textContent='No aerodrome found for ICAO '+code+'.';return false;}
+ selectedAirport=a;
+ $('airportPicker').value=code;
+ $('directoryStatus').textContent=a.name+' · '+(a.source||'directory')+' · verify current AIP and access conditions.';
+ renderRunways();
+ return true;
+}
 function renderAirports(){
+ if(!airportDirectory||!Array.isArray(airportDirectory.airports))throw new Error('Airport directory has an unexpected format.');
  const q=$('airportSearch').value.trim().toLowerCase(),country=$('country').value;
- const names={EFPI:'Piikajärvi'};
- (runwayData?.records||[]).filter(r=>r.icao?.startsWith('EF')).forEach(r=>{if(!airportDirectory.airports.some(a=>a.icao===r.icao))airportDirectory.airports.push({icao:r.icao,name:names[r.icao]||r.icao,country:'Finland',source:'Finnish AIP / runway dataset'});});
+ const names={EFPI:'Piikajärvi',EFTU:'Turku',EFPO:'Pori',EFTP:'Tampere-Pirkkala'};
+ (runwayData?.records||[]).filter(r=>r.icao?.startsWith('EF')).forEach(r=>{
+  if(!airportDirectory.airports.some(a=>String(a.icao||'').toUpperCase()===r.icao))airportDirectory.airports.push({icao:r.icao,name:names[r.icao]||r.icao,country:'Finland',source:'Finnish AIP / runway dataset'});
+ });
  const list=airportDirectory.airports.filter(a=>(country==='All'||a.country===country)&&(!q||(a.icao+' '+a.name).toLowerCase().includes(q)));
  $('airportPicker').innerHTML='<option value="">Select an aerodrome…</option>'+list.map(a=>'<option value="'+esc(a.icao)+'">'+esc(a.icao)+' · '+esc(a.name)+' ('+esc(a.country)+')</option>').join('');
  $('directoryStatus').textContent=airportDirectory.count+' directory entries loaded · provisional index; current AIP verification pending.';
- $('airportPicker').onchange=()=>{selectedAirport=airportDirectory.airports.find(a=>a.icao===$('airportPicker').value)||null;if(selectedAirport){$('directoryStatus').textContent=selectedAirport.name+' · '+selectedAirport.source+' · verify current AIP and access conditions.';renderRunways();}};
+ $('airportPicker').onchange=()=>chooseAirport($('airportPicker').value);
+ const code=$('airportSearch').value.trim().toUpperCase();
+ if(/^[A-Z]{4}$/.test(code)&&list.some(a=>String(a.icao).toUpperCase()===code))chooseAirport(code);
 }
 async function loadRunwayData(){
  try{runwayData=await loadJson('data/runways.json');if(airportDirectory)renderAirports();}
@@ -124,6 +139,7 @@ function da40Approximate(op,pa,oat,mass,wind,flaps){
  return {groundRollM:roll,obstacleDistanceM:obstacle,densityAltitudeFt:densityAltitude,anchor,method:'Approximate averaged-curve model: density-altitude scaling, mass exponent 1.5, and linear headwind correction. Extrapolates beyond the AFM example points; not an AFM-approved equation.'};
 }
 function calculate(){
+ try {
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
  const same=(x,y)=>x===y;
@@ -173,18 +189,21 @@ function calculate(){
   if(op==='landing'&&surface!=='paved'){unsupported=true;notes.push('No numeric DV20 landing grass correction available in supplied AFM data.');}
  }
  const adjRoll=unsupported||roll===null?null:roll*rollFactor,adjObs=unsupported||obs===null?null:obs*obsFactor;
- const tora=n('tora'),toda=n('toda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
- const margins={tora:margin(tora,adjRoll),toda:margin(toda,adjObs),ldaGroundRoll:margin(lda,adjRoll),ldaObstacle:margin(lda,adjObs)};
+ const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),margin=(x,y)=>x===null||y===null?null:x-y;
+ const margins={tora:margin(tora,adjRoll),toda:margin(toda,adjObs),asda:margin(asda,adjRoll),ldaGroundRoll:margin(lda,adjRoll),ldaObstacle:margin(lda,adjObs)};
  lastResult={aircraft:a.name,manual:a.manual,operation:op,afmSource:t.source,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind},base:{groundRollM:roll,obstacleDistanceM:obs},corrections:{rollFactor,obstacleFactor,lowerBound,unsupported},calculated:{groundRollM:adjRoll,obstacleDistanceM:adjObs},margins,notes};
  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+fmt(val)+'</b><span>'+sub+'</span></div>';
  let out='<div class="resultgrid">'+metric('Calculated ground roll',adjRoll,'AFM calibration value × roll correction')+metric('Calculated distance over 50 ft',adjObs,'AFM calibration value × distance correction')+metric('TORA margin',margins.tora,'TORA − ground roll')+metric('TODA margin',margins.toda,'TODA − 50 ft distance')+metric('ASDA margin',margins.asda,'ASDA − ground roll (comparison only)')+metric('LDA margin · ground roll',margins.ldaGroundRoll,'LDA − ground roll')+metric('LDA margin · 50 ft',margins.ldaObstacle,'LDA − 50 ft distance')+'</div>';
- out+='<p class="small"><b>AFM reference:</b> '+esc(t.source)+' '+esc(t.conditions||'')+'</p>'; if(selectedRunway?.estimated) out+='<div class="warn"><b>Runway lengths are provisional estimates.</b> Equal physical-length proxies are not AIP declared distances. Do not use these margins for operational decisions.</div>';
+ out+='<p class="small"><b>AFM reference:</b> '+esc(t.source)+' '+esc(t.conditions||'')+'</p>'; 
  out+='<p class="small">This is an exact graph example, not an interpolated result. '+(lowerBound?'Correction is a minimum only. ':'')+(unsupported?'Selected surface is unsupported. ':'')+'Margins are arithmetic comparisons, not a runway suitability decision.</p>';
  if(notes.length)out+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  $('calcResult').innerHTML=out;
+ } catch(err) { console.error(err); $('calcResult').innerHTML='<div class="warn"><b>Calculation error:</b> '+esc(err.message||err)+'</div>'; }
 }
 function clearCalculator(){['pa','oat','mass','headwind','tora','toda','lda','runwaySource'].forEach(id=>$(id).value='');$('testPreset').value='';$('surface').value='paved';$('slope').value='none';lastResult=null;$('calcResult').innerHTML='<div class="muted">Calculator cleared.</div>';}
-$('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
+$('airportSearch').addEventListener('input',()=>{if(airportDirectory)renderAirports();});
+$('airportSearch').addEventListener('change',()=>{const code=$('airportSearch').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(code)&&!chooseAirport(code))$('directoryStatus').textContent='ICAO '+code+' not found in directory.';});
+$('country').addEventListener('change',()=>{if(airportDirectory)renderAirports();});
 $('aircraft').addEventListener('change',()=>{$('testPreset').value='';});$('testPreset').addEventListener('change',applyPreset);
 loadDirectory();loadPerformance();loadRunwayData();
 </script></body></html>
