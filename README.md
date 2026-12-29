@@ -12,7 +12,7 @@ The AFM / POH source register, aircraft-manual section/page citations, runway-co
 - DA40 D take-off ground roll remains a provisional estimate; Flaps-UP landing uses independent Rev 8 nomogram traces and explicit transfer-range checks.
 - DA40 D dry-grass corrections add the extra ground-roll metres to the 50 ft obstacle distance for both take-off and landing; the airborne segment is unchanged.
 - Supported aircraft-specific runway-surface corrections only where explicitly encoded. C150H dry grass follows the 1968 Model 150 manual: +7% of the 50 ft total distance added to both take-off ground run and total, and +20% of the 50 ft total added to both landing ground roll and total.
-- Finnish AIP declared-distance lookup includes 89 reduced/intersection take-off positions across 20 aerodromes. Reduced positions are separate from full runway ends and unavailable for landing.
+- Finnish AIP declared-distance lookup includes 89 reduced/intersection take-off positions across 19 aerodromes. Reduced positions are separate from full runway ends and unavailable for landing.
 - Read-only TORA, TODA, ASDA and LDA values with AIP source and effective date.
 - Missing runway records remain unavailable; physical runway dimensions are never substituted.
 - No flight-record/log functionality and no live weather in the current UI.
