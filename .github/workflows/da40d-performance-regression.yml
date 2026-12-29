@@ -3,6 +3,9 @@ name: Aircraft performance regression
 on:
   push:
     paths:
+      - "references.html"
+      - "data/airports.json.zlib.b64"
+      - "data/runways.json"
       - "index.html"
       - "data/aircraft/da40d-afm-curves.js"
       - "data/aircraft/performance-tests.json"
@@ -10,6 +13,9 @@ on:
       - ".github/workflows/da40d-performance-regression.yml"
   pull_request:
     paths:
+      - "references.html"
+      - "data/airports.json.zlib.b64"
+      - "data/runways.json"
       - "index.html"
       - "data/aircraft/da40d-afm-curves.js"
       - "data/aircraft/performance-tests.json"
@@ -33,3 +39,4 @@ jobs:
           node tests/dv20-katana-100.test.cjs
           node tests/c150h-surfaces.test.cjs
           node tests/da40ng-r4.test.cjs
+          node tests/finland-only-references.test.cjs
