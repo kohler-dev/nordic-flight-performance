@@ -42,7 +42,7 @@ for (const [icao, directions] of Object.entries(expected)) {
     assert.equal(entry.bearings[rwy], bearing, icao + ' runway ' + rwy + ' true bearing');
   }
   for (const record of runways.records.filter(r => r.icao === icao)) {
-    const baseRunway = String(record.runwayDesignator).match(/^(\\d{2}[LRC]?)/i)?.[1]?.toUpperCase();
+    const baseRunway = String(record.runwayDesignator).match(/^(\d{2}[LRC]?)/i)?.[1]?.toUpperCase();
     if (baseRunway && entry.bearings[baseRunway] !== undefined) {
       assert.ok(Number.isFinite(entry.bearings[baseRunway]));
     }
@@ -50,7 +50,7 @@ for (const [icao, directions] of Object.entries(expected)) {
 }
 
 const start = index.indexOf('function calculateWindComponents(');
-const end = index.indexOf('\\nfunction ', start + 10);
+const end = index.indexOf('\nfunction windKt(', start + 10);
 assert.ok(start >= 0 && end > start, 'Production wind-component function is missing');
 const sandbox = {};
 vm.runInNewContext(index.slice(start, end) + '\\nthis.calculateWindComponents = calculateWindComponents;', sandbox, { filename: 'index.html' });
