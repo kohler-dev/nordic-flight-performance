@@ -1,6 +1,8 @@
-# Performance test bench — user guide
+# SEP Performance Calculator — performance validation guide
 
 ## What the calculator does
+
+The end-user source list is maintained on the app’s separate [References & sources page](references.html). This document focuses on software test vectors and validation boundaries.
 This build includes digitised interpolation for the DA40 D Rev 8 take-off 50 ft chart and separate LDG-flaps and Flaps-UP landing charts. The Flaps-UP nomograms on AFM pages 5-25 and 5-26 are sampled at 5°C OAT, 50 kg mass and 5 kt headwind intervals. The wind-transfer reductions are calibrated against the single printed 10 kt worked example on each chart; the ISA/MSL, 1,150 kg table on page 5-23 provides an additional zero-wind cross-check. The worked examples therefore are calibration points, not independent validation of accuracy across the full chart. The observed reference-table differences are under 2 m, but no ±10 m accuracy guarantee is established for other conditions.
 
 The DA40 D take-off ground roll remains a provisional approximation rather than an AFM chart digitisation. Unsupported Flaps-UP conditions are rejected rather than extrapolated. This remains a performance-assessment test bench, not approved operational flight-planning software. For actual operations, read and verify all values against the current approved AFM and applicable supplements.
