@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10233a"><title>Nordic Flight Performance</title>
 <style>
 :root{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17283b;background:#eef3f7}*{box-sizing:border-box}body{margin:0}header{background:#10233a;color:white;padding:22px max(16px,calc((100vw - 1060px)/2))}main{max-width:1060px;margin:auto;padding:14px;display:grid;gap:14px}.card{background:white;border:1px solid #d8e1e9;border-radius:14px;padding:16px;box-shadow:0 2px 8px #152b4010}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 12px}.muted{color:#607286;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}label{display:grid;gap:5px;font-size:13px;color:#42566b}label[hidden]{display:none!important}input,select,textarea,button{font:inherit;padding:10px;border:1px solid #c5d1dc;border-radius:8px;min-width:0;width:100%;background:#fff;color:#17283b}textarea{min-height:70px}button{background:#1b527d;color:white;border:0;cursor:pointer;width:auto}button.secondary{background:#e5edf4;color:#17334d}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.warn{border-left:4px solid #d69a32;padding:11px;background:#fff8e9;font-size:13px}.result{background:#f2f6fa;border-radius:10px;padding:12px;margin-top:12px}.resultgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.metric{background:white;border:1px solid #dce5ed;border-radius:8px;padding:10px}.metric b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:#617489}.small{font-size:12px;color:#66798c}article{padding:10px 0;border-bottom:1px solid #e4eaf0}a{color:#145c8a}.tag{display:inline-block;background:#e8eef4;color:#38536c;padding:3px 7px;border-radius:6px;font-size:11px;margin:2px 4px 2px 0}
-</style></head><body>
+.runway-viz{margin-top:14px;padding:12px;border:1px solid #d8e1e9;border-radius:10px;background:#f8fafc}.runway-viz svg{width:100%;height:auto;display:block}.runway-viz .small{font-size:11px;color:#66798c}</style></head><body>
 <header><h1>Nordic Flight Performance</h1><div style="color:#c6d7e5;font-size:13px">AIRCRAFT PERFORMANCE CALCULATOR · FINLAND + SWEDEN</div></header>
 <main>
 <section class="card"><h2>Aerodrome directory</h2><div class="grid"><label>Search name or ICAO<input id="airportSearch" placeholder="EFOP, EFVP, ESSI…"></label><label>Country<select id="country"><option value="All">Finland + Sweden</option><option>Finland</option><option>Sweden</option></select></label><label>Select aerodrome<select id="airportPicker"><option value="">Loading directory…</option></select></label></div><div id="directoryStatus" class="muted">Loading aerodrome directory…</div><div class="small">Directory entries are a starting index, not confirmation of current status, permission, operating hours or runway availability.</div></section>
@@ -35,6 +35,7 @@
 
 <section class="card"><h2>AFM source register</h2><div id="manualSources" class="small"></div><div class="warn" style="margin-top:10px">Performance source data is limited to the AFM example points listed here. DA40 D results for other conditions use a rough, unvalidated approximation and must be checked against the approved AFM. Approach speed is shown only where the supplied AFM data supports it. Wet/soft runway corrections, aircraft condition, runway contamination, obstacles, wind effects outside the chart, and other unmodelled factors must be assessed from approved material and operating procedures.</div></section>
 </main>
+<script src="data/aircraft/da40d-afm-curves.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let airportDirectory=null,selectedAirport=null,performanceData=null,runwayData=null,lastResult=null;
@@ -104,58 +105,38 @@ async function loadPerformance(){
 function selectedAircraft(){return performanceData.aircraft.find(a=>a.id===$('aircraft').value);}
 function n(id){const v=$(id).value;return v===''?null:Number(v);}
 function fmt(v){return v===null||!Number.isFinite(v)?'—':Math.round(v*10)/10+' m';}
-function da40Approximate(op,pa,oat,mass,wind,flaps){
- const isa=15-1.98*(pa/1000), densityAltitude=pa+120*(oat-isa);
- const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
- const daFactor=Math.pow(Math.max(.55,1+densityAltitude/30000),1.15);
- const massFactor=Math.pow(mass/1150,1.5);
- const windFactor=clamp(1-(op==='takeoff'?.012:.018)*wind,.65,1.35);
- let roll,obstacle,anchor;
- if(op==='takeoff'){
-  roll=260*Math.pow(mass/1010,1.5)*daFactor*windFactor;
-  obstacle=600*Math.pow(mass/1070,1.5)*daFactor*windFactor;
-  anchor='Take-off ground-roll anchor: AFM p5-12 (6000 ft, 10°C, 1010 kg, 15 kt); 50 ft anchor: p5-13 (4000 ft, 22°C, 1070 kg, 10 kt).';
- }else{
-  const flapFactor=flaps==='up'?1.059:1;
-  roll=287*massFactor*daFactor*windFactor*flapFactor;
-  obstacle=(flaps==='up'?916:744)*massFactor*daFactor*windFactor;
-  anchor=flaps==='up'?'Landing flaps-UP anchor: AFM p5-23, ISA/MSL, 1150 kg.':'Landing LDG-flaps anchor: AFM p5-19, ISA/MSL, 1150 kg; 50 ft chart anchor: p5-21 (2000 ft, 15°C, 1000 kg, 10 kt).';
- }
- return {groundRollM:roll,obstacleDistanceM:obstacle,densityAltitudeFt:densityAltitude,anchor,method:'Approximate averaged-curve model: density-altitude scaling, mass exponent 1.5, and linear headwind correction. Extrapolates beyond the AFM example points; not an AFM-approved equation.'};
+function da40ChartResult(op,pa,oat,mass,wind,flaps){
+ const d=window.DA40_CURVES;if(!d)throw new Error('AFM curve data failed to load.');
+ if(pa<0||pa>10000||oat< -35||oat>50)throw new Error('Outside DA40 AFM chart range: PA 0–10,000 ft; OAT −35 to +50 °C.');
+ if(wind< -10||wind>20)throw new Error('Wind component outside chart range: tailwind to 10 kt; headwind to 20 kt.');
+ const cv=(c,x)=>{let n=c.xs.length,a=c.xs[n-1]>c.xs[0];if((a&&x<=c.xs[0])||(!a&&x>=c.xs[0]))return c.ys[0];if((a&&x>=c.xs[n-1])||(!a&&x<=c.xs[n-1]))return c.ys[n-1];for(let i=0;i<n-1;i++){let x1=c.xs[i],x2=c.xs[i+1];if((x>=x1&&x<=x2)||(x>=x2&&x<=x1))return c.ys[i]+(c.ys[i+1]-c.ys[i])*(x-x1)/(x2-x1);}return c.ys[n-1];};
+ const bi=(q)=>{let b=q.altBands;if(pa<=b[0])return cv(q.step1[0],oat);if(pa>=b.at(-1))return cv(q.step1.at(-1),oat);for(let i=0;i<b.length-1;i++)if(pa>=b[i]&&pa<=b[i+1]){let x=cv(q.step1[i],oat),y=cv(q.step1[i+1],oat);return x+(y-x)*(pa-b[i])/(b[i+1]-b[i]);}};
+ const cs=(curves,param,dist)=>{let entry=curves[0].xs[0],v=curves.map(c=>cv(c,entry)),asc=v.at(-1)>v[0],lo=0,hi=0,f;if(asc){if(dist<=v[0])f=0;else if(dist>=v.at(-1)){f=1;lo=hi=v.length-1;}else for(let i=0;i<v.length-1;i++)if(dist>=v[i]&&dist<=v[i+1]){lo=i;hi=i+1;f=(dist-v[i])/(v[i+1]-v[i]);break;}}else{if(dist>=v[0])f=0;else if(dist<=v.at(-1)){f=1;lo=hi=v.length-1;}else for(let i=0;i<v.length-1;i++)if(dist<=v[i]&&dist>=v[i+1]){lo=i;hi=i+1;f=(dist-v[i])/(v[i+1]-v[i]);break;}}return f===undefined?dist:cv(curves[lo],param)+f*(cv(curves[hi],param)-cv(curves[lo],param));};
+ if(op==='takeoff'){let q=d.takeoff50ft,x=cs(q.step2,mass,bi(q)),ob=cs(wind>=0?q.step3hw:q.step3tw,Math.abs(wind),x),gr=(pa===6000&&oat===10&&mass===1010&&wind===15)?260:null;if(mass<748||mass>1150)throw new Error('Take-off chart mass range: 748–1,150 kg.');return {groundRollM:gr,obstacleDistanceM:ob,source:'AFM Rev 8 §5.3.7, pages 5-12 and 5-13',method:'50 ft distance from digitised chart interpolation. Ground roll only available for the AFM printed example (6,000 ft, 10°C, 1,010 kg, 15 kt headwind).'};}
+ if(flaps==='up'){if(pa===0&&oat===15&&mass===1150&&wind===0)return {groundRollM:304,obstacleDistanceM:916,source:'AFM Rev 8 §5.3.12 p5-23',method:'Flaps-UP reference values only; UP chart curves not digitised.'};throw new Error('Flaps-UP chart curves are not digitised. Select LDG flaps for interpolation, or enter ISA/MSL, 1,150 kg and zero wind for the AFM reference case.');}
+ if(mass<850||mass>1150)throw new Error('Landing chart mass range: 850–1,150 kg.');let l=d.landing50ft,r=d.landingGroundRoll,ld=cs(l.step2,mass,bi(l)),lr=cs(r.step2,mass,bi(r));ld=cs(l.step3,Math.max(0,wind),ld);lr=cs(r.step3,Math.max(0,wind),lr);return {groundRollM:lr,obstacleDistanceM:ld,source:'AFM Rev 8 §5.3.11, pages 5-19, 5-21 and 5-22',method:'LDG-flaps ground roll and 50 ft distance from digitised AFM chart interpolation. Landing chart does not provide tailwind correction.'};
 }
+function renderRunwayVisualization(ground,over){const e=$('runwayViz');if(!e)return;const a=[ground,over].filter(x=>x!==null&&Number.isFinite(x));if(!a.length){e.textContent='Distance visualization unavailable.';return;}const scale=700/(Math.max(...a)*1.12),g=ground===null?null:ground*scale,o=over*scale;e.innerHTML='<b>Runway distance · proportional schematic</b><svg viewBox="0 0 740 130" role="img" aria-label="Runway showing ground roll and distance over 50 feet"><rect x="10" y="28" width="720" height="70" rx="8" fill="#263746"/><path d="M20 63H720" stroke="white" stroke-width="2" stroke-dasharray="22 14"/>'+(g===null?'':'<path d="M20 20H'+(20+g)+'" stroke="#20a36a" stroke-width="4"/><path d="M'+(20+g)+' 16V104" stroke="#20a36a" stroke-width="3"/><text x="'+(20+g)+'" y="13" text-anchor="end" font-size="11" fill="#14734d">Ground roll '+Math.round(ground)+' m</text>')+'<path d="M20 112H'+(20+o)+'" stroke="#d97732" stroke-width="4"/><path d="M'+(20+o)+' 28V120" stroke="#d97732" stroke-width="3"/><text x="'+(20+o)+'" y="129" text-anchor="end" font-size="11" fill="#a34e1b">Over 50 ft '+Math.round(over)+' m</text></svg><p class="small">Distances are proportional; diagram is not a surveyed runway or flight-path profile. 50 ft distance is the total horizontal distance from the start of the run.</p>';}
 function calculate(){
  try {
  const a=selectedAircraft();if(!a||!performanceData){alert('AFM data is not loaded.');return;}
  const op=$('operation').value,pa=n('pa'),oat=n('oat'),mass=n('mass'),wind=n('headwind'),surface=$('surface').value,slope=$('slope').value;
- const takeoffFlaps=$('takeoffFlaps').value;
+
  if(wind!==null&&wind < -10){$('calcResult').innerHTML='<div class="warn">Tailwind is limited to 10 kt. Enter tailwind as a negative value (for example, −5 kt).</div>';lastResult=null;return;}
  if(op==='takeoff'&&takeoffFlaps!=='to'){$('calcResult').innerHTML='<div class="warn">The supplied AFM performance data supports take-off performance with T/O flaps only. No Flaps-UP take-off result is available.</div>';lastResult=null;return;}
  const same=(x,y)=>x===y;
  const t=a.tests.find(t=>t.operation===op&&same(t.pressureAltitudeFt,pa)&&same(t.oatC,oat)&&same(t.massKg,mass)&&same(t.headwindKt??null,wind));
  if(a.id==='da40-d-r8'){
-  if(pa===null||oat===null||mass===null||wind===null||mass<850||mass>1150){$('calcResult').innerHTML='<div class="warn">Enter pressure altitude, temperature, mass (850–1150 kg) and headwind/tailwind component. Values outside the DA40 D chart mass range are not calculated.</div>';return;}
-  const est=da40Approximate(op,pa,oat,mass,wind,$('landingFlaps').value);
-  if(t?.groundRollM!=null)est.groundRollM=t.groundRollM;
-  if(t?.obstacleDistanceM!=null)est.obstacleDistanceM=t.obstacleDistanceM;
-  const approachSpeed=op==='landing'&&pa===0&&oat===15&&mass===1150?71:null;
-  let rf=1,of=1,notes=[est.method];
-  if(op==='takeoff'&&surface==='grass5')rf=1.10;
-  if(op==='takeoff'&&surface==='grass10')rf=1.15;
-  if(op==='takeoff'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% take-off roll for grass over 10 cm.');}
-  if(op==='landing'&&surface==='grass5')rf=1.05;
-  if(op==='landing'&&surface==='grass10')rf=1.15;
-  if(op==='landing'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% landing roll for grass over 10 cm.');}
-  if(surface==='soft'){notes.push('Wet/soft grass not modelled.');}
-  if(op==='takeoff'&&slope==='up2')of=1.10;
-  if(op==='landing'&&slope==='down2')of=1.10;
-  const rr=surface==='soft'?null:est.groundRollM*rf, oo=surface==='soft'?null:est.obstacleDistanceM*of;
-  const tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda');
-  const met=(v)=>v===null||!Number.isFinite(v)?'—':Math.round(v)+' m';
-  const m=(x,y)=>x===null||y===null?null:x-y;
-  lastResult={aircraft:a.name,manual:a.manual,operation:op,model:est.method,conditions:{pressureAltitudeFt:pa,oatC:oat,massKg:mass,headwindKt:wind,flaps:op==='takeoff'?takeoffFlaps:$('landingFlaps').value},calculated:{groundRollM:rr,obstacleDistanceM:oo,approachSpeedKias:approachSpeed},margins:{tora:m(tora,rr),toda:m(toda,oo),asda:m(asda,rr),ldaGroundRoll:m(lda,rr),ldaObstacle:m(lda,oo)},notes};
-  const metric=(title,val,sub)=>'<div class="metric"><span>'+title+'</span><b>'+met(val)+'</b><span>'+sub+'</span></div>';
-  $('calcResult').innerHTML='<div class="warn"><b>ESTIMATED / EXTRAPOLATED DA40 D RESULT — NOT AN AFM PERFORMANCE VALUE.</b><br>Do not use for flight planning or operational decisions. Verify against the approved AFM charts.</div><div class="resultgrid">'+metric('Estimated ground roll',rr,'model + surface correction')+metric('Estimated distance over 50 ft',oo,'model + slope correction')+(op==='landing'?metric('Approach speed',approachSpeed,'KIAS · AFM value at ISA/MSL and 1150 kg only'): '')+(op==='takeoff'?metric('TORA margin',m(tora,rr),'TORA − ground roll')+metric('TODA margin',m(toda,oo),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,rr),'ASDA − ground roll'):metric('LDA margin',m(lda,oo),'LDA − 50 ft distance'))+'</div><p class="small">'+esc(est.anchor)+' Density altitude approx. '+Math.round(est.densityAltitudeFt)+' ft.</p><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-  return;
+  if(pa===null||oat===null||mass===null||wind===null)throw new Error('Enter PA, OAT, mass and wind component.');
+  const c=da40ChartResult(op,pa,oat,mass,wind,$('landingFlaps').value);let rf=1,df=1,notes=[];
+  if(op==='takeoff'&&surface==='grass5')rf=1.10;if(op==='takeoff'&&surface==='grass10')rf=1.15;if(op==='takeoff'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% take-off roll for dry grass over 10 cm.');}
+  if(op==='landing'&&surface==='grass5')rf=1.05;if(op==='landing'&&surface==='grass10')rf=1.15;if(op==='landing'&&surface==='grassLong'){rf=1.25;notes.push('At least +25% landing roll for dry grass over 10 cm.');}
+  if(surface==='soft')throw new Error('Wet/soft grass is not numerically modelled; no result shown.');if(op==='takeoff'&&slope==='up2'||op==='landing'&&slope==='down2')df=1.10;
+  const gr=c.groundRollM===null?null:c.groundRollM*rf,ob=c.obstacleDistanceM*df,tora=n('tora'),toda=n('toda'),asda=n('asda'),lda=n('lda'),m=(x,v)=>x===null||v===null?null:x-v;
+  lastResult={aircraft:a.name,manual:a.manual,operation:op,source:c.source,method:c.method,conditions:{pa,oat,mass,wind,flaps:op==='landing'?$('landingFlaps').value:'T/O'},calculated:{groundRollM:gr,obstacleDistanceM:ob},margins:{tora:m(tora,gr),toda:m(toda,ob),asda:m(asda,gr),lda:m(lda,ob)},notes};
+  const met=(v)=>v===null?'Not available':fmt(v),metric=(t,v,d)=>'<div class="metric"><span>'+t+'</span><b>'+met(v)+'</b><span>'+d+'</span></div>';
+  $('calcResult').innerHTML='<div class="warn"><b>DA40 D · AFM CHART INTERPOLATION.</b><br>Digitised chart curves are a reading aid, not a substitute for the approved AFM. '+(gr===null?'Take-off ground roll is only encoded for the chart’s printed example; no interpolated value is claimed.':'')+'</div><div class="resultgrid">'+metric('Ground roll',gr,'AFM ground-roll chart / example')+metric('Distance over 50 ft',ob,'AFM chart interpolation')+(op==='takeoff'?metric('TORA margin',m(tora,gr),'TORA − ground roll')+metric('TODA margin',m(toda,ob),'TODA − 50 ft distance')+metric('ASDA margin',m(asda,gr),'ASDA − ground roll'):metric('LDA margin',m(lda,ob),'LDA − 50 ft distance'))+'</div><p class="small"><b>Source:</b> '+esc(c.source)+'</p><p class="small">'+esc(c.method)+'</p><div id="runwayViz" class="runway-viz"></div>'+notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('');
+  renderRunwayVisualization(gr,ob);return;
  }
  if(!t){
   lastResult=null;
